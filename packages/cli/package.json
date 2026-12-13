@@ -13,11 +13,11 @@
   "author": "Joe Gaudet <joe@joegaudet.com>",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/meridian.git",
+    "url": "git+https://github.com/ember-workbench/meridian.git",
     "directory": "packages/cli"
   },
   "homepage": "https://ember-workbench.dev/meridian/guide/#/start/copy",
-  "bugs": "https://github.com/joegaudet/meridian/issues",
+  "bugs": "https://github.com/ember-workbench/meridian/issues",
   "type": "module",
   "bin": {
     "meridian": "./bin/meridian.mjs"

@@ -8,7 +8,7 @@ const WorkbenchFooter = <template>
 <li><a href="https://ember-workbench.dev/meridian/">Home</a></li>
 <li><a href="https://ember-workbench.dev/meridian/guide/">Guide</a></li>
 <li><a href="https://ember-workbench.dev/meridian/stories/">Stories</a></li>
-<li><a href="https://github.com/joegaudet/meridian">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/meridian">GitHub</a></li>
 <li><a href="https://ember-workbench.dev/meridian/llms.txt">llms.txt</a></li>
 </ul>
 </div>
