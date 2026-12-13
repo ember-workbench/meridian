@@ -3,7 +3,7 @@
   "links": [
     ["Guide", "guide/"],
     ["Stories", "stories/"],
-    ["GitHub", "https://github.com/joegaudet/meridian"],
+    ["GitHub", "https://github.com/ember-workbench/meridian"],
     ["llms.txt", "llms.txt"]
   ],
   "targets": [
