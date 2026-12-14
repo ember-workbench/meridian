@@ -21,7 +21,7 @@ parts. Do not use `npx meridian`: that is a different npm package.
 Requirements: Ember 5.12 or later, Vite with Embroider, `maplibre-gl` 5 or later.
 
 Guide: https://ember-workbench.dev/meridian/guide/
-Source: https://github.com/joegaudet/meridian
+Source: https://github.com/ember-workbench/meridian
 
 ## Rules for writing code with Meridian
 
