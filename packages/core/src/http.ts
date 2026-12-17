@@ -23,6 +23,41 @@ export interface Http {
   url(path: string, query?: Query): string
 }
 
+/** The query parameters that have a value. */
+function queryParams(query: Query): URLSearchParams {
+  const params = new URLSearchParams()
+  for (const [name, value] of Object.entries(query)) {
+    if (value !== undefined && value !== null && value !== '') params.set(name, String(value))
+  }
+  return params
+}
+
+/** Reads a response text as JSON. An empty text is `null`; another text is kept as it is. */
+function parseBody(text: string): { body: unknown; json: boolean } {
+  try {
+    return { body: text === '' ? null : JSON.parse(text), json: true }
+  } catch {
+    // Not JSON: keep the text.
+    return { body: text, json: false }
+  }
+}
+
+/** The error to throw when `fetch` fails: the abort error as it is, else a safe message. */
+function fetchFailure(
+  provider: string,
+  target: string,
+  init: RequestInit,
+  error: unknown,
+): unknown {
+  if (init.signal?.aborted || (error instanceof Error && error.name === 'AbortError')) {
+    return error
+  }
+  // The message of a fetch error can contain the full URL, and thus the key and the text
+  // of the user. Give the URL without its query, and do not keep the cause.
+  const kind = error instanceof Error ? error.name : 'Error'
+  return new MeridianError(`${provider}: the request to ${target.split('?')[0]} failed (${kind})`)
+}
+
 /**
  * The HTTP client that each adapter uses. It adds the key, and it changes an HTTP error into a
  * `ProviderError`. When the consumer gives `baseUrl`, the request goes there with no key: the
@@ -35,10 +70,7 @@ export function createHttp(config: HttpConfig): Http {
   const useKey = !proxied && key?.value !== undefined && key.value !== ''
 
   const url = (path: string, query: Query = {}) => {
-    const params = new URLSearchParams()
-    for (const [name, value] of Object.entries(query)) {
-      if (value !== undefined && value !== null && value !== '') params.set(name, String(value))
-    }
+    const params = queryParams(query)
     if (useKey && key?.param) params.set(key.param, key.value!)
     const search = params.toString()
     return `${base}${path}${search ? `?${search}` : ''}`
@@ -52,25 +84,9 @@ export function createHttp(config: HttpConfig): Http {
     try {
       response = await fetch(target, { ...init, headers })
     } catch (error) {
-      if (init.signal?.aborted || (error instanceof Error && error.name === 'AbortError')) {
-        throw error
-      }
-      // The message of a fetch error can contain the full URL, and thus the key and the text
-      // of the user. Give the URL without its query, and do not keep the cause.
-      const kind = error instanceof Error ? error.name : 'Error'
-      throw new MeridianError(
-        `${provider}: the request to ${target.split('?')[0]} failed (${kind})`,
-      )
+      throw fetchFailure(provider, target, init, error)
     }
-    const text = await response.text()
-    let body: unknown = text
-    let json = true
-    try {
-      body = text === '' ? null : JSON.parse(text)
-    } catch {
-      // Not JSON: keep the text.
-      json = false
-    }
+    const { body, json } = parseBody(await response.text())
     if (!response.ok) throw new ProviderError(provider, response.status, body)
     // Each provider API gives JSON. Another body is usually the HTML page of a wrong proxy URL.
     if (!json) {
