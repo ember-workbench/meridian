@@ -4,6 +4,10 @@ The plan and the decisions: the PRD page `docs/prd/2026-12-02-meridian-plan/inde
 ADR pages in `docs/adr/` (see "Plans and decisions"). Change a decision only with the
 maintainer's agreement, and record the change in an ADR.
 
+## Skillsaw
+
+When working in this repository, use the Skillsaw skills that apply to your task.
+
 ## The gate
 
 Run the gate; do not assume it. Use Node 24: prefix each command with

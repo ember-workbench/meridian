@@ -454,7 +454,7 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
 
 <section id="context">
   <h2>Context</h2>
-  <p>Wayback mode needs a list of dated releases, a tile template for each, the changes at a point, and capture details. The provider layer has seven capabilities, each with a key or a proxy (<code class="path">packages/core/src/types.ts:204</code>). The Wayback endpoints need no key. Each adapter calls the REST API with <code>fetch</code> and no SDK (<code class="path">CLAUDE.md:27</code>). Esri publishes <code>@esri/wayback-core</code> 2.0.0: Apache-2.0, no runtime dependencies, module-level caches, and many log lines. Its change search accepts a signal but does not give it to the tilemap requests.</p>
+  <p>Wayback mode needs a list of dated releases, a tile template for each, the changes at a point, and capture details. The provider layer has seven capabilities, each with a key or a proxy (<code class="path">packages/core/src/types.ts:204</code>). The Wayback endpoints need no key. Each adapter calls the REST API with <code>fetch</code> and no SDK (<code class="path">AGENTS.md:31</code>). Esri publishes <code>@esri/wayback-core</code> 2.0.0: Apache-2.0, no runtime dependencies, module-level caches, and many log lines. Its change search accepts a signal but does not give it to the tilemap requests.</p>
 </section>
 
 <section id="drivers">
@@ -519,7 +519,7 @@ p.chosen{border-left:3px solid var(--accent);padding:var(--space-2) var(--space-
     <thead><tr><th>Question</th><th>Answer</th><th>Source</th></tr></thead>
     <tbody>
       <tr><td>Is the source Esri only, or pluggable?</td><td>Pluggable, with Esri first.</td><td>User</td></tr>
-      <tr><td>Can an adapter use a provider SDK?</td><td>No: adapters call the REST API with fetch.</td><td>Code (<code>CLAUDE.md</code>)</td></tr>
+      <tr><td>Can an adapter use a provider SDK?</td><td>No: adapters call the REST API with fetch.</td><td>Code (<code>AGENTS.md</code>)</td></tr>
       <tr><td>What does <code>@esri/wayback-core</code> do with the signal?</td><td>It checks it only at the end of the change search.</td><td>Esri wayback-core source</td></tr>
     </tbody>
   </table></div>
