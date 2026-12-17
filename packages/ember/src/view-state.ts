@@ -34,39 +34,51 @@ export function readViewState(map: MapLibreMap): ViewState {
   }
 }
 
-/** Changes a view state argument into MapLibre camera options. Parts that are absent stay absent. */
-export function toCamera(view: ViewStateInput | undefined) {
-  if (!view) return {}
-  const camera: {
-    center?: [number, number]
-    zoom?: number
-    bearing?: number
-    pitch?: number
-    padding?: PaddingOptions
-  } = {}
+interface Camera {
+  center?: [number, number]
+  zoom?: number
+  bearing?: number
+  pitch?: number
+  padding?: PaddingOptions
+}
+
+const CAMERA_KEYS = ['zoom', 'bearing', 'pitch', 'padding'] as const
+
+function centerOf(view: ViewStateInput): [number, number] | undefined {
+  if (view.center) return toLngLat(view.center)
   const lng = view.lng ?? view.longitude ?? view.lon
   const lat = view.lat ?? view.latitude
-  if (view.center) camera.center = toLngLat(view.center)
-  else if (lng !== undefined && lat !== undefined) camera.center = [lng, lat]
-  if (view.zoom !== undefined) camera.zoom = view.zoom
-  if (view.bearing !== undefined) camera.bearing = view.bearing
-  if (view.pitch !== undefined) camera.pitch = view.pitch
-  if (view.padding !== undefined) camera.padding = view.padding
+  return lng !== undefined && lat !== undefined ? [lng, lat] : undefined
+}
+
+/** Changes a view state argument into MapLibre camera options. Parts that are absent stay absent. */
+export function toCamera(view: ViewStateInput | undefined): Camera {
+  if (!view) return {}
+  const camera: Camera = {}
+  const center = centerOf(view)
+  if (center) camera.center = center
+  for (const key of CAMERA_KEYS) {
+    if (view[key] !== undefined) Object.assign(camera, { [key]: view[key] })
+  }
   return camera
 }
 
 const close = (a: number, b: number) => Math.abs(a - b) < 1e-9
+
+/** `true` when `wanted` is absent or is close to `actual`. */
+const agrees = (wanted: number | undefined, actual: number) =>
+  wanted === undefined || close(wanted, actual)
 
 /** `true` when the map camera has each value that `view` gives. */
 export function cameraMatches(map: MapLibreMap, view: ViewStateInput | undefined): boolean {
   const camera = toCamera(view)
   const center = map.getCenter()
   return (
-    (!camera.center ||
-      (close(camera.center[0], center.lng) && close(camera.center[1], center.lat))) &&
-    (camera.zoom === undefined || close(camera.zoom, map.getZoom())) &&
-    (camera.bearing === undefined || close(camera.bearing, map.getBearing())) &&
-    (camera.pitch === undefined || close(camera.pitch, map.getPitch())) &&
+    agrees(camera.center?.[0], center.lng) &&
+    agrees(camera.center?.[1], center.lat) &&
+    agrees(camera.zoom, map.getZoom()) &&
+    agrees(camera.bearing, map.getBearing()) &&
+    agrees(camera.pitch, map.getPitch()) &&
     (camera.padding === undefined || samePadding(camera.padding, map.getPadding()))
   )
 }
