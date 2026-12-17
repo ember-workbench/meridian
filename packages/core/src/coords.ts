@@ -25,17 +25,19 @@ export type BBox = [west: number, south: number, east: number, north: number]
 const isNumber = (value: unknown): value is number =>
   typeof value === 'number' && Number.isFinite(value)
 
+/** The raw longitude and latitude of a value, of any type. */
+function rawCoords(value: unknown): [lng: unknown, lat: unknown] {
+  if (Array.isArray(value)) return [value[0], value[1]]
+  if (value && typeof value === 'object') {
+    const v = value as Record<string, unknown>
+    return [v.lng ?? v.lon ?? v.longitude, v.lat ?? v.latitude]
+  }
+  return [undefined, undefined]
+}
+
 /** Changes each coordinate form into `[lng, lat]`. Throws `MeridianError` for all other values. */
 export function toLngLat(value: LngLatLike): LngLatTuple {
-  let lng: unknown
-  let lat: unknown
-  if (Array.isArray(value)) {
-    ;[lng, lat] = value
-  } else if (value && typeof value === 'object') {
-    const v = value as Record<string, unknown>
-    lat = v.lat ?? v.latitude
-    lng = v.lng ?? v.lon ?? v.longitude
-  }
+  const [lng, lat] = rawCoords(value)
   if (!isNumber(lng) || !isNumber(lat)) {
     throw new MeridianError(`not a coordinate: ${JSON.stringify(value)}`)
   }
