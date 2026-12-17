@@ -99,25 +99,28 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
   }
 
   private keydown = (event: KeyboardEvent) => {
-    const count = this.places.length
     if (event.key === 'Escape') {
-      this.open = false
-      this.active = -1
+      this.close()
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
-      if (!this.open) {
-        this.open = true
-        return
-      }
-      if (count === 0) return
-      const step = event.key === 'ArrowDown' ? 1 : -1
-      // From "no option" (-1), ArrowUp goes to the last option.
-      this.active =
-        this.active === -1 && step === -1 ? count - 1 : (this.active + step + count) % count
+      this.move(event.key === 'ArrowDown' ? 1 : -1)
     } else if (event.key === 'Enter' && this.activeId) {
       event.preventDefault()
       this.select(this.places[this.active]!)
     }
+  }
+
+  /** An arrow key opens the list when it is closed, then moves the active option. */
+  private move(step: 1 | -1) {
+    const count = this.places.length
+    if (!this.open) {
+      this.open = true
+      return
+    }
+    if (count === 0) return
+    // From "no option" (-1), ArrowUp goes to the last option.
+    this.active =
+      this.active === -1 && step === -1 ? count - 1 : (this.active + step + count) % count
   }
 
   private select = (place: Place) => {

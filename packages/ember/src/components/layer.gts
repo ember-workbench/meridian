@@ -1,9 +1,19 @@
 import Component from '@glimmer/component'
-import type { FilterSpecification, LayerSpecification, MapLayerMouseEvent } from 'maplibre-gl'
+import type {
+  FilterSpecification,
+  LayerSpecification,
+  Map as MapLibreMap,
+  MapLayerMouseEvent,
+} from 'maplibre-gl'
 import { sameJson, uniqueId, type MapContext } from '../context.ts'
 import { LAYER_EVENTS, type LayerEventArgs } from '../events.ts'
 
 type Bag = Record<string, unknown>
+
+type Applied = Pick<
+  LayerSignature['Args'],
+  'paint' | 'layout' | 'filter' | 'minzoom' | 'maxzoom' | 'beforeId'
+>
 
 export interface LayerSignature {
   Args: LayerEventArgs & {
@@ -33,7 +43,7 @@ export interface LayerSignature {
  */
 export default class Layer extends Component<LayerSignature> {
   readonly id = this.args.id ?? uniqueId('layer')
-  private applied: Partial<LayerSignature['Args']> = {}
+  private applied: Applied = {}
   private listening = false
   private identity = ''
 
@@ -48,37 +58,48 @@ export default class Layer extends Component<LayerSignature> {
     return spec as unknown as LayerSpecification
   }
 
+  private props() {
+    const { paint, layout, filter, minzoom, maxzoom, beforeId } = this.args
+    return { paint, layout, filter, minzoom, maxzoom, beforeId }
+  }
+
+  // MapLibre has no method to change these, so a change makes the layer again.
+  private identityKey() {
+    const { type, source, sourceLayer, metadata } = this.args
+    return JSON.stringify([type, source, sourceLayer, metadata])
+  }
+
   private sync = (): undefined => {
     const { ctx } = this.args
     // Read: after a style load, the layer is not on the map.
     void ctx.styleEpoch
-    const { paint, layout, filter, minzoom, maxzoom, beforeId } = this.args
-    // MapLibre has no method to change these, so a change makes the layer again.
-    const { type, source, sourceLayer, metadata } = this.args
-    const identity = JSON.stringify([type, source, sourceLayer, metadata])
+    const props = this.props()
+    const identity = this.identityKey()
     if (!ctx.ready) return
     const { map } = ctx
     this.listen()
     if (map.getLayer(this.id) && identity !== this.identity) map.removeLayer(this.id)
     if (!map.getLayer(this.id)) {
-      map.addLayer(this.spec(), beforeId && map.getLayer(beforeId) ? beforeId : undefined)
-      this.applied = { paint, layout, filter, minzoom, maxzoom, beforeId }
+      map.addLayer(this.spec(), existingLayer(map, props.beforeId))
+      this.applied = props
       this.identity = identity
       return
     }
     const before = this.applied
-    this.applied = { paint, layout, filter, minzoom, maxzoom, beforeId }
-    diff(before.paint, paint, (name, value) => map.setPaintProperty(this.id, name, value))
-    diff(before.layout, layout, (name, value) => map.setLayoutProperty(this.id, name, value))
-    if (!sameJson(before.filter, filter)) map.setFilter(this.id, filter ?? null)
-    if (before.minzoom !== minzoom || before.maxzoom !== maxzoom) {
-      map.setLayerZoomRange(this.id, minzoom ?? 0, maxzoom ?? 24)
-    }
-    if (before.beforeId !== beforeId) {
-      // An id that is not in the style is an error in MapLibre: put the layer on top then.
-      map.moveLayer(this.id, beforeId && map.getLayer(beforeId) ? beforeId : undefined)
-    }
+    this.applied = props
+    this.update(map, before, props)
     return
+  }
+
+  private update(map: MapLibreMap, before: Applied, now: Applied) {
+    diff(before.paint, now.paint, (name, value) => map.setPaintProperty(this.id, name, value))
+    diff(before.layout, now.layout, (name, value) => map.setLayoutProperty(this.id, name, value))
+    if (!sameJson(before.filter, now.filter)) map.setFilter(this.id, now.filter ?? null)
+    if (before.minzoom !== now.minzoom || before.maxzoom !== now.maxzoom) {
+      map.setLayerZoomRange(this.id, now.minzoom ?? 0, now.maxzoom ?? 24)
+    }
+    // An id that is not in the style is an error in MapLibre: put the layer on top then.
+    if (before.beforeId !== now.beforeId) map.moveLayer(this.id, existingLayer(map, now.beforeId))
   }
 
   // One delegated listener for each event. It reads the argument at event time, so the
@@ -119,4 +140,9 @@ function diff(before: Bag = {}, after: Bag = {}, set: (name: string, value: unkn
   for (const name of new Set([...Object.keys(before), ...Object.keys(after)])) {
     if (!sameJson(before[name], after[name])) set(name, after[name])
   }
+}
+
+/** The id when the layer is in the style, else `undefined`: MapLibre fails on an unknown id. */
+function existingLayer(map: MapLibreMap, id: string | undefined) {
+  return id && map.getLayer(id) ? id : undefined
 }

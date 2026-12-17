@@ -227,28 +227,7 @@ export default class MeridianMap extends Component<MeridianMapSignature> {
       if (this.args[handler] === false) map[handler].disable()
       this.applied[handler] = this.args[handler]
     }
-
-    for (const [event, arg] of Object.entries(MAP_EVENTS)) {
-      // MapLibre logs an error only when no listener exists, so `error` has its own listener.
-      if (event === 'error') continue
-      map.on(event as 'click', (e: object) => {
-        if (state.cancelled) return
-        const handler = this.args[arg] as ((e: object) => void) | undefined
-        if (CAMERA_EVENTS.has(event)) {
-          // A camera move that Meridian makes to follow the arguments is not news for the
-          // consumer. It also happens in a render, where the consumer must not set state.
-          if (this.applying) return
-          handler?.(Object.assign(e, { viewState: readViewState(map) }))
-          if (event === 'move') this.reconcile(map)
-        } else {
-          if (handler) this.addFeatures(map, e)
-          handler?.(e)
-        }
-      })
-    }
-    map.on('error', event => {
-      if (!state.cancelled) this.onError(event)
-    })
+    this.listenMapEvents(map, state)
 
     const ctx = new MapContext(map, lib)
     state.ctx = ctx
@@ -261,6 +240,41 @@ export default class MeridianMap extends Component<MeridianMapSignature> {
     this.ctx = ctx
     finish()
     this.args.onLoad?.(map)
+  }
+
+  /** One listener for each map event. It reads the argument at event time. */
+  private listenMapEvents(map: MapLibreMap, state: { cancelled: boolean }) {
+    for (const [event, arg] of Object.entries(MAP_EVENTS)) {
+      // MapLibre logs an error only when no listener exists, so `error` has its own listener.
+      if (event === 'error') continue
+      map.on(event as 'click', (e: object) => {
+        if (state.cancelled) return
+        const handler = this.args[arg] as ((e: object) => void) | undefined
+        if (CAMERA_EVENTS.has(event)) this.onCameraEvent(map, event, e, handler)
+        else this.onPointerEvent(map, e, handler)
+      })
+    }
+    map.on('error', event => {
+      if (!state.cancelled) this.onError(event)
+    })
+  }
+
+  private onCameraEvent(
+    map: MapLibreMap,
+    event: string,
+    e: object,
+    handler: ((e: object) => void) | undefined,
+  ) {
+    // A camera move that Meridian makes to follow the arguments is not news for the
+    // consumer. It also happens in a render, where the consumer must not set state.
+    if (this.applying) return
+    handler?.(Object.assign(e, { viewState: readViewState(map) }))
+    if (event === 'move') this.reconcile(map)
+  }
+
+  private onPointerEvent(map: MapLibreMap, e: object, handler: ((e: object) => void) | undefined) {
+    if (handler) this.addFeatures(map, e)
+    handler?.(e)
   }
 
   /** Puts the features of `@interactiveLayerIds` on a pointer event. */
@@ -317,40 +331,65 @@ export default class MeridianMap extends Component<MeridianMapSignature> {
 
   private apply(ctx: MapContext) {
     const { map } = ctx
-    const { applied, args } = this
-
-    if (!sameJson(args.mapStyle, applied.mapStyle)) {
-      // No diff: the components that the map yields add their sources and layers again when
-      // `style.load` fires. A diff does not fire it.
-      for (const hook of ctx.beforeStyleChange) hook()
-      ctx.styleLoading = true
-      map.setStyle(args.mapStyle ?? EMPTY_STYLE, { diff: false })
-      applied.mapStyle = args.mapStyle
-    }
-    for (const [name, setter] of Object.entries(SETTERS) as [keyof typeof SETTERS, string][]) {
-      if (!sameJson(args[name], applied[name])) {
-        ;(map[setter as 'setMinZoom'] as (value: unknown) => void)(args[name] ?? RESET[name])
-        applied[name] = args[name]
-      }
-    }
-    for (const handler of HANDLERS) {
-      if (args[handler] !== applied[handler]) {
-        if (args[handler] === false) map[handler].disable()
-        else map[handler].enable()
-        applied[handler] = args[handler]
-      }
-    }
-    if (args.cursor !== applied.cursor) {
-      ctx.cursor = args.cursor ?? ''
-      map.getCanvas().style.cursor = ctx.cursor
-      applied.cursor = args.cursor
-    }
+    const { args } = this
+    this.applyStyle(ctx)
+    this.applySetters(map)
+    this.applyHandlers(map)
+    this.applyCursor(ctx)
 
     // These need a loaded style. `style.load` raises the epoch, and this runs again.
     const epoch = ctx.styleEpoch
     if (ctx.styleLoading) return
     const newStyle = epoch !== this.appliedEpoch
     this.appliedEpoch = epoch
+    this.applyStyleSetters(map, newStyle)
+    this.applyTerrain(ctx, newStyle)
+
+    if (args.viewState !== undefined && !cameraMatches(map, args.viewState)) {
+      map.jumpTo(toCamera(args.viewState))
+    }
+  }
+
+  private applyStyle(ctx: MapContext) {
+    const { applied, args } = this
+    if (sameJson(args.mapStyle, applied.mapStyle)) return
+    // No diff: the components that the map yields add their sources and layers again when
+    // `style.load` fires. A diff does not fire it.
+    for (const hook of ctx.beforeStyleChange) hook()
+    ctx.styleLoading = true
+    ctx.map.setStyle(args.mapStyle ?? EMPTY_STYLE, { diff: false })
+    applied.mapStyle = args.mapStyle
+  }
+
+  private applySetters(map: MapLibreMap) {
+    const { applied, args } = this
+    for (const [name, setter] of Object.entries(SETTERS) as [keyof typeof SETTERS, string][]) {
+      if (sameJson(args[name], applied[name])) continue
+      ;(map[setter as 'setMinZoom'] as (value: unknown) => void)(args[name] ?? RESET[name])
+      applied[name] = args[name]
+    }
+  }
+
+  private applyHandlers(map: MapLibreMap) {
+    const { applied, args } = this
+    for (const handler of HANDLERS) {
+      if (args[handler] === applied[handler]) continue
+      if (args[handler] === false) map[handler].disable()
+      else map[handler].enable()
+      applied[handler] = args[handler]
+    }
+  }
+
+  private applyCursor(ctx: MapContext) {
+    const { applied, args } = this
+    if (args.cursor === applied.cursor) return
+    ctx.cursor = args.cursor ?? ''
+    ctx.map.getCanvas().style.cursor = ctx.cursor
+    applied.cursor = args.cursor
+  }
+
+  private applyStyleSetters(map: MapLibreMap, newStyle: boolean) {
+    const { applied, args } = this
     for (const [name, setter] of Object.entries(STYLE_SETTERS) as [
       keyof typeof STYLE_SETTERS,
       string,
@@ -362,21 +401,21 @@ export default class MeridianMap extends Component<MeridianMapSignature> {
         applied[name] = value
       }
     }
+  }
+
+  private applyTerrain(ctx: MapContext, newStyle: boolean) {
+    const { applied } = this
+    const { map } = ctx
     // The terrain source can be a child `<map.Source>`, which is not on the map until the
     // children render. So apply the terrain after this render.
-    const terrain = args.terrain
-    if (newStyle || !sameJson(terrain, applied.terrain)) {
-      applied.terrain = terrain
-      void Promise.resolve().then(() => {
-        if (!ctx.ready) return
-        if (!terrain) map.setTerrain(null)
-        else if (map.getSource(terrain.source)) map.setTerrain(terrain)
-      })
-    }
-
-    if (args.viewState !== undefined && !cameraMatches(map, args.viewState)) {
-      map.jumpTo(toCamera(args.viewState))
-    }
+    const terrain = this.args.terrain
+    if (!newStyle && sameJson(terrain, applied.terrain)) return
+    applied.terrain = terrain
+    void Promise.resolve().then(() => {
+      if (!ctx.ready) return
+      if (!terrain) map.setTerrain(null)
+      else if (map.getSource(terrain.source)) map.setTerrain(terrain)
+    })
   }
 
   <template>
