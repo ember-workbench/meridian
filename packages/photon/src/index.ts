@@ -34,36 +34,52 @@ interface PhotonFeature {
   }
 }
 
+type PhotonProperties = PhotonFeature['properties']
+
+function placeName(p: PhotonProperties, street: string): string {
+  return p.name ?? (street || p.city || p.country || '')
+}
+
+function placeLabel(p: PhotonProperties, name: string, street: string): string {
+  return [...new Set([name, street, p.district, p.city, p.state, p.country])]
+    .filter(Boolean)
+    .join(', ')
+}
+
+function placeAddress(p: PhotonProperties): Place['address'] {
+  return {
+    houseNumber: p.housenumber,
+    street: p.street,
+    district: p.district,
+    city: p.city,
+    county: p.county,
+    region: p.state,
+    postcode: p.postcode,
+    country: p.country,
+    countryCode: p.countrycode?.toUpperCase(),
+  }
+}
+
+/** Photon gives the extent as `[west, north, east, south]`. */
+function placeBbox(extent: [number, number, number, number]): BBox {
+  const [west, north, east, south] = extent
+  return [west, south, east, north] as BBox
+}
+
 function toPlace(feature: PhotonFeature): Place {
   const p = feature.properties
   const [lng, lat] = feature.geometry.coordinates
   const street = [p.housenumber, p.street].filter(Boolean).join(' ')
-  const name = p.name ?? (street || p.city || p.country || '')
-  const label = [...new Set([name, street, p.district, p.city, p.state, p.country])]
-    .filter(Boolean)
-    .join(', ')
+  const name = placeName(p, street)
   const place: Place = {
     id: `${p.osm_type ?? ''}${p.osm_id ?? `${lng},${lat}`}`,
     name,
-    label,
+    label: placeLabel(p, name, street),
     location: { lat, lng },
-    address: {
-      houseNumber: p.housenumber,
-      street: p.street,
-      district: p.district,
-      city: p.city,
-      county: p.county,
-      region: p.state,
-      postcode: p.postcode,
-      country: p.country,
-      countryCode: p.countrycode?.toUpperCase(),
-    },
+    address: placeAddress(p),
     raw: feature,
   }
-  if (p.extent) {
-    const [west, north, east, south] = p.extent
-    place.bbox = [west, south, east, north] as BBox
-  }
+  if (p.extent) place.bbox = placeBbox(p.extent)
   if (p.osm_key) place.categories = [`${p.osm_key}:${p.osm_value}`]
   return place
 }
