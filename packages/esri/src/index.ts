@@ -114,33 +114,43 @@ const text = (value: unknown) =>
 
 const lngLat = (value: LngLatLike) => toLngLat(value).join(',')
 
-function fromGeocode(
-  a: EsriAttributes,
-  point: EsriPoint,
-  raw: unknown,
-  matched?: string,
-  extent?: EsriCandidate['extent'],
-): Place {
-  const label = text(a.LongLabel) ?? matched ?? text(a.Match_addr) ?? `${point.x},${point.y}`
+/** The first value of `values` that has data. */
+const firstText = (...values: unknown[]) => values.map(text).find(Boolean)
+
+interface GeocodeInput {
+  attributes: EsriAttributes
+  point: EsriPoint
+  raw: unknown
+  matched?: string
+  extent?: EsriCandidate['extent']
+}
+
+function geocodeAddress(a: EsriAttributes): Place['address'] {
   const number = text(a.AddNum)
-  const street = text(a.StAddr) ?? text(a.Address)
+  const street = firstText(a.StAddr, a.Address)
+  return {
+    houseNumber: number,
+    street: text(number ? street?.replace(number, '').trim() : street),
+    district: firstText(a.Nbrhd, a.Neighborhood, a.District),
+    city: text(a.City),
+    county: text(a.Subregion),
+    region: text(a.Region),
+    regionCode: text(a.RegionAbbr),
+    postcode: text(a.Postal),
+    // The service gives an alpha-3 country code, so `countryCode` has no value.
+    country: text(a.CntryName),
+  }
+}
+
+function fromGeocode({ attributes: a, point, raw, matched, extent }: GeocodeInput): Place {
+  const fallback = `${point.x},${point.y}`
+  const label = text(a.LongLabel) ?? matched ?? text(a.Match_addr) ?? fallback
   const place: Place = {
-    id: text(a.MatchID) ?? `${point.x},${point.y}`,
-    name: text(a.PlaceName) ?? text(a.ShortLabel) ?? label,
+    id: text(a.MatchID) ?? fallback,
+    name: firstText(a.PlaceName, a.ShortLabel) ?? label,
     label,
     location: { lat: point.y, lng: point.x },
-    address: {
-      houseNumber: number,
-      street: text(number ? street?.replace(number, '').trim() : street),
-      district: text(a.Nbrhd) ?? text(a.Neighborhood) ?? text(a.District),
-      city: text(a.City),
-      county: text(a.Subregion),
-      region: text(a.Region),
-      regionCode: text(a.RegionAbbr),
-      postcode: text(a.Postal),
-      // The service gives an alpha-3 country code, so `countryCode` has no value.
-      country: text(a.CntryName),
-    },
+    address: geocodeAddress(a),
     raw,
   }
   if (extent) place.bbox = [extent.xmin, extent.ymin, extent.xmax, extent.ymax]
@@ -148,12 +158,24 @@ function fromGeocode(
   return place
 }
 
+const alpha2 = (country: string | undefined) =>
+  country && /^[A-Za-z]{2}$/.test(country) ? country.toUpperCase() : undefined
+
+function placeAddress(a: Record<string, unknown>): Place['address'] {
+  return {
+    street: text(a.streetAddress),
+    city: text(a.locality),
+    region: text(a.region),
+    postcode: text(a.postcode),
+    countryCode: alpha2(text(a.country)),
+  }
+}
+
 function fromPlace(item: EsriPlace, raw: unknown): Place {
   if (!item.location)
     throw new ProviderError('esri', 200, raw, 'esri gave a place with no location')
   const a = item.address ?? {}
   const name = item.name ?? ''
-  const country = text(a.country)
   const place: Place = {
     id: item.placeId,
     name,
@@ -165,15 +187,7 @@ function fromPlace(item: EsriPlace, raw: unknown): Place {
     location: { lat: item.location.y, lng: item.location.x },
     raw,
   }
-  if (item.address) {
-    place.address = {
-      street: text(a.streetAddress),
-      city: text(a.locality),
-      region: text(a.region),
-      postcode: text(a.postcode),
-      countryCode: country && /^[A-Za-z]{2}$/.test(country) ? country.toUpperCase() : undefined,
-    }
-  }
+  if (item.address) place.address = placeAddress(a)
   if (item.categories) place.categories = item.categories.map(category => category.label)
   if (item.distance !== undefined) place.distance = item.distance
   return place
@@ -279,13 +293,13 @@ export function esri(options: EsriOptions): Provider {
           o,
         )
         return (body.candidates ?? []).map(candidate =>
-          fromGeocode(
-            candidate.attributes,
-            candidate.location,
-            candidate,
-            candidate.address,
-            candidate.extent,
-          ),
+          fromGeocode({
+            attributes: candidate.attributes,
+            point: candidate.location,
+            raw: candidate,
+            matched: candidate.address,
+            extent: candidate.extent,
+          }),
         )
       },
       // The service gives one address for a point, so `limit` has no effect.
@@ -296,7 +310,9 @@ export function esri(options: EsriOptions): Provider {
           { location: lngLat(point), langCode: o.language },
           o,
         )
-        return body.address && body.location ? [fromGeocode(body.address, body.location, body)] : []
+        return body.address && body.location
+          ? [fromGeocode({ attributes: body.address, point: body.location, raw: body })]
+          : []
       },
     },
     places: {
