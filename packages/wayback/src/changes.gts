@@ -1,8 +1,9 @@
 import Component from '@glimmer/component'
+import type { TOC } from '@ember/component/template-only'
 import { tracked } from '@glimmer/tracking'
 import { fn } from '@ember/helper'
 import { on } from '@ember/modifier'
-import type { ImageryRelease, ImageryTimeline } from '@meridian-ts/core'
+import type { ImageryCapture, ImageryRelease, ImageryTimeline } from '@meridian-ts/core'
 import { query, type MapApi } from '@meridian-ts/ember'
 import type { MapMouseEvent } from 'maplibre-gl'
 import { eq } from './parts.gts'
@@ -12,6 +13,43 @@ interface Point {
   lngLat: { lat: number; lng: number }
   zoom: number
 }
+
+const CaptureDetails: TOC<{
+  Args: { loading: boolean; capture: ImageryCapture | undefined; current: ImageryRelease | undefined }
+}> = <template>
+  {{#if @loading}}
+    <p class="meridian-wayback__muted">Loading…</p>
+  {{else if @capture}}
+    <div class="meridian-wayback__title">
+      {{#if @capture.date}}
+        Captured
+        {{formatDate @capture.date}}
+      {{else}}
+        Capture details
+      {{/if}}
+    </div>
+    {{#if @current}}
+      <div>In release {{formatDate @current.date}}</div>
+    {{/if}}
+    <CaptureSource @capture={{@capture}} />
+    {{#if @capture.resolution}}
+      <div>Resolution: {{@capture.resolution}} m</div>
+    {{/if}}
+    {{#if @capture.accuracy}}
+      <div>Accuracy: {{@capture.accuracy}} m</div>
+    {{/if}}
+  {{else}}
+    <p class="meridian-wayback__muted">No capture details here.</p>
+  {{/if}}
+</template>
+
+const CaptureSource: TOC<{ Args: { capture: ImageryCapture } }> = <template>
+  {{#if @capture.provider}}
+    <div>Source: {{@capture.provider}}</div>
+  {{else if @capture.source}}
+    <div>Source: {{@capture.source}}</div>
+  {{/if}}
+</template>
 
 export interface WaybackChangesSignature {
   Element: HTMLElement
@@ -136,34 +174,11 @@ export default class WaybackChanges extends Component<WaybackChangesSignature> {
         @className="meridian-wayback-capture"
         @onClose={{this.close}}
       >
-        {{#if this.capture.isLoading}}
-          <p class="meridian-wayback__muted">Loading…</p>
-        {{else if this.capture.value}}
-          <div class="meridian-wayback__title">
-            {{#if this.capture.value.date}}
-              Captured
-              {{formatDate this.capture.value.date}}
-            {{else}}
-              Capture details
-            {{/if}}
-          </div>
-          {{#if this.current}}
-            <div>In release {{formatDate this.current.date}}</div>
-          {{/if}}
-          {{#if this.capture.value.provider}}
-            <div>Source: {{this.capture.value.provider}}</div>
-          {{else if this.capture.value.source}}
-            <div>Source: {{this.capture.value.source}}</div>
-          {{/if}}
-          {{#if this.capture.value.resolution}}
-            <div>Resolution: {{this.capture.value.resolution}} m</div>
-          {{/if}}
-          {{#if this.capture.value.accuracy}}
-            <div>Accuracy: {{this.capture.value.accuracy}} m</div>
-          {{/if}}
-        {{else}}
-          <p class="meridian-wayback__muted">No capture details here.</p>
-        {{/if}}
+        <CaptureDetails
+          @loading={{this.capture.isLoading}}
+          @capture={{this.capture.value}}
+          @current={{this.current}}
+        />
       </@map.Popup>
     {{/if}}
   </template>

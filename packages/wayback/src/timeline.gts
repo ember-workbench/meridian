@@ -1,17 +1,13 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { fn } from '@ember/helper'
-import { on } from '@ember/modifier'
 import { htmlSafe } from '@ember/template'
 import { buildWaiter } from '@ember/test-waiters'
 import type { ImageryRelease, ImageryTimeline } from '@meridian-ts/core'
 import { query, type MapApi } from '@meridian-ts/ember'
-import { eq, PlaybackButtons, Switch } from './parts.gts'
+import { BarView, CompactView } from './timeline-views.gts'
 import { formatDate, MapView, pick, releasesOf } from './releases.ts'
 
 const waiter = buildWaiter('@meridian-ts/wayback:playback')
-
-const SPEEDS = [1, 2, 4] as const
 
 /** The time that playback shows each release at 1×, after its tiles load. */
 const STEP_MS = 1000
@@ -191,21 +187,26 @@ export default class WaybackTimeline extends Component<WaybackTimelineSignature>
     const token = waiter.beginAsync()
     const live = () => run === this.run && !this.isDestroying
     try {
-      while (live()) {
-        await this.idle()
-        if (!live()) break
-        await this.wait(STEP_MS / this.speed)
-        if (!live()) break
-        const before = this.index
-        if (!this.next()) break
-        // Let the app render the new `@release`. An app that does not accept it stops the play.
-        await this.wait(0)
-        if (!live() || this.index === before) break
+      while (live() && (await this.playStep(live))) {
+        // Each step goes to the next release.
       }
     } finally {
-      if (run === this.run && !this.isDestroying) this.playing = false
+      if (live()) this.playing = false
       waiter.endAsync(token)
     }
+  }
+
+  /** One step of the playback. `false` when the playback must end. */
+  private async playStep(live: () => boolean): Promise<boolean> {
+    await this.idle()
+    if (!live()) return false
+    await this.wait(STEP_MS / this.speed)
+    if (!live()) return false
+    const before = this.index
+    if (!this.next()) return false
+    // Let the app render the new `@release`. An app that does not accept it stops the play.
+    await this.wait(0)
+    return live() && this.index !== before
   }
 
   /** Waits until the map has loaded the tiles in view. */
@@ -266,15 +267,18 @@ export default class WaybackTimeline extends Component<WaybackTimelineSignature>
   private get years() {
     const groups: { year: string; releases: ImageryRelease[] }[] = []
     for (const release of this.list.value ?? []) {
-      const changed = this.changed
-      if (this.only && changed.size && !changed.has(release.id) && release !== this.current) {
-        continue
-      }
+      if (this.hidden(release)) continue
       const year = release.date.slice(0, 4)
       if (groups.at(-1)?.year !== year) groups.push({ year, releases: [] })
       groups.at(-1)!.releases.push(release)
     }
     return groups
+  }
+
+  /** `true` when "Changes only" is on and the release is not a change or the current one. */
+  private hidden(release: ImageryRelease): boolean {
+    const changed = this.changed
+    return this.only && changed.size > 0 && !changed.has(release.id) && release !== this.current
   }
 
   private get back(): string {
@@ -299,101 +303,44 @@ export default class WaybackTimeline extends Component<WaybackTimelineSignature>
         <p class="meridian-wayback__status" role="alert">The imagery dates did not load.</p>
       {{else if this.current}}
         {{#if this.compact}}
-          <div class="meridian-wayback__row meridian-wayback__row--spread">
-            <b class="meridian-wayback__title">Imagery date</b>
-            <span class="meridian-wayback__badge">{{this.back}}</span>
-          </div>
-          <select
-            class="meridian-wayback__select"
-            aria-label="Imagery release"
-            {{on "change" this.onSelect}}
-          >
-            {{#each this.years as |group|}}
-              <optgroup label={{group.year}}>
-                {{#each group.releases as |release|}}
-                  <option
-                    value={{release.id}}
-                    selected={{eq release.id this.current.id}}
-                  >{{formatDate release.date}}{{if (this.isChanged release) " (changed)"}}</option>
-                {{/each}}
-              </optgroup>
-            {{/each}}
-          </select>
-          <div class="meridian-wayback__row">
-            <PlaybackButtons
-              @playing={{this.playing}}
-              @onPrevious={{this.previous}}
-              @onToggle={{this.toggle}}
-              @onNext={{this.next}}
-            />
-            {{#if this.hasChanges}}
-              <Switch @checked={{this.only}} @label="Changes only" @onToggle={{this.toggleOnly}} />
-            {{/if}}
-          </div>
-          {{#if this.note}}<p class="meridian-wayback__muted">{{this.note}}</p>{{/if}}
+          <CompactView
+            @current={{this.current}}
+            @back={{this.back}}
+            @years={{this.years}}
+            @isChanged={{this.isChanged}}
+            @onSelect={{this.onSelect}}
+            @playing={{this.playing}}
+            @onPrevious={{this.previous}}
+            @onToggle={{this.toggle}}
+            @onNext={{this.next}}
+            @hasChanges={{this.hasChanges}}
+            @only={{this.only}}
+            @onToggleOnly={{this.toggleOnly}}
+            @note={{this.note}}
+          />
         {{else}}
-          <div class="meridian-wayback__row">
-            <PlaybackButtons
-              @playing={{this.playing}}
-              @onPrevious={{this.previous}}
-              @onToggle={{this.toggle}}
-              @onNext={{this.next}}
-            />
-            <div class="meridian-wayback__grow">
-              <div class="meridian-wayback__date">Release {{formatDate this.current.date}}</div>
-              <div class="meridian-wayback__muted">{{this.note}}</div>
-            </div>
-            <div class="meridian-wayback__speeds" role="group" aria-label="Speed">
-              {{#each SPEEDS as |speed|}}
-                <button
-                  type="button"
-                  class="meridian-wayback__speed"
-                  aria-pressed={{if (eq speed this.speed) "true" "false"}}
-                  {{on "click" (fn this.setSpeed speed)}}
-                >{{speed}}×</button>
-              {{/each}}
-            </div>
-            {{#if this.hasChanges}}
-              <Switch
-                @checked={{this.only}}
-                @label="Changes here only"
-                @onToggle={{this.toggleOnly}}
-              />
-            {{/if}}
-          </div>
-          <div
-            class="meridian-wayback-timeline__track"
-            {{on "pointerdown" this.onPointerDown}}
-            {{on "pointermove" this.onPointerMove}}
-            {{on "pointerup" this.onPointerUp}}
-            {{on "pointercancel" this.onPointerUp}}
-          >
-            <span class="meridian-wayback-timeline__rail">
-              <span class="meridian-wayback-timeline__range" style={{this.rangeStyle}}></span>
-            </span>
-            <span
-              class="meridian-wayback-timeline__thumb"
-              role="slider"
-              tabindex="0"
-              aria-label="Imagery release"
-              aria-valuemin="0"
-              aria-valuemax={{this.max}}
-              aria-valuenow={{this.index}}
-              aria-valuetext={{formatDate this.current.date}}
-              style={{this.thumbStyle}}
-              {{on "keydown" this.onKey}}
-            ></span>
-          </div>
-          <div class="meridian-wayback-timeline__ticks" aria-hidden="true">
-            {{#each this.ticks as |tick|}}
-              <i class={{if tick.changed "is-changed"}} style={{tick.style}}></i>
-            {{/each}}
-          </div>
-          <div class="meridian-wayback-timeline__years" aria-hidden="true">
-            {{#each this.ticks as |tick|}}
-              {{#if tick.year}}<span style={{tick.style}}>{{tick.year}}</span>{{/if}}
-            {{/each}}
-          </div>
+          <BarView
+            @current={{this.current}}
+            @note={{this.note}}
+            @playing={{this.playing}}
+            @onPrevious={{this.previous}}
+            @onToggle={{this.toggle}}
+            @onNext={{this.next}}
+            @speed={{this.speed}}
+            @onSpeed={{this.setSpeed}}
+            @hasChanges={{this.hasChanges}}
+            @only={{this.only}}
+            @onToggleOnly={{this.toggleOnly}}
+            @onPointerDown={{this.onPointerDown}}
+            @onPointerMove={{this.onPointerMove}}
+            @onPointerUp={{this.onPointerUp}}
+            @rangeStyle={{this.rangeStyle}}
+            @max={{this.max}}
+            @index={{this.index}}
+            @thumbStyle={{this.thumbStyle}}
+            @onKey={{this.onKey}}
+            @ticks={{this.ticks}}
+          />
         {{/if}}
       {{else}}
         <p class="meridian-wayback__status" role="status">Loading imagery dates…</p>
