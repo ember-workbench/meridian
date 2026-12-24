@@ -500,4 +500,14 @@ describe('aws: the limits of the provider', () => {
     const { provider } = create({ PlaceId: 'a', Title: 'A' })
     await expect(provider.places!.details!('a')).rejects.toThrow(ProviderError)
   })
+
+  it('makes a route from a leg with a very long line', async () => {
+    const LineString = Array.from({ length: 200_000 }, (_, i) => [i / 200_000, 0])
+    const { provider } = create({ Routes: [{ Legs: [{ Geometry: { LineString } }] }] })
+    const [route] = await provider.routing!.directions!([
+      [0, 0],
+      [1, 0],
+    ])
+    expect(route!.geometry.coordinates).toHaveLength(200_000)
+  })
 })

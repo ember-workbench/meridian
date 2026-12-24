@@ -134,7 +134,8 @@ function toRoute(route: AwsRoute): Route {
   const coordinates: [number, number][] = []
   const legs = route.Legs.map((leg): RouteLeg => {
     const line = leg.Geometry?.LineString ?? []
-    coordinates.push(...line)
+    // Not `push(...line)`: a very long line has more points than a call can have arguments.
+    for (const position of line) coordinates.push(position)
     const details = leg.VehicleLegDetails ?? leg.PedestrianLegDetails ?? leg.FerryLegDetails
     const steps = (details?.TravelSteps ?? []).map(step => {
       const start = step.GeometryOffset === undefined ? undefined : line[step.GeometryOffset]
