@@ -209,24 +209,10 @@ export default class MeridianMap extends Component<MeridianMapSignature> {
   ) {
     const lib = await loadLib(this.args.mapLib)
     if (state.cancelled) return
-    for (const [name, protocol] of Object.entries(this.args.protocols ?? {})) {
-      lib.addProtocol(name, protocol)
-    }
-    const { bounds, fitBoundsOptions, ...view } = this.args.initialViewState ?? {}
-    const map = new lib.Map({
-      ...this.args.options,
-      ...this.settings(),
-      ...(bounds ? { bounds, fitBoundsOptions } : {}),
-      ...toCamera({ ...view, ...this.args.viewState }),
-      container: element,
-      style: this.args.mapStyle ?? EMPTY_STYLE,
-    })
+    const map = this.createMap(lib, element)
     state.map = map
     this.applied = { mapStyle: this.args.mapStyle, ...this.settings() }
-    for (const handler of HANDLERS) {
-      if (this.args[handler] === false) map[handler].disable()
-      this.applied[handler] = this.args[handler]
-    }
+    this.disableHandlers(map)
     this.listenMapEvents(map, state)
 
     const ctx = new MapContext(map, lib)
@@ -240,6 +226,29 @@ export default class MeridianMap extends Component<MeridianMapSignature> {
     this.ctx = ctx
     finish()
     this.args.onLoad?.(map)
+  }
+
+  private createMap(lib: MapLib, element: HTMLDivElement): MapLibreMap {
+    for (const [name, protocol] of Object.entries(this.args.protocols ?? {})) {
+      lib.addProtocol(name, protocol)
+    }
+    const { bounds, fitBoundsOptions, ...view } = this.args.initialViewState ?? {}
+    return new lib.Map({
+      ...this.args.options,
+      ...this.settings(),
+      ...(bounds ? { bounds, fitBoundsOptions } : {}),
+      ...toCamera({ ...view, ...this.args.viewState }),
+      container: element,
+      style: this.args.mapStyle ?? EMPTY_STYLE,
+    })
+  }
+
+  /** Turns off each handler with the argument `false`, and records the arguments. */
+  private disableHandlers(map: MapLibreMap) {
+    for (const handler of HANDLERS) {
+      if (this.args[handler] === false) map[handler].disable()
+      this.applied[handler] = this.args[handler]
+    }
   }
 
   /** One listener for each map event. It reads the argument at event time. */
