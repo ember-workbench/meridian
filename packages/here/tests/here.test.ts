@@ -588,6 +588,13 @@ describe('here: the isochrones', () => {
     }
   })
 
+  it('closes a ring whose last point has the longitude or the latitude of the first', async () => {
+    for (const outer of ['BFAAACCB', 'BFAACCBA']) {
+      const [feature] = await isochrone([{ outer }]).result
+      expect(feature!.geometry.coordinates[0]).toHaveLength(4)
+    }
+  })
+
   it('makes holes from the inner rings, and a MultiPolygon from more than one polygon', async () => {
     const [feature] = await isochrone([{ outer: open, inner: [closed] }, { outer: open }]).result
     expect(feature!.geometry).toEqual({ type: 'MultiPolygon', coordinates: [[ring, ring], [ring]] })
