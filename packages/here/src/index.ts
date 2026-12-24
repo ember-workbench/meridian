@@ -148,11 +148,15 @@ const inCountries = (places: Place[], countries?: string[]) => {
     : places
 }
 
+/** `west` is larger than `east` when the bounds cross the 180th meridian. */
+const inLngs = (lng: number, west: number, east: number) =>
+  west <= east ? lng >= west && lng <= east : lng >= west || lng <= east
+
 const inBBox = (places: Place[], bbox?: BBox) =>
   bbox
     ? places.filter(
         ({ location: { lat, lng } }) =>
-          lng >= bbox[0] && lat >= bbox[1] && lng <= bbox[2] && lat <= bbox[3],
+          inLngs(lng, bbox[0], bbox[2]) && lat >= bbox[1] && lat <= bbox[3],
       )
     : places
 

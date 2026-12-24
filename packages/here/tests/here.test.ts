@@ -512,4 +512,11 @@ describe('here: the filters of the adapter', () => {
     expect(await provider.geocoding!.autocomplete!('a', options)).toHaveLength(1)
     expect(await provider.places!.search!('a', options)).toHaveLength(1)
   })
+
+  it('keeps the results in bounds that cross the 180th meridian', async () => {
+    const found = await create(178, -179, 0, -160).geocoding!.forward!('a', {
+      bbox: [170, -20, -170, -10],
+    })
+    expect(found.map(place => place.location.lng)).toEqual([178, -179])
+  })
 })
