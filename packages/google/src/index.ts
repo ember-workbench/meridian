@@ -28,6 +28,7 @@ import {
   type Provider,
   type Route,
   type RouteLeg,
+  type RouteStep,
   type TravelMode,
 } from '@meridian-ts/core'
 
@@ -70,21 +71,25 @@ interface GooglePlace {
   addressComponents?: { longText: string; shortText: string; types: string[] }[]
 }
 
+interface GoogleStep {
+  distanceMeters?: number
+  staticDuration?: string
+  startLocation?: { latLng: GoogleLatLng }
+  navigationInstruction?: { maneuver?: string; instructions?: string }
+}
+
+interface GoogleLeg {
+  distanceMeters?: number
+  duration?: string
+  steps?: GoogleStep[]
+}
+
 interface GoogleRoute {
   distanceMeters?: number
   /** Seconds, with an `s` at the end: `165s`. */
   duration?: string
   polyline: { encodedPolyline: string }
-  legs?: {
-    distanceMeters?: number
-    duration?: string
-    steps?: {
-      distanceMeters?: number
-      staticDuration?: string
-      startLocation?: { latLng: GoogleLatLng }
-      navigationInstruction?: { maneuver?: string; instructions?: string }
-    }[]
-  }[]
+  legs?: GoogleLeg[]
 }
 
 interface RouteMatrixElement {
@@ -191,6 +196,61 @@ function fromPlace(raw: GooglePlace): Place {
   }
   if (raw.types) place.categories = raw.types
   return place
+}
+
+function toStep(step: GoogleStep): RouteStep {
+  const at = step.startLocation?.latLng
+  const { maneuver, instructions } = step.navigationInstruction ?? {}
+  return {
+    instruction: instructions ?? '',
+    distance: step.distanceMeters ?? 0,
+    duration: seconds(step.staticDuration),
+    ...(maneuver && { maneuver }),
+    ...(at && { location: { lat: at.latitude, lng: at.longitude } }),
+  }
+}
+
+const toLeg = (leg: GoogleLeg): RouteLeg => ({
+  distance: leg.distanceMeters ?? 0,
+  duration: seconds(leg.duration),
+  steps: (leg.steps ?? []).map(toStep),
+})
+
+function toRoute(raw: GoogleRoute): Route {
+  const distance = raw.distanceMeters ?? 0
+  const duration = seconds(raw.duration)
+  const legs = raw.legs?.map(toLeg)
+  return {
+    geometry: {
+      type: 'LineString',
+      coordinates: decodePolyline(raw.polyline.encodedPolyline, 5),
+    },
+    distance,
+    duration,
+    legs: legs?.length ? legs : [{ distance, duration, steps: [] }],
+    raw,
+  }
+}
+
+/** A table of `null`, with a row for each origin and a column for each destination. */
+const emptyTable = (origins: number, destinations: number) =>
+  Array.from({ length: origins }, () =>
+    Array.from({ length: destinations }, (): number | null => null),
+  )
+
+function toMatrix(body: RouteMatrixElement[], origins: number, destinations: number): Matrix {
+  const durations = emptyTable(origins, destinations)
+  const distances = emptyTable(origins, destinations)
+  // The elements are in no fixed sequence. An index of zero is not in the JSON.
+  for (const element of body ?? []) {
+    if (element.condition !== 'ROUTE_EXISTS') continue
+    const i = element.originIndex ?? 0
+    const j = element.destinationIndex ?? 0
+    if (!durations[i] || j >= destinations) continue
+    durations[i][j] = seconds(element.duration)
+    distances[i]![j] = element.distanceMeters ?? 0
+  }
+  return { durations, distances, raw: body }
 }
 
 const inCountries = (places: Place[], countries?: string[]) => {
@@ -346,36 +406,7 @@ export function google(options: GoogleOptions = {}): Provider {
           { fields: ROUTE_FIELDS },
           o,
         )
-        return (body.routes ?? []).map((raw): Route => {
-          const distance = raw.distanceMeters ?? 0
-          const duration = seconds(raw.duration)
-          const legs = raw.legs?.map((leg): RouteLeg => ({
-            distance: leg.distanceMeters ?? 0,
-            duration: seconds(leg.duration),
-            steps: (leg.steps ?? []).map(step => {
-              const at = step.startLocation?.latLng
-              return {
-                instruction: step.navigationInstruction?.instructions ?? '',
-                distance: step.distanceMeters ?? 0,
-                duration: seconds(step.staticDuration),
-                ...(step.navigationInstruction?.maneuver && {
-                  maneuver: step.navigationInstruction.maneuver,
-                }),
-                ...(at && { location: { lat: at.latitude, lng: at.longitude } }),
-              }
-            }),
-          }))
-          return {
-            geometry: {
-              type: 'LineString',
-              coordinates: decodePolyline(raw.polyline.encodedPolyline, 5),
-            },
-            distance,
-            duration,
-            legs: legs?.length ? legs : [{ distance, duration, steps: [] }],
-            raw,
-          }
-        })
+        return (body.routes ?? []).map(toRoute)
       },
       matrix: async (origins, destinations, o = {}) => {
         const body = await routes.post<RouteMatrixElement[]>(
@@ -388,19 +419,7 @@ export function google(options: GoogleOptions = {}): Provider {
           { fields: 'originIndex,destinationIndex,duration,distanceMeters,condition' },
           o,
         )
-        const table = (): (number | null)[][] =>
-          origins.map(() => destinations.map((): number | null => null))
-        const matrix: Matrix = { durations: table(), distances: table(), raw: body }
-        // The elements are in no fixed sequence. An index of zero is not in the JSON.
-        for (const element of body ?? []) {
-          if (element.condition !== 'ROUTE_EXISTS') continue
-          const i = element.originIndex ?? 0
-          const j = element.destinationIndex ?? 0
-          if (!matrix.durations[i] || j >= destinations.length) continue
-          matrix.durations[i][j] = seconds(element.duration)
-          matrix.distances[i]![j] = element.distanceMeters ?? 0
-        }
-        return matrix
+        return toMatrix(body, origins.length, destinations.length)
       },
     },
     elevation: {
