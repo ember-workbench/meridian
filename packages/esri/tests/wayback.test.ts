@@ -85,6 +85,35 @@ describe('esriWayback', () => {
     expect(urls.filter(url => url === CONFIG)).toHaveLength(1)
   })
 
+  it('stops a shared config request only when each caller aborts', async () => {
+    const { fetch, urls, signals } = routingFetch(route)
+    const timeline = esriWayback({ fetch })
+    const first = new AbortController()
+    const one = timeline.releases({ signal: first.signal })
+    const search = new AbortController()
+    const changes = timeline.changesAt(REDLANDS, 16, { signal: search.signal })
+    const two = timeline.releases()
+    first.abort()
+    search.abort()
+    await expect(one).rejects.toMatchObject({ name: 'AbortError' })
+    await expect(changes).rejects.toMatchObject({ name: 'AbortError' })
+    expect(await two).toHaveLength(8)
+    expect(urls).toEqual([CONFIG])
+    expect(signals[0]!.aborted).toBe(false)
+  })
+
+  it('stops the config request when its only caller aborts, and then tries again', async () => {
+    const { fetch, signals } = routingFetch(route)
+    const timeline = esriWayback({ fetch })
+    const caller = new AbortController()
+    const stopped = timeline.releases({ signal: caller.signal })
+    caller.abort()
+    const next = timeline.releases()
+    await expect(stopped).rejects.toMatchObject({ name: 'AbortError' })
+    expect(signals[0]!.aborted).toBe(true)
+    expect(await next).toHaveLength(8)
+  })
+
   it('does not keep a failed config request', async () => {
     let fail = true
     const timeline = esriWayback({
