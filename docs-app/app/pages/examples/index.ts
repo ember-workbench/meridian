@@ -127,7 +127,7 @@ const section: Section = {
       component: CustomCursor,
       source: customCursorSource,
       notes: [
-        'Meridian has no interactiveLayerIds. The layers of this example are in the style, so the port asks the map instance for the feature below the pointer, with queryRenderedFeatures.',
+        'The layers of this example are in the style. The port gives their ids to the map as @interactiveLayerIds, as the React example does.',
         'The style comes from its URL in the React repository. The React example imports the file.',
         'The port shows the clicked layer in the panel. The React example shows an alert.',
       ],
@@ -252,7 +252,6 @@ const section: Section = {
       component: SideBySide,
       source: sideBySideSource,
       notes: [
-        'A change of only the padding in @viewState does not move the camera. So the port also sets the padding on the two map instances when the mode changes.',
         'The padding is the width of one map. The React example uses half of the window width, because its maps fill the window.',
       ],
     }),
