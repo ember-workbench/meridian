@@ -517,3 +517,83 @@ describe('esri: the behaviour of ArcGIS', () => {
     expect(await street('5', '5')).toBeUndefined()
   })
 })
+
+describe('esri: the parts that a response can omit', () => {
+  const create = (body: unknown) => {
+    const { fetch, requests } = recordingFetch(body)
+    return { provider: esri({ apiKey: KEY, fetch }), requests }
+  }
+  const candidate = async (attributes: object, rest: object = {}) => {
+    const { provider } = create({ candidates: [{ location: { x: 1, y: 2 }, attributes, ...rest }] })
+    return (await provider.geocoding!.forward!('x'))[0]!
+  }
+  const placeOf = async (item: object) => {
+    const { provider } = create({ results: [{ placeId: 'p', location: { x: 1, y: 2 }, ...item }] })
+    return (await provider.places!.nearby!([0, 0]))[0]!
+  }
+
+  it('selects the label of a geocode result', async () => {
+    const LongLabel = 'long'
+    const Match_addr = 'match'
+    expect((await candidate({ LongLabel, Match_addr }, { address: 'a' })).label).toBe('long')
+    expect((await candidate({ LongLabel: '', Match_addr }, { address: 'a' })).label).toBe('a')
+    expect((await candidate({ Match_addr })).label).toBe('match')
+    expect((await candidate({})).label).toBe('1,2')
+  })
+
+  it('makes a geocode result from only a position', async () => {
+    const plain = await candidate({})
+    expect(plain).toMatchObject({ id: '1,2', name: '1,2', location: { lat: 2, lng: 1 } })
+    for (const key of ['bbox', 'categories']) expect(plain).not.toHaveProperty(key)
+    expect(await candidate({ MatchID: 'm', ShortLabel: 's' })).toMatchObject({ id: 'm', name: 's' })
+  })
+
+  it('makes a place from only an id and a position', async () => {
+    const plain = await placeOf({})
+    expect(plain).toMatchObject({ id: 'p', name: '', label: 'p' })
+    for (const key of ['address', 'categories', 'distance']) expect(plain).not.toHaveProperty(key)
+    const full = { name: 'N', address: { locality: 'L', region: {} }, distance: 0, categories: [] }
+    expect(await placeOf(full)).toMatchObject({
+      name: 'N',
+      label: 'N, L',
+      address: { city: 'L' },
+      distance: 0,
+      categories: [],
+    })
+  })
+
+  it('rejects with ProviderError for a place with no location', async () => {
+    await expect(placeOf({ location: undefined })).rejects.toThrow(ProviderError)
+  })
+
+  it('uses the directions for the length of a route with no kilometres', async () => {
+    const feature = { attributes: {}, geometry: { paths: [[[0, 0]], [[1, 1]]] } }
+    const directions = { summary: { totalLength: 7, totalTime: 2 }, features: [] }
+    const { provider } = create({
+      routes: { features: [feature, feature] },
+      directions: [directions],
+    })
+    const [first, second] = await provider.routing!.directions!([
+      [0, 0],
+      [1, 1],
+    ])
+    expect(first).toMatchObject({ distance: 7, duration: 120, raw: { directions } })
+    expect(first!.geometry.coordinates).toEqual([
+      [0, 0],
+      [1, 1],
+    ])
+    expect(second).toMatchObject({ distance: 0, duration: 0 })
+    expect(second!.legs).toEqual([{ distance: 0, duration: 0, steps: [] }])
+  })
+
+  it('uses the minutes, and not the metres, for an isochrone with the two', async () => {
+    const { provider, requests } = create(serviceArea)
+    await provider.routing!.isochrone!([0, 0], { mode: 'walk', minutes: [5], meters: [9000] })
+    await provider.routing!.isochrone!([0, 0], { minutes: [], meters: [9000] })
+    const breaks = requests.map(r => new URL(r.url).searchParams.get('defaultBreaks'))
+    expect(breaks).toEqual(['5', '9'])
+    await expect(provider.routing!.isochrone!([0, 0], { minutes: [], meters: [] })).rejects.toThrow(
+      MeridianError,
+    )
+  })
+})
