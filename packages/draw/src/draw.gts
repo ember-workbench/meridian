@@ -76,7 +76,10 @@ export default class Draw extends Component<DrawSignature> {
   private shown?: DrawFeature[]
   private epoch = this.args.map.context.styleEpoch
   private pending = false
+  /** The features of a terra-draw that is stopped until the new style loads. */
   private paused?: DrawFeature[]
+  /** `true` when terra-draw loaded before the style, so that `onReady` must wait. */
+  private late = false
 
   // A new style drops the sources and layers of terra-draw, and terra-draw fails when they
   // are gone. So stop it while they exist, and keep its features for the start after the load.
@@ -104,7 +107,9 @@ export default class Draw extends Component<DrawSignature> {
       adapter: new adapter.TerraDrawMapLibreGLAdapter({ map: map.instance }),
       modes: this.args.modes?.(lib) ?? defaultModes(lib),
     })
-    draw.start()
+    // A style that loads now refuses the sources of terra-draw. `sync` starts it after the load.
+    if (map.context.ready) draw.start()
+    else this.paused = []
     draw.on('finish', id => {
       const feature = draw.getSnapshotFeature(id)
       if (feature) this.args.onFinish?.(feature)
@@ -129,7 +134,8 @@ export default class Draw extends Component<DrawSignature> {
     map.context.beforeStyleChange.add(this.pause)
     map.context.beforeRemove.add(this.stop)
     this.draw = draw
-    this.args.onReady?.(draw)
+    if (draw.enabled) this.args.onReady?.(draw)
+    else this.late = true
   }
 
   private emit(draw: TerraDraw) {
@@ -137,6 +143,14 @@ export default class Draw extends Component<DrawSignature> {
     // The consumer usually stores this array and passes it back as `@features`.
     this.shown = features
     this.args.onChange?.(features)
+  }
+
+  // Not in the render that calls `sync`: the consumer can set state in `onReady`.
+  private announce(draw: TerraDraw) {
+    this.late = false
+    void Promise.resolve().then(() => {
+      if (!this.isDestroying) this.args.onReady?.(draw)
+    })
   }
 
   private sync = (): undefined => {
@@ -152,6 +166,7 @@ export default class Draw extends Component<DrawSignature> {
       if (!draw.enabled) draw.start()
       if (this.paused) draw.addFeatures(this.paused)
       this.paused = undefined
+      if (this.late) this.announce(draw)
     }
     if (!draw.enabled) return
     if (features && features !== this.shown) {

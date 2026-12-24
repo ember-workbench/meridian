@@ -1,5 +1,6 @@
 import { module, test } from 'qunit'
-import { render, settled } from '@ember/test-helpers'
+import { render, settled, waitUntil } from '@ember/test-helpers'
+import { hash } from '@ember/helper'
 import { tracked } from '@glimmer/tracking'
 import type { TerraDraw } from 'terra-draw'
 import type { Map as MapLibreMap } from 'maplibre-gl'
@@ -287,5 +288,46 @@ module('Integration | Draw', function (hooks) {
     await settled()
     assert.strictEqual(drawing().length, 0, 'the user completes the polygon')
     assert.strictEqual(draw.getSnapshotFeature(id!)?.geometry.type, 'Polygon')
+  })
+
+  test('it starts after the load of a style that loads slowly', async function (assert) {
+    let draw: TerraDraw | undefined
+    const onReady = (instance: TerraDraw) => (draw = instance)
+    let send!: () => void
+    const gate = new Promise<void>(resolve => (send = resolve))
+    const slow = async () => {
+      await gate
+      return { data: EMPTY_STYLE }
+    }
+    const features = [withId(point(0, 0))]
+    class State {
+      @tracked style: string | typeof EMPTY_STYLE = EMPTY_STYLE
+      @tracked show = false
+    }
+    const state = new State()
+    await render(
+      <template>
+        <MeridianMap
+          @mapStyle={{state.style}}
+          @protocols={{hash drawslow=slow}}
+          style="width: 400px; height: 300px"
+          as |map|
+        >
+          {{#if state.show}}
+            <Draw @map={{map}} @mode="point" @features={{features}} @onReady={{onReady}} />
+          {{/if}}
+        </MeridianMap>
+      </template>,
+    )
+    state.style = 'drawslow://style'
+    await settled()
+    state.show = true
+    await settled()
+    assert.notOk(draw?.enabled, 'terra-draw does not start on a style that is not loaded')
+    send()
+    await waitUntil(() => draw?.enabled)
+    await settled()
+    assert.strictEqual(draw!.getMode(), 'point')
+    assert.true(draw!.hasFeature(features[0]!.id!))
   })
 })
