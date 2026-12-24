@@ -195,7 +195,9 @@ function fromPlace(raw: GooglePlace): Place {
 
 const inCountries = (places: Place[], countries?: string[]) => {
   const codes = countries?.map(code => code.toUpperCase())
-  return codes ? places.filter(place => codes.includes(place.address?.countryCode ?? '')) : places
+  return codes?.length
+    ? places.filter(place => codes.includes(place.address?.countryCode ?? ''))
+    : places
 }
 
 /**

@@ -515,3 +515,14 @@ describe('google: the paths with a proxy baseUrl', () => {
     ])
   })
 })
+
+describe('google: the limits of the provider', () => {
+  const create = (body: unknown) => google({ apiKey: KEY, fetch: recordingFetch(body).fetch })
+
+  it('does not filter by an empty list of countries', async () => {
+    const forward = create(geocode).geocoding!.forward!
+    expect(await forward('x', { countries: [] })).toEqual(await forward('x'))
+    const search = create(placesSearch).places!.search!
+    expect(await search('x', { countries: [] })).toEqual(await search('x'))
+  })
+})
