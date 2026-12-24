@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
-import { hash } from '@ember/helper'
+import { array, hash } from '@ember/helper'
 import { MeridianMap, type MapLib, type MoveEvent, type ViewState } from '@meridian-ts/ember'
 import { capture, EMPTY_STYLE, setupRenderingTest } from 'test-app/tests/helpers'
 
@@ -269,5 +269,40 @@ module('Integration | MeridianMap', function (hooks) {
     await done
     assert.dom('[data-test-loading]').doesNotExist()
     assert.dom('[data-test-ready]').exists()
+  })
+
+  test('it applies the options, the handlers and the bounds at the start', async function (assert) {
+    const c = capture()
+    class State {
+      @tracked scrollZoom: boolean | undefined = false
+    }
+    const state = new State()
+    await render(
+      <template>
+        <MeridianMap
+          @mapStyle={{EMPTY_STYLE}}
+          @initialViewState={{hash bounds=(array 10 20 30 40) fitBoundsOptions=(hash padding=20)}}
+          @options={{hash maxTileCacheSize=7 boxZoom=false}}
+          @scrollZoom={{state.scrollZoom}}
+          @onLoad={{c.onLoad}}
+          style="width: 400px; height: 300px"
+        />
+      </template>,
+    )
+    assert.false(c.map.scrollZoom.isEnabled())
+    assert.false(c.map.boxZoom.isEnabled(), 'an option')
+    assert.true(c.map.dragPan.isEnabled())
+    assert.strictEqual(Math.round(c.map.getCenter().lng), 20)
+    assert.true(c.map.getBounds().contains([10, 20]))
+    assert.true(c.map.getBounds().contains([30, 40]))
+    assert.true(c.map.getZoom() > 2)
+
+    state.scrollZoom = undefined
+    await settled()
+    assert.true(c.map.scrollZoom.isEnabled())
+    c.map.scrollZoom.disable()
+    state.scrollZoom = true
+    await settled()
+    assert.true(c.map.scrollZoom.isEnabled())
   })
 })
