@@ -13,12 +13,16 @@ import {
   ProviderError,
   toLngLat,
   type AdapterOptions,
+  type Address,
+  type GeocodeOptions,
   type Isochrone,
+  type IsochroneOptions,
   type LngLatLike,
   type Place,
   type Provider,
   type Route,
   type RouteLeg,
+  type RouteStep,
   type TravelMode,
 } from '@meridian-ts/core'
 
@@ -27,6 +31,18 @@ export interface AwsOptions extends AdapterOptions {
   apiKey: string
   /** The AWS Region of the key, for example `eu-central-1`. */
   region: string
+}
+
+interface AwsAddress {
+  Label?: string
+  AddressNumber?: string
+  Street?: string
+  District?: string
+  Locality?: string
+  PostalCode?: string
+  SubRegion?: { Name?: string }
+  Region?: { Code?: string; Name?: string }
+  Country?: { Code2?: string; Name?: string }
 }
 
 interface AwsPlace {
@@ -39,17 +55,7 @@ interface AwsPlace {
   /** Metres. */
   Distance?: number
   Categories?: { Name: string }[]
-  Address?: {
-    Label?: string
-    AddressNumber?: string
-    Street?: string
-    District?: string
-    Locality?: string
-    PostalCode?: string
-    SubRegion?: { Name?: string }
-    Region?: { Code?: string; Name?: string }
-    Country?: { Code2?: string; Name?: string }
-  }
+  Address?: AwsAddress
 }
 
 interface AwsSuggestItem {
@@ -73,14 +79,16 @@ interface AwsLegDetails {
   TravelSteps?: AwsStep[]
 }
 
+interface AwsLeg {
+  Geometry?: { LineString?: [number, number][] }
+  VehicleLegDetails?: AwsLegDetails
+  PedestrianLegDetails?: AwsLegDetails
+  FerryLegDetails?: AwsLegDetails
+}
+
 interface AwsRoute {
   Summary?: { Distance?: number; Duration?: number }
-  Legs: {
-    Geometry?: { LineString?: [number, number][] }
-    VehicleLegDetails?: AwsLegDetails
-    PedestrianLegDetails?: AwsLegDetails
-    FerryLegDetails?: AwsLegDetails
-  }[]
+  Legs: AwsLeg[]
 }
 
 interface AwsIsoline {
@@ -93,27 +101,33 @@ interface AwsIsoline {
 
 type AwsMatrixEntry = { Distance: number; Duration: number; Error?: string }
 
+function placeAddress(a: AwsAddress): Address {
+  return {
+    houseNumber: a.AddressNumber,
+    street: a.Street,
+    district: a.District,
+    city: a.Locality,
+    county: a.SubRegion?.Name,
+    region: a.Region?.Name,
+    regionCode: a.Region?.Code,
+    postcode: a.PostalCode,
+    country: a.Country?.Name,
+    countryCode: a.Country?.Code2,
+  }
+}
+
+function placeText({ Title, Address }: AwsPlace): Pick<Place, 'name' | 'label'> {
+  const name = Title ?? Address?.Label ?? ''
+  return { name, label: Address?.Label ?? name }
+}
+
 function toPlace(item: AwsPlace, raw: unknown = item): Place {
-  const a = item.Address ?? {}
   const [lng, lat] = item.Position!
-  const name = item.Title ?? a.Label ?? ''
   const place: Place = {
     id: item.PlaceId ?? `${lng},${lat}`,
-    name,
-    label: a.Label ?? name,
+    ...placeText(item),
     location: { lat, lng },
-    address: {
-      houseNumber: a.AddressNumber,
-      street: a.Street,
-      district: a.District,
-      city: a.Locality,
-      county: a.SubRegion?.Name,
-      region: a.Region?.Name,
-      regionCode: a.Region?.Code,
-      postcode: a.PostalCode,
-      country: a.Country?.Name,
-      countryCode: a.Country?.Code2,
-    },
+    address: placeAddress(item.Address ?? {}),
     raw,
   }
   if (item.MapView) place.bbox = item.MapView
@@ -130,30 +144,36 @@ function travelMode(mode: TravelMode = 'drive'): string {
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0)
 
+function toStep(step: AwsStep, line: [number, number][]): RouteStep {
+  const start = step.GeometryOffset === undefined ? undefined : line[step.GeometryOffset]
+  return {
+    // The API gives `Instruction` only when the request has `TravelStepInstructions`.
+    instruction: step.Instruction ?? '',
+    distance: step.Distance ?? 0,
+    duration: step.Duration,
+    maneuver: step.Type,
+    ...(start && { location: { lat: start[1], lng: start[0] } }),
+  }
+}
+
+function toLeg(leg: AwsLeg, line: [number, number][]): RouteLeg {
+  const details = leg.VehicleLegDetails ?? leg.PedestrianLegDetails ?? leg.FerryLegDetails
+  const steps = (details?.TravelSteps ?? []).map(step => toStep(step, line))
+  const overview = details?.Summary?.Overview
+  return {
+    distance: overview?.Distance ?? sum(steps.map(step => step.distance)),
+    duration: overview?.Duration ?? sum(steps.map(step => step.duration)),
+    steps,
+  }
+}
+
 function toRoute(route: AwsRoute): Route {
   const coordinates: [number, number][] = []
-  const legs = route.Legs.map((leg): RouteLeg => {
+  const legs = route.Legs.map(leg => {
     const line = leg.Geometry?.LineString ?? []
     // Not `push(...line)`: a very long line has more points than a call can have arguments.
     for (const position of line) coordinates.push(position)
-    const details = leg.VehicleLegDetails ?? leg.PedestrianLegDetails ?? leg.FerryLegDetails
-    const steps = (details?.TravelSteps ?? []).map(step => {
-      const start = step.GeometryOffset === undefined ? undefined : line[step.GeometryOffset]
-      return {
-        // The API gives `Instruction` only when the request has `TravelStepInstructions`.
-        instruction: step.Instruction ?? '',
-        distance: step.Distance ?? 0,
-        duration: step.Duration,
-        maneuver: step.Type,
-        ...(start && { location: { lat: start[1], lng: start[0] } }),
-      }
-    })
-    const overview = details?.Summary?.Overview
-    return {
-      distance: overview?.Distance ?? sum(steps.map(step => step.distance)),
-      duration: overview?.Duration ?? sum(steps.map(step => step.duration)),
-      steps,
-    }
+    return toLeg(leg, line)
   })
   return {
     geometry: { type: 'LineString', coordinates },
@@ -161,6 +181,41 @@ function toRoute(route: AwsRoute): Route {
     duration: route.Summary?.Duration ?? sum(legs.map(leg => leg.duration)),
     legs,
     raw: route,
+  }
+}
+
+/** The API accepts thresholds of one type only. `minutes` has priority. */
+function thresholds({ minutes, meters }: IsochroneOptions) {
+  if (minutes?.length) return { Time: minutes.map(value => value * 60) }
+  if (meters?.length) return { Distance: meters }
+  throw new MeridianError('aws routing.isochrone needs `minutes` or `meters`')
+}
+
+function toIsochrone(isoline: AwsIsoline): Isochrone {
+  const polygons = isoline.Geometries.map(shape => shape.Polygon ?? [])
+  return {
+    type: 'Feature',
+    geometry:
+      polygons.length === 1
+        ? { type: 'Polygon', coordinates: polygons[0]! }
+        : { type: 'MultiPolygon', coordinates: polygons },
+    properties:
+      isoline.TimeThreshold !== undefined
+        ? { value: isoline.TimeThreshold / 60, metric: 'time' }
+        : { value: isoline.DistanceThreshold ?? 0, metric: 'distance' },
+  }
+}
+
+const position = (lngLat: LngLatLike | undefined) => lngLat && toLngLat(lngLat)
+const countries = (codes?: string[]) =>
+  codes?.length ? { IncludeCountries: codes.map(code => code.toUpperCase()) } : undefined
+
+/** The area of a request. The API accepts only one of `BiasPosition` and `Filter.BoundingBox`. */
+function searchArea(o: GeocodeOptions) {
+  const filter = { ...(o.bbox && { BoundingBox: o.bbox }), ...countries(o.countries) }
+  return {
+    BiasPosition: o.bbox ? undefined : position(o.proximity),
+    Filter: Object.keys(filter).length ? filter : undefined,
   }
 }
 
@@ -193,9 +248,6 @@ export function aws(options: AwsOptions): Provider {
   const routes = client('routes')
   const maps = client('maps')
 
-  const position = (lngLat: LngLatLike | undefined) => lngLat && toLngLat(lngLat)
-  const countries = (codes?: string[]) =>
-    codes?.length ? { IncludeCountries: codes.map(code => code.toUpperCase()) } : undefined
   const list = async (path: string, body: object, signal?: AbortSignal): Promise<Place[]> => {
     const response = await places.post<{ ResultItems?: AwsPlace[] }>(path, body, undefined, {
       signal,
@@ -223,14 +275,11 @@ export function aws(options: AwsOptions): Provider {
         return list('/v2/reverse-geocode', body, o.signal)
       },
       autocomplete: async (text, o = {}) => {
-        const filter = { ...(o.bbox && { BoundingBox: o.bbox }), ...countries(o.countries) }
         const body = {
           QueryText: text,
           MaxResults: o.limit,
           Language: o.language,
-          // The API accepts only one of `BiasPosition` and `Filter.BoundingBox`.
-          BiasPosition: o.bbox ? undefined : position(o.proximity),
-          Filter: Object.keys(filter).length ? filter : undefined,
+          ...searchArea(o),
           // Without `Core`, a suggestion has only an id and a title.
           AdditionalFeatures: ['Core'],
         }
@@ -251,14 +300,11 @@ export function aws(options: AwsOptions): Provider {
         if (!o.bbox && !o.proximity) {
           throw new MeridianError('aws places.search needs `proximity` or `bbox`')
         }
-        const filter = { ...(o.bbox && { BoundingBox: o.bbox }), ...countries(o.countries) }
         const body = {
           QueryText: text,
           MaxResults: o.limit,
           Language: o.language,
-          // The API needs exactly one of `BiasPosition` and `Filter.BoundingBox`.
-          BiasPosition: o.bbox ? undefined : position(o.proximity),
-          Filter: Object.keys(filter).length ? filter : undefined,
+          ...searchArea(o),
         }
         return list('/v2/search-text', body, o.signal)
       },
@@ -305,14 +351,10 @@ export function aws(options: AwsOptions): Provider {
         return (response.Routes ?? []).map(toRoute)
       },
       isochrone: async (lngLat, o = {}) => {
-        // The API accepts thresholds of one type only. `minutes` has priority.
-        const time = o.minutes?.length ? o.minutes.map(minutes => minutes * 60) : undefined
-        if (!time && !o.meters?.length) {
-          throw new MeridianError('aws routing.isochrone needs `minutes` or `meters`')
-        }
+        const Thresholds = thresholds(o)
         const body = {
           Origin: toLngLat(lngLat),
-          Thresholds: time ? { Time: time } : { Distance: o.meters },
+          Thresholds,
           TravelMode: travelMode(o.mode),
           IsolineGeometryFormat: 'Simple',
         }
@@ -322,20 +364,7 @@ export function aws(options: AwsOptions): Provider {
           undefined,
           o,
         )
-        return (response.Isolines ?? []).map((isoline): Isochrone => {
-          const polygons = isoline.Geometries.map(shape => shape.Polygon ?? [])
-          return {
-            type: 'Feature',
-            geometry:
-              polygons.length === 1
-                ? { type: 'Polygon', coordinates: polygons[0]! }
-                : { type: 'MultiPolygon', coordinates: polygons },
-            properties:
-              isoline.TimeThreshold !== undefined
-                ? { value: isoline.TimeThreshold / 60, metric: 'time' }
-                : { value: isoline.DistanceThreshold ?? 0, metric: 'distance' },
-          }
-        })
+        return (response.Isolines ?? []).map(toIsochrone)
       },
       matrix: async (origins, destinations, o = {}) => {
         const body = {
