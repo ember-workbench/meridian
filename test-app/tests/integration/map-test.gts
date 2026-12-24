@@ -103,6 +103,34 @@ module('Integration | MeridianMap', function (hooks) {
     assert.strictEqual(state.events.at(-1)?.viewState.zoom, 7)
   })
 
+  test('controlled: a bearing of 270 does not stop a camera animation', async function (assert) {
+    const c = capture()
+    class State {
+      @tracked zoom = 1
+      onMove = (event: MoveEvent) => {
+        this.zoom = event.viewState.zoom
+      }
+    }
+    const state = new State()
+    await render(
+      <template>
+        <MeridianMap
+          @mapStyle={{EMPTY_STYLE}}
+          @viewState={{hash lng=190 lat=0 zoom=state.zoom bearing=270}}
+          @onMove={{state.onMove}}
+          @onLoad={{c.onLoad}}
+          style="width: 400px; height: 300px"
+        />
+      </template>,
+    )
+    // MapLibre gives this camera back with the bearing -90 and the longitude -170.
+    const moved = new Promise(resolve => void c.map.once('moveend', resolve))
+    c.map.zoomTo(3, { duration: 100, essential: true })
+    await moved
+    await settled()
+    assert.strictEqual(c.map.getZoom(), 3)
+  })
+
   test('controlled: the camera goes back when the state does not change', async function (assert) {
     const c = capture()
     const view = { lng: 0, lat: 0, zoom: 2 }
