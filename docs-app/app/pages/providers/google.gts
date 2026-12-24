@@ -29,23 +29,7 @@ const places = await meridian.geocoding.forward('Stanley Park, Vancouver')`
 
 const PROVIDER = google()
 
-<template>
-  <p role="note">
-    <strong>Warning:</strong>
-    the Google Maps Platform Service Specific Terms say that a customer "must not use Google Maps
-    Content" from the Geocoding API, the Places API, the Routes API or the Geolocation API "in
-    conjunction with a non-Google map". A MapLibre map is a non-Google map. Read the current terms
-    before you use this adapter:
-    <a
-      href="https://cloud.google.com/maps-platform/terms/maps-service-terms"
-    >https://cloud.google.com/maps-platform/terms/maps-service-terms</a>
-  </p>
-  <p>
-    The same terms permit the use of this content in an application that shows no map. The terms
-    page had the date November 24, 2026 when Meridian added this adapter. The terms also limit how
-    long you can keep the results.
-  </p>
-
+const Setup = <template>
   <h2>Install</h2>
   <Code @code={{INSTALL}} @lang="bash" />
   <p>
@@ -67,7 +51,9 @@ const PROVIDER = google()
           <code>fetch</code>, for a test.</td></tr>
     </tbody>
   </table>
+</template>
 
+const Services = <template>
   <h2>Functions</h2>
   <Functions @provider={{PROVIDER}} />
   <table>
@@ -84,7 +70,9 @@ const PROVIDER = google()
       <tr><td><code>ipLocation.locate</code></td><td>Geolocation API</td></tr>
     </tbody>
   </table>
+</template>
 
+const Limits = <template>
   <h2>Limits and decisions</h2>
   <ul>
     <li>There is no
@@ -141,7 +129,9 @@ const PROVIDER = google()
       <code>timestamp</code>
       that the API needs.</li>
   </ul>
+</template>
 
+const Key = <template>
   <h2>Key</h2>
   <p>
     Geocoding, Elevation, Time Zone, Maps Static and Geolocation get the key as the
@@ -173,6 +163,32 @@ const PROVIDER = google()
     <code>%2F</code>
     in a path.
   </p>
+</template>
+
+<template>
+  <p role="note">
+    <strong>Warning:</strong>
+    the Google Maps Platform Service Specific Terms say that a customer "must not use Google Maps
+    Content" from the Geocoding API, the Places API, the Routes API or the Geolocation API "in
+    conjunction with a non-Google map". A MapLibre map is a non-Google map. Read the current terms
+    before you use this adapter:
+    <a
+      href="https://cloud.google.com/maps-platform/terms/maps-service-terms"
+    >https://cloud.google.com/maps-platform/terms/maps-service-terms</a>
+  </p>
+  <p>
+    The same terms permit the use of this content in an application that shows no map. The terms
+    page had the date November 24, 2026 when Meridian added this adapter. The terms also limit how
+    long you can keep the results.
+  </p>
+
+  <Setup />
+
+  <Services />
+
+  <Limits />
+
+  <Key />
 
   <h2>Example</h2>
   <p>The example shows text only, and no map.</p>

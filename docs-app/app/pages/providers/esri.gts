@@ -23,7 +23,7 @@ const places = await meridian.geocoding.forward('380 New York St, Redlands, CA')
 // The key is mandatory in the options type. No request uses this empty key.
 const PROVIDER = esri({ apiKey: '' })
 
-<template>
+const Setup = <template>
   <h2>Install</h2>
   <Code @code={{INSTALL}} @lang="bash" />
   <p>
@@ -47,7 +47,9 @@ const PROVIDER = esri({ apiKey: '' })
           <code>fetch</code>, for a test.</td></tr>
     </tbody>
   </table>
+</template>
 
+const Services = <template>
   <h2>Functions</h2>
   <Functions @provider={{PROVIDER}} />
   <table>
@@ -72,7 +74,9 @@ const PROVIDER = esri({ apiKey: '' })
           <code>at-many-points</code>. The limit is 100 coordinates.</td></tr>
     </tbody>
   </table>
+</template>
 
+const Limits = <template>
   <h2>Limits and decisions</h2>
   <ul>
     <li>The adapter has no
@@ -146,7 +150,9 @@ const PROVIDER = esri({ apiKey: '' })
       <code>498</code>
       for an invalid token).</li>
   </ul>
+</template>
 
+const Key = <template>
   <h2>Key</h2>
   <p>
     The adapter sends the key as the
@@ -171,6 +177,16 @@ const PROVIDER = esri({ apiKey: '' })
     <code>%2F</code>
     in a path.
   </p>
+</template>
+
+<template>
+  <Setup />
+
+  <Services />
+
+  <Limits />
+
+  <Key />
 
   <h2>Example</h2>
   <Example @title="Forward and reverse geocoding with Esri" @source={{source}} @map={{false}}>

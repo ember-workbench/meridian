@@ -68,7 +68,7 @@ const places = meridian.geocoding.forward('Stanley Park', { signal: controller.s
 // The request stops, and the promise rejects with the AbortError of \`fetch\`.
 controller.abort()`
 
-<template>
+const Capabilities = <template>
   <h2>One provider for each capability</h2>
   <p>
     <code>defineMeridian</code>
@@ -95,16 +95,9 @@ controller.abort()`
     <code>meridian.providers</code>
     gives the provider of each capability.
   </p>
+</template>
 
-  <h2>A fake adapter for a test</h2>
-  <p>
-    An adapter is an object with a
-    <code>name</code>
-    and the functions of its capabilities. A test gives an object with the same functions. No test
-    of your application calls a provider.
-  </p>
-  <Code @code={{FAKE}} @lang="typescript" />
-
+const SupportsCheck = <template>
   <h2>Find what the provider supports</h2>
   <p>
     An adapter has only the functions that its provider has.
@@ -119,7 +112,9 @@ controller.abort()`
     <Supports />
   </Example>
   <Code @code={{HIDE}} @lang="handlebars" />
+</template>
 
+const ErrorHandling = <template>
   <h2>Errors</h2>
   <p>
     Each error is a subclass of
@@ -158,7 +153,9 @@ controller.abort()`
   </table>
   <Example @title="The errors" @source={{errorsSource}} @map={{false}}><Errors /></Example>
   <Code @code={{CATCH}} @lang="typescript" />
+</template>
 
+const AbortSignals = <template>
   <h2>Abort signals</h2>
   <p>
     Each function that makes a request accepts
@@ -170,7 +167,9 @@ controller.abort()`
     makes the signal for you.
   </p>
   <Code @code={{ABORT}} @lang="typescript" />
+</template>
 
+const CoordinateForms = <template>
   <h2>Coordinates</h2>
   <p>
     An argument accepts each
@@ -205,4 +204,25 @@ controller.abort()`
   <Example @title="Each coordinate form" @source={{coordinatesSource}} @map={{false}}>
     <Coordinates />
   </Example>
+</template>
+
+<template>
+  <Capabilities />
+
+  <h2>A fake adapter for a test</h2>
+  <p>
+    An adapter is an object with a
+    <code>name</code>
+    and the functions of its capabilities. A test gives an object with the same functions. No test
+    of your application calls a provider.
+  </p>
+  <Code @code={{FAKE}} @lang="typescript" />
+
+  <SupportsCheck />
+
+  <ErrorHandling />
+
+  <AbortSignals />
+
+  <CoordinateForms />
 </template>

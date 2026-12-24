@@ -48,15 +48,18 @@ import viewportAnimationSource from './examples/viewport-animation.gts?raw'
 import ZoomToBounds from './examples/zoom-to-bounds.gts'
 import zoomToBoundsSource from './examples/zoom-to-bounds.gts?raw'
 
-/** A page with one example. The slug is the folder of the example in the React repository. */
-function port(
-  folder: string,
-  title: string,
-  summary: string,
-  component: ComponentLike,
-  source: string,
-  notes?: string[],
-): Page {
+interface PortPage {
+  /** The folder of the example in the React repository. It is also the slug of the page. */
+  folder: string
+  title: string
+  summary: string
+  component: ComponentLike
+  source: string
+  notes?: string[]
+}
+
+/** A page with one example. */
+function port({ folder, title, summary, component, source, notes }: PortPage): Page {
   return {
     slug: folder,
     title,
@@ -95,177 +98,191 @@ const section: Section = {
         ],
       }),
     },
-    port(
-      'clusters',
-      'Clusters',
-      'A GeoJSON source with clusters, three layers, and a click that opens a cluster.',
-      Clusters,
-      clustersSource,
-      [
+    port({
+      folder: 'clusters',
+      title: 'Clusters',
+      summary: 'A GeoJSON source with clusters, three layers, and a click that opens a cluster.',
+      component: Clusters,
+      source: clustersSource,
+      notes: [
         'The click handler is on the cluster layer. The React example uses interactiveLayerIds on the map.',
         'The handler gets the map instance from the block of the map. The React example uses a ref.',
       ],
-    ),
-    port(
-      'controls',
-      'Controls',
-      'Markers, a popup and four map controls for the largest cities of the United States.',
-      Controls,
-      controlsSource,
-      [
+    }),
+    port({
+      folder: 'controls',
+      title: 'Controls',
+      summary:
+        'Markers, a popup and four map controls for the largest cities of the United States.',
+      component: Controls,
+      source: controlsSource,
+      notes: [
         'The popup shows the population and not a picture. The picture URLs in the data of the React example do not work now.',
       ],
-    ),
-    port(
-      'custom-cursor',
-      'Custom cursor',
-      'The cursor changes when the pointer is on a layer that the user can click.',
-      CustomCursor,
-      customCursorSource,
-      [
+    }),
+    port({
+      folder: 'custom-cursor',
+      title: 'Custom cursor',
+      summary: 'The cursor changes when the pointer is on a layer that the user can click.',
+      component: CustomCursor,
+      source: customCursorSource,
+      notes: [
         'Meridian has no interactiveLayerIds. The layers of this example are in the style, so the port asks the map instance for the feature below the pointer, with queryRenderedFeatures.',
         'The style comes from its URL in the React repository. The React example imports the file.',
         'The port shows the clicked layer in the panel. The React example shows an alert.',
       ],
-    ),
-    port(
-      'custom-overlay',
-      'Custom overlay',
-      'An SVG overlay of pie charts that follows the camera of the map.',
-      CustomOverlay,
-      customOverlaySource,
-      [
+    }),
+    port({
+      folder: 'custom-overlay',
+      title: 'Custom overlay',
+      summary: 'An SVG overlay of pie charts that follows the camera of the map.',
+      component: CustomOverlay,
+      source: customOverlaySource,
+      notes: [
         'The overlay renders into the canvas container of the map instance, with in-element. The React example makes a control for it.',
         'The port calculates the pie shapes with its own function. The React example uses d3-shape, which the guide does not have.',
         'The port loads the data from its URL in the React repository. The React example imports the file.',
       ],
-    ),
-    port(
-      'deckgl-overlay',
-      'deck.gl overlay',
-      'A deck.gl ArcLayer above the map.',
-      DeckglOverlay,
-      deckglOverlaySource,
-      [
+    }),
+    port({
+      folder: 'deckgl-overlay',
+      title: 'deck.gl overlay',
+      summary: 'A deck.gl ArcLayer above the map.',
+      component: DeckglOverlay,
+      source: deckglOverlaySource,
+      notes: [
         'The port uses the Deck component of @meridian-ts/deck. The React example makes the overlay control with useControl.',
       ],
-    ),
-    port(
-      'draggable-markers',
-      'Draggable markers',
-      'A marker that the user can move, and the coordinates of each drag event.',
-      DraggableMarkers,
-      draggableMarkersSource,
-    ),
-    port(
-      'draw-polygon',
-      'Draw polygon',
-      'The user draws polygons, and the page shows their area.',
-      DrawPolygon,
-      drawPolygonSource,
-      [
+    }),
+    port({
+      folder: 'draggable-markers',
+      title: 'Draggable markers',
+      summary: 'A marker that the user can move, and the coordinates of each drag event.',
+      component: DraggableMarkers,
+      source: draggableMarkersSource,
+    }),
+    port({
+      folder: 'draw-polygon',
+      title: 'Draw polygon',
+      summary: 'The user draws polygons, and the page shows their area.',
+      component: DrawPolygon,
+      source: drawPolygonSource,
+      notes: [
         'The port uses the Draw component of @meridian-ts/draw, which uses terra-draw. The React example uses mapbox-gl-draw, which the guide does not have.',
         'The buttons are a custom control. terra-draw has no control of its own.',
         'The port calculates the area with its own function. The React example uses @turf/area.',
       ],
-    ),
-    port(
-      'filter',
-      'Filter',
-      'The pointer on a county highlights each county with the same name.',
-      Filter,
-      filterSource,
-      [
+    }),
+    port({
+      folder: 'filter',
+      title: 'Filter',
+      summary: 'The pointer on a county highlights each county with the same name.',
+      component: Filter,
+      source: filterSource,
+      notes: [
         'The pointer handlers are on the county layer. The React example uses interactiveLayerIds and a handler on the map.',
       ],
-    ),
-    port('geocoder', 'Geocoder', 'A place search box in the map.', Geocoder, geocoderSource, [
-      'The port uses the GeocoderControl of Meridian. The React example uses the maplibre-gl-geocoder plugin, which the guide does not have.',
-      'The port searches with Photon. The control of Meridian sends a request while the user types, and the public Nominatim server of the React example does not permit that.',
-    ]),
-    port(
-      'geojson',
-      'GeoJSON',
-      'A fill layer of household income by state, a tooltip, and a slider for the year.',
-      Geojson,
-      geojsonSource,
-      [
+    }),
+    port({
+      folder: 'geocoder',
+      title: 'Geocoder',
+      summary: 'A place search box in the map.',
+      component: Geocoder,
+      source: geocoderSource,
+      notes: [
+        'The port uses the GeocoderControl of Meridian. The React example uses the maplibre-gl-geocoder plugin, which the guide does not have.',
+        'The port searches with Photon. The control of Meridian sends a request while the user types, and the public Nominatim server of the React example does not permit that.',
+      ],
+    }),
+    port({
+      folder: 'geojson',
+      title: 'GeoJSON',
+      summary: 'A fill layer of household income by state, a tooltip, and a slider for the year.',
+      component: Geojson,
+      source: geojsonSource,
+      notes: [
         'The pointer handlers are on the layer. The React example uses interactiveLayerIds and a handler on the map.',
         'The port calculates the groups with its own function. The React example uses d3-scale and d3-array.',
         'The fill color is a step expression. The React example uses the older function syntax of the style specification.',
       ],
-    ),
-    port(
-      'geojson-animation',
-      'GeoJSON animation',
-      'A point that moves on a circle: the data of the source changes in each frame.',
-      GeojsonAnimation,
-      geojsonAnimationSource,
-    ),
-    port('globe', 'Globe', 'A map with the globe projection.', Globe, globeSource),
-    port(
-      'heatmap',
-      'Heatmap',
-      'A heatmap layer of earthquakes, with a filter by day.',
-      Heatmap,
-      heatmapSource,
-    ),
-    port(
-      'interaction',
-      'Interaction',
-      'Each interaction handler and each camera limit of the map, as a setting.',
-      Interaction,
-      interactionSource,
-    ),
-    port(
-      'layers',
-      'Layers',
-      'The user shows, hides and colors groups of layers of the style.',
-      Layers,
-      layersSource,
-      [
+    }),
+    port({
+      folder: 'geojson-animation',
+      title: 'GeoJSON animation',
+      summary: 'A point that moves on a circle: the data of the source changes in each frame.',
+      component: GeojsonAnimation,
+      source: geojsonAnimationSource,
+    }),
+    port({
+      folder: 'globe',
+      title: 'Globe',
+      summary: 'A map with the globe projection.',
+      component: Globe,
+      source: globeSource,
+    }),
+    port({
+      folder: 'heatmap',
+      title: 'Heatmap',
+      summary: 'A heatmap layer of earthquakes, with a filter by day.',
+      component: Heatmap,
+      source: heatmapSource,
+    }),
+    port({
+      folder: 'interaction',
+      title: 'Interaction',
+      summary: 'Each interaction handler and each camera limit of the map, as a setting.',
+      component: Interaction,
+      source: interactionSource,
+    }),
+    port({
+      folder: 'layers',
+      title: 'Layers',
+      summary: 'The user shows, hides and colors groups of layers of the style.',
+      component: Layers,
+      source: layersSource,
+      notes: [
         'Meridian has no styleDiffing: a change of @mapStyle replaces the full style. So the port changes the layers of the style through the map instance, with setLayoutProperty and setPaintProperty.',
         'The style comes from its URL in the React repository. The React example imports the file, and uses the immutable library.',
       ],
-    ),
-    port(
-      'side-by-side',
-      'Side by side',
-      'Two maps that share one view state.',
-      SideBySide,
-      sideBySideSource,
-      [
+    }),
+    port({
+      folder: 'side-by-side',
+      title: 'Side by side',
+      summary: 'Two maps that share one view state.',
+      component: SideBySide,
+      source: sideBySideSource,
+      notes: [
         'A change of only the padding in @viewState does not move the camera. So the port also sets the padding on the two map instances when the mode changes.',
         'The padding is the width of one map. The React example uses half of the window width, because its maps fill the window.',
       ],
-    ),
-    port(
-      'terrain',
-      'Terrain',
-      '3D terrain, a hillshade layer, the sky and the terrain control.',
-      Terrain,
-      terrainSource,
-    ),
-    port(
-      'viewport-animation',
-      'Viewport animation',
-      'The camera flies to the city that the user selects.',
-      ViewportAnimation,
-      viewportAnimationSource,
-      ['The component keeps the map instance from @onLoad. The React example uses a ref.'],
-    ),
-    port(
-      'zoom-to-bounds',
-      'Zoom to bounds',
-      'A click on a neighborhood moves the camera to the bounds of that neighborhood.',
-      ZoomToBounds,
-      zoomToBoundsSource,
-      [
+    }),
+    port({
+      folder: 'terrain',
+      title: 'Terrain',
+      summary: '3D terrain, a hillshade layer, the sky and the terrain control.',
+      component: Terrain,
+      source: terrainSource,
+    }),
+    port({
+      folder: 'viewport-animation',
+      title: 'Viewport animation',
+      summary: 'The camera flies to the city that the user selects.',
+      component: ViewportAnimation,
+      source: viewportAnimationSource,
+      notes: ['The component keeps the map instance from @onLoad. The React example uses a ref.'],
+    }),
+    port({
+      folder: 'zoom-to-bounds',
+      title: 'Zoom to bounds',
+      summary: 'A click on a neighborhood moves the camera to the bounds of that neighborhood.',
+      component: ZoomToBounds,
+      source: zoomToBoundsSource,
+      notes: [
         'The source and its layers are components. The React example adds them to the style object.',
         'The click handler is on the fill layer. The React example uses interactiveLayerIds on the map.',
         'The port calculates the bounds with its own function. The React example uses @turf/bbox.',
       ],
-    ),
+    }),
   ],
 }
 
