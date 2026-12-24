@@ -131,32 +131,32 @@ export function esriWayback(options: EsriWaybackOptions = {}): ImageryTimeline &
   // Each request has a full URL, because the requests go to three hosts.
   const http = createHttp({ provider: name, defaultBaseUrl: '', options: { fetch: options.fetch } })
 
+  const toEntry = (id: string, item: WaybackItem): Entry => {
+    const date = /\d{4}-\d{2}-\d{2}/.exec(item.itemTitle)?.[0]
+    const tiles = item.itemURL
+      .replace(TILES, tileUrl)
+      .replace('{level}', '{z}')
+      .replace('{row}', '{y}')
+      .replace('{col}', '{x}')
+    const release = {
+      id,
+      date: date!,
+      title: item.itemTitle,
+      tiles,
+      tileSize: 256,
+      maxzoom: 23,
+      attribution,
+    }
+    return { release, item }
+  }
+
   const request = async (signal: AbortSignal): Promise<Entry[]> => {
     const config = await http.get<Record<string, WaybackItem>>(configUrl, {}, { signal })
-    return (
-      Object.entries(config)
-        .map(([id, item]) => {
-          const date = /\d{4}-\d{2}-\d{2}/.exec(item.itemTitle)?.[0]
-          const tiles = item.itemURL
-            .replace(TILES, tileUrl)
-            .replace('{level}', '{z}')
-            .replace('{row}', '{y}')
-            .replace('{col}', '{x}')
-          const release = {
-            id,
-            date: date!,
-            title: item.itemTitle,
-            tiles,
-            tileSize: 256,
-            maxzoom: 23,
-            attribution,
-          }
-          return { release, item }
-        })
-        // The release numbers are not in date order.
-        .filter(entry => entry.release.date)
-        .sort((a, b) => b.release.date.localeCompare(a.release.date))
-    )
+    const entries = Object.entries(config).map(([id, item]) => toEntry(id, item))
+    // The release numbers are not in date order.
+    return entries
+      .filter(entry => entry.release.date)
+      .sort((a, b) => b.release.date.localeCompare(a.release.date))
   }
 
   let cache: Shared<Entry[]> | undefined
