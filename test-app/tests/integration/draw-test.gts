@@ -384,5 +384,9 @@ module('Integration | Draw', function (hooks) {
     await change('two', () => api.clear())
     assert.deepEqual(draw.getSnapshot(), [])
     assert.deepEqual(changes.at(-1), [])
+
+    draw.addFeatures([withId(point(4, 4))])
+    api.clear()
+    assert.deepEqual(draw.getSnapshot(), [], 'clear works again after the load')
   })
 })
