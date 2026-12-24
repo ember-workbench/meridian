@@ -46,6 +46,8 @@ export default class Layer extends Component<LayerSignature> {
   private applied: Applied = {}
   private listening = false
   private identity = ''
+  /** `true` while the map shows the cursor of this layer. */
+  private hasCursor = false
 
   private spec(): LayerSpecification {
     const { args } = this
@@ -110,17 +112,26 @@ export default class Layer extends Component<LayerSignature> {
     const { map } = this.args.ctx
     for (const [event, arg] of Object.entries(LAYER_EVENTS)) {
       const listener = (e: MapLayerMouseEvent) => {
-        if (this.args.cursor !== undefined && event === 'mouseenter') {
-          map.getCanvas().style.cursor = this.args.cursor
-        }
-        if (this.args.cursor !== undefined && event === 'mouseleave') {
-          map.getCanvas().style.cursor = this.args.ctx.cursor
-        }
+        if (event === 'mouseenter') this.showCursor(map)
+        if (event === 'mouseleave') this.hideCursor(map)
         this.args[arg]?.(e)
       }
       map.on(event as 'click', this.id, listener)
       this.off.push(() => map.off(event as 'click', this.id, listener))
     }
+  }
+
+  private showCursor(map: MapLibreMap) {
+    if (this.args.cursor === undefined) return
+    map.getCanvas().style.cursor = this.args.cursor
+    this.hasCursor = true
+  }
+
+  /** Puts the cursor of the map back. The layer or `@cursor` can go away under the pointer. */
+  private hideCursor(map: MapLibreMap) {
+    if (!this.hasCursor) return
+    map.getCanvas().style.cursor = this.args.ctx.cursor
+    this.hasCursor = false
   }
 
   private off: (() => void)[] = []
@@ -130,6 +141,7 @@ export default class Layer extends Component<LayerSignature> {
     const { ctx } = this.args
     if (!ctx.alive || !ctx.map.style) return
     this.off.forEach(off => off())
+    this.hideCursor(ctx.map)
     if (ctx.map.getLayer(this.id)) ctx.map.removeLayer(this.id)
   }
 
