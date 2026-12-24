@@ -143,7 +143,9 @@ const toPlaces = (body: { items: HereItem[] }) =>
 
 const inCountries = (places: Place[], countries?: string[]) => {
   const codes = countries?.map(code => code.toUpperCase())
-  return codes ? places.filter(place => codes.includes(place.address?.countryCode ?? '')) : places
+  return codes?.length
+    ? places.filter(place => codes.includes(place.address?.countryCode ?? ''))
+    : places
 }
 
 const inBBox = (places: Place[], bbox?: BBox) =>
@@ -289,7 +291,7 @@ export function here(options: HereOptions = {}): Provider {
         )
         const places = inCountries(toPlaces(body), o.countries)
         // `/discover` has no category filter, so filter the results.
-        return o.categories
+        return o.categories?.length
           ? places.filter(place => place.categories?.some(id => o.categories!.includes(id)))
           : places
       },

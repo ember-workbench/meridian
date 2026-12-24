@@ -493,3 +493,23 @@ describe('here: the search center', () => {
     expect(requests).toEqual([])
   })
 })
+
+describe('here: the filters of the adapter', () => {
+  const at = { lat: 40.7, lng: -74 }
+  const item = (lng: number) => ({
+    id: String(lng),
+    title: 'A',
+    position: { lat: -17, lng },
+    categories: [{ id: '100' }],
+    address: { countryCode: 'FJI' },
+  })
+  const create = (...lngs: number[]) =>
+    here({ apiKey: KEY, fetch: recordingFetch({ items: lngs.map(item) }).fetch })
+
+  it('does not filter by an empty list of countries or categories', async () => {
+    const provider = create(178)
+    const options = { proximity: at, countries: [], categories: [] }
+    expect(await provider.geocoding!.autocomplete!('a', options)).toHaveLength(1)
+    expect(await provider.places!.search!('a', options)).toHaveLength(1)
+  })
+})
