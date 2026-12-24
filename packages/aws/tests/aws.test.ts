@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { conformance, recordingFetch } from '@meridian-ts/conformance'
 import {
   MeridianError,
+  ProviderError,
   type Isochrone,
   type Matrix,
   type Place,
@@ -472,5 +473,31 @@ describe('aws: the limits of the provider', () => {
     // An isoline request needs thresholds of one type.
     await expect(provider.routing!.isochrone!([0, 0])).rejects.toThrow(MeridianError)
     expect(requests).toEqual([])
+  })
+
+  it('leaves out a result that has no position', async () => {
+    const { provider } = create({
+      ResultItems: [
+        { PlaceId: 'a', Title: 'A' },
+        { PlaceId: 'b', Title: 'B', Position: [1, 2] },
+      ],
+    })
+    const results = await Promise.all([
+      provider.geocoding!.forward!('x'),
+      provider.geocoding!.reverse!([1, 2]),
+      provider.places!.search!('x', { proximity: [1, 2] }),
+      provider.places!.nearby!([1, 2]),
+    ])
+    expect(results.map(places => places.map(place => place.id))).toEqual([
+      ['b'],
+      ['b'],
+      ['b'],
+      ['b'],
+    ])
+  })
+
+  it('rejects with ProviderError when a place has no position', async () => {
+    const { provider } = create({ PlaceId: 'a', Title: 'A' })
+    await expect(provider.places!.details!('a')).rejects.toThrow(ProviderError)
   })
 })

@@ -10,6 +10,7 @@ import {
   pathSegment,
   createHttp,
   MeridianError,
+  ProviderError,
   toLngLat,
   type AdapterOptions,
   type Isochrone,
@@ -194,9 +195,13 @@ export function aws(options: AwsOptions): Provider {
   const position = (lngLat: LngLatLike | undefined) => lngLat && toLngLat(lngLat)
   const countries = (codes?: string[]) =>
     codes?.length ? { IncludeCountries: codes.map(code => code.toUpperCase()) } : undefined
-  const list = async (path: string, body: object, signal?: AbortSignal) =>
-    (await places.post<{ ResultItems?: AwsPlace[] }>(path, body, undefined, { signal }))
-      .ResultItems ?? []
+  const list = async (path: string, body: object, signal?: AbortSignal): Promise<Place[]> => {
+    const response = await places.post<{ ResultItems?: AwsPlace[] }>(path, body, undefined, {
+      signal,
+    })
+    // `Position` is optional, and a `Place` needs a location.
+    return (response.ResultItems ?? []).filter(item => item.Position).map(item => toPlace(item))
+  }
 
   return {
     name: 'aws',
@@ -210,11 +215,11 @@ export function aws(options: AwsOptions): Provider {
           BiasPosition: position(o.proximity),
           Filter: countries(o.countries),
         }
-        return (await list('/v2/geocode', body, o.signal)).map(item => toPlace(item))
+        return list('/v2/geocode', body, o.signal)
       },
       reverse: async (lngLat, o = {}) => {
         const body = { QueryPosition: toLngLat(lngLat), MaxResults: o.limit, Language: o.language }
-        return (await list('/v2/reverse-geocode', body, o.signal)).map(item => toPlace(item))
+        return list('/v2/reverse-geocode', body, o.signal)
       },
       autocomplete: async (text, o = {}) => {
         const filter = { ...(o.bbox && { BoundingBox: o.bbox }), ...countries(o.countries) }
@@ -254,7 +259,7 @@ export function aws(options: AwsOptions): Provider {
           BiasPosition: o.bbox ? undefined : position(o.proximity),
           Filter: Object.keys(filter).length ? filter : undefined,
         }
-        return (await list('/v2/search-text', body, o.signal)).map(item => toPlace(item))
+        return list('/v2/search-text', body, o.signal)
       },
       nearby: async (lngLat, o = {}) => {
         const body = {
@@ -264,12 +269,16 @@ export function aws(options: AwsOptions): Provider {
           Language: o.language,
           Filter: o.categories?.length ? { IncludeCategories: o.categories } : undefined,
         }
-        return (await list('/v2/search-nearby', body, o.signal)).map(item => toPlace(item))
+        return list('/v2/search-nearby', body, o.signal)
       },
-      details: async (id, o = {}) =>
-        toPlace(
-          await places.get<AwsPlace>(`/v2/place/${pathSegment(id)}`, { language: o.language }, o),
-        ),
+      details: async (id, o = {}) => {
+        const path = `/v2/place/${pathSegment(id)}`
+        const place = await places.get<AwsPlace>(path, { language: o.language }, o)
+        if (!place.Position) {
+          throw new ProviderError('aws', 200, place, 'aws gave a place with no position')
+        }
+        return toPlace(place)
+      },
     },
     routing: {
       directions: async (waypoints, o = {}) => {
