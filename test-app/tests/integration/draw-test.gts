@@ -341,8 +341,13 @@ module('Integration | Draw', function (hooks) {
       api = value
     }
     const [a, b] = [withId(point(0, 0)), withId(point(1, 1))]
+    let send: (() => void) | undefined
+    const load = async () => {
+      await new Promise<void>(resolve => (send = resolve))
+      return { data: EMPTY_STYLE }
+    }
     class State {
-      @tracked style = EMPTY_STYLE
+      @tracked style: string | typeof EMPTY_STYLE = EMPTY_STYLE
       @tracked features = [a, b]
     }
     const state = new State()
@@ -352,7 +357,12 @@ module('Integration | Draw', function (hooks) {
     }
     await render(
       <template>
-        <MeridianMap @mapStyle={{state.style}} style="width: 400px; height: 300px" as |map|>
+        <MeridianMap
+          @mapStyle={{state.style}}
+          @protocols={{hash drawpause=load}}
+          style="width: 400px; height: 300px"
+          as |map|
+        >
           <Draw
             @map={{map}}
             @features={{state.features}}
@@ -366,9 +376,12 @@ module('Integration | Draw', function (hooks) {
       </template>,
     )
     const change = async (name: string, action: () => void) => {
-      state.style = { ...EMPTY_STYLE, name }
-      await waitUntil(() => !draw.enabled)
+      send = undefined
+      state.style = `drawpause://${name}`
+      await settled()
+      assert.false(draw.enabled, 'terra-draw is stopped')
       action()
+      ;(await waitUntil(() => send))()
       await waitUntil(() => draw.enabled)
       await settled()
     }
