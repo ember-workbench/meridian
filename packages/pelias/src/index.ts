@@ -6,6 +6,7 @@ import {
   MeridianError,
   toLngLat,
   type AdapterOptions,
+  type Address,
   type GeocodeOptions,
   type Geocoding,
   type Http,
@@ -52,27 +53,37 @@ interface PeliasResponse {
   features: PeliasFeature[]
 }
 
+type PeliasProperties = PeliasFeature['properties']
+
+/** The short name and the full line. Each one replaces the other when the feature has only one. */
+function placeText(p: PeliasProperties): Pick<Place, 'name' | 'label'> {
+  return { name: p.name ?? p.label ?? '', label: p.label ?? p.name ?? '' }
+}
+
+function placeAddress(p: PeliasProperties): Address {
+  return {
+    houseNumber: p.housenumber,
+    street: p.street,
+    district: p.neighbourhood ?? p.borough,
+    city: p.locality,
+    county: p.county,
+    region: p.region,
+    regionCode: p.region_a,
+    postcode: p.postalcode,
+    country: p.country,
+    countryCode: p.country_code?.toUpperCase(),
+  }
+}
+
 /** Changes one Pelias feature into a Meridian `Place`. */
 export function toPlace(feature: PeliasFeature): Place {
   const p = feature.properties
   const [lng, lat] = feature.geometry.coordinates as [number, number]
   const place: Place = {
     id: p.gid,
-    name: p.name ?? p.label ?? '',
-    label: p.label ?? p.name ?? '',
+    ...placeText(p),
     location: { lat, lng },
-    address: {
-      houseNumber: p.housenumber,
-      street: p.street,
-      district: p.neighbourhood ?? p.borough,
-      city: p.locality,
-      county: p.county,
-      region: p.region,
-      regionCode: p.region_a,
-      postcode: p.postalcode,
-      country: p.country,
-      countryCode: p.country_code?.toUpperCase(),
-    },
+    address: placeAddress(p),
     raw: feature,
   }
   if (feature.bbox?.length === 4) place.bbox = feature.bbox as [number, number, number, number]
