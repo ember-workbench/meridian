@@ -577,4 +577,10 @@ describe('aws: the limits of the provider', () => {
     ])
     expect(route!.geometry.coordinates).toEqual([])
   })
+
+  it('makes an empty polygon from an isoline shape with no polygon', async () => {
+    const { provider } = create({ Isolines: [{ TimeThreshold: 60, Geometries: [{}] }] })
+    const [feature] = await provider.routing!.isochrone!([0, 0], { minutes: [1] })
+    expect(feature!.geometry).toEqual({ type: 'Polygon', coordinates: [] })
+  })
 })
