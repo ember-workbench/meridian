@@ -538,4 +538,70 @@ describe('here: the routes', () => {
     const [route] = await directions([{ polyline: line(200_000), summary }])
     expect(route!.geometry.coordinates).toHaveLength(200_000)
   })
+
+  it('makes a step from an action with only a duration, and with an unknown offset', async () => {
+    const actions = [
+      { action: 'depart', duration: 1 },
+      { action: 'arrive', duration: 2, offset: 9 },
+    ]
+    const [route] = await directions([{ polyline: line(2), summary, actions }])
+    expect(route!.legs[0]!.steps).toEqual([
+      { instruction: '', distance: 0, duration: 1, maneuver: 'depart' },
+      { instruction: '', distance: 0, duration: 2, maneuver: 'arrive' },
+    ])
+  })
+
+  it('joins the sections, and makes a leg with no steps for a section with no actions', async () => {
+    const section = { polyline: line(3), summary }
+    const [route] = await directions([section, section])
+    expect(route!.geometry.coordinates).toHaveLength(5)
+    expect(route!.legs).toEqual([
+      { distance: 2, duration: 1, steps: [] },
+      { distance: 2, duration: 1, steps: [] },
+    ])
+    expect(route).toMatchObject({ distance: 4, duration: 2 })
+  })
+})
+
+describe('here: the isochrones', () => {
+  // `A` is a difference of 0, `C` of 0.00001 and `B` of -0.00001. The latitude is first.
+  const open = 'BFAAACCA'
+  const closed = 'BFAAACCABB'
+  const isochrone = (polygons: object[], options: object = { minutes: [1] }) => {
+    const { fetch, requests } = recordingFetch({
+      isolines: [{ range: { type: 'time', value: 60 }, polygons }],
+    })
+    const result = here({ apiKey: KEY, fetch }).routing!.isochrone!([0, 0], options)
+    return { result, requests }
+  }
+  const ring = [
+    [0, 0],
+    [0.00001, 0],
+    [0.00001, 0.00001],
+    [0, 0],
+  ]
+
+  it('closes an open ring, and keeps a closed ring', async () => {
+    for (const outer of [open, closed]) {
+      const [feature] = await isochrone([{ outer }]).result
+      expect(feature!.geometry).toEqual({ type: 'Polygon', coordinates: [ring] })
+    }
+  })
+
+  it('makes holes from the inner rings, and a MultiPolygon from more than one polygon', async () => {
+    const [feature] = await isochrone([{ outer: open, inner: [closed] }, { outer: open }]).result
+    expect(feature!.geometry).toEqual({ type: 'MultiPolygon', coordinates: [[ring, ring], [ring]] })
+  })
+
+  it('makes one request for each range type that has values', async () => {
+    const both = isochrone([{ outer: open }], { minutes: [2], meters: [5], mode: 'walk' })
+    expect(await both.result).toHaveLength(2)
+    expect(both.requests.map(r => new URL(r.url).searchParams.get('range[values]'))).toEqual([
+      '120',
+      '5',
+    ])
+    const none = isochrone([], { minutes: [], meters: [] })
+    expect(await none.result).toEqual([])
+    expect(none.requests).toEqual([])
+  })
 })
