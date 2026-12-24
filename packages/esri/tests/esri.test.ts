@@ -503,4 +503,17 @@ describe('esri: the behaviour of ArcGIS', () => {
     await expect(provider.places!.search!('coffee')).rejects.toThrow(MeridianError)
     expect(requests).toEqual([])
   })
+
+  it('removes the house number from the street, and no other digits', async () => {
+    const street = async (AddNum: string, StAddr: string) => {
+      const attributes = { AddNum, StAddr }
+      const candidate = { address: 'a', location: { x: 1, y: 2 }, attributes }
+      const { provider } = create({ candidates: [candidate] })
+      return (await provider.geocoding!.forward!('x'))[0]!.address!.street
+    }
+    expect(await street('380', '380 New York St')).toBe('New York St')
+    expect(await street('1', 'Straße des 17. Juni 1')).toBe('Straße des 17. Juni')
+    expect(await street('5', 'Calle Mayor 5, 2')).toBe('Calle Mayor , 2')
+    expect(await street('5', '5')).toBeUndefined()
+  })
 })

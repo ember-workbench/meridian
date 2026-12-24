@@ -125,12 +125,21 @@ interface GeocodeInput {
   extent?: EsriCandidate['extent']
 }
 
+/** The street without its number, which is usually first or last. */
+function withoutNumber(street: string, number: string): string {
+  // `replace` removes the first match, and a street name can have the same digits.
+  if (street.endsWith(` ${number}`) && !street.startsWith(`${number} `)) {
+    return street.slice(0, -number.length).trim()
+  }
+  return street.replace(number, '').trim()
+}
+
 function geocodeAddress(a: EsriAttributes): Place['address'] {
   const number = text(a.AddNum)
   const street = firstText(a.StAddr, a.Address)
   return {
     houseNumber: number,
-    street: text(number ? street?.replace(number, '').trim() : street),
+    street: text(number && street ? withoutNumber(street, number) : street),
     district: firstText(a.Nbrhd, a.Neighborhood, a.District),
     city: text(a.City),
     county: text(a.Subregion),
