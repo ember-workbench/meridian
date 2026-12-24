@@ -510,4 +510,71 @@ describe('aws: the limits of the provider', () => {
     ])
     expect(route!.geometry.coordinates).toHaveLength(200_000)
   })
+
+  it('makes a place from a result with only a position, or with only a label', async () => {
+    const { provider } = create({
+      ResultItems: [{ Position: [1, 2] }, { Position: [1, 2], Address: { Label: 'L' } }],
+    })
+    const [plain, labelled] = await provider.geocoding!.forward!('x')
+    expect(plain).toMatchObject({ id: '1,2', name: '', label: '', location: { lat: 2, lng: 1 } })
+    for (const key of ['bbox', 'categories', 'distance']) expect(plain).not.toHaveProperty(key)
+    expect(labelled).toMatchObject({ name: 'L', label: 'L' })
+  })
+
+  it('uses the title as the label of a result with no address label', async () => {
+    const { provider } = create({ ResultItems: [{ Position: [1, 2], Title: 'T' }] })
+    expect((await provider.geocoding!.forward!('x'))[0]).toMatchObject({ name: 'T', label: 'T' })
+  })
+
+  it('sends the countries and the bounds in one filter', async () => {
+    const { provider, requests } = create(empty)
+    const options = { bbox: [1, 2, 3, 4] as [number, number, number, number], countries: ['ca'] }
+    await provider.places!.search!('x', { ...options, proximity: [1, 2] })
+    await provider.geocoding!.autocomplete!('x', options)
+    await provider.geocoding!.autocomplete!('x', { countries: [] })
+    const Filter = { BoundingBox: [1, 2, 3, 4], IncludeCountries: ['CA'] }
+    expect(requests.map(r => r.body)).toEqual([
+      { QueryText: 'x', Filter },
+      { QueryText: 'x', Filter, AdditionalFeatures: ['Core'] },
+      { QueryText: 'x', AdditionalFeatures: ['Core'] },
+    ])
+  })
+
+  it('sends the minutes, and not the metres, for an isochrone with the two', async () => {
+    const { provider, requests } = create(isolines)
+    await provider.routing!.isochrone!([0, 0], { minutes: [1], meters: [5] })
+    await provider.routing!.isochrone!([0, 0], { minutes: [], meters: [5] })
+    expect(requests.map(r => (r.body as { Thresholds: unknown }).Thresholds)).toEqual([
+      { Time: [60] },
+      { Distance: [5] },
+    ])
+  })
+
+  it('makes a leg of a ferry, and a step with no distance and no known position', async () => {
+    const { provider } = create({
+      Routes: [
+        {
+          Legs: [
+            {
+              FerryLegDetails: { TravelSteps: [{ Type: 'Sail', Duration: 6, GeometryOffset: 3 }] },
+            },
+            {},
+          ],
+        },
+      ],
+    })
+    const [route] = await provider.routing!.directions!([
+      [0, 0],
+      [2, 2],
+    ])
+    expect(route!.legs).toEqual([
+      {
+        distance: 0,
+        duration: 6,
+        steps: [{ instruction: '', distance: 0, duration: 6, maneuver: 'Sail' }],
+      },
+      { distance: 0, duration: 0, steps: [] },
+    ])
+    expect(route!.geometry.coordinates).toEqual([])
+  })
 })
