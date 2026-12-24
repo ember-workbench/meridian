@@ -337,7 +337,8 @@ export function here(options: HereOptions = {}): Provider {
           const legs = raw.sections.map((section): RouteLeg => {
             const line = lngLats(section.polyline)
             // The first point of a section is the last point of the section before it.
-            coordinates.push(...(coordinates.length ? line.slice(1) : line))
+            // Not `push(...line)`: a very long line has more points than a call can have arguments.
+            for (const point of coordinates.length ? line.slice(1) : line) coordinates.push(point)
             return {
               distance: section.summary.length,
               duration: section.summary.duration,

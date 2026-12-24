@@ -520,3 +520,22 @@ describe('here: the filters of the adapter', () => {
     expect(found.map(place => place.location.lng)).toEqual([178, -179])
   })
 })
+
+describe('here: the routes', () => {
+  // `BF` is the header of a flexible polyline, and each `A` is a difference of zero.
+  const line = (points: number) => `BF${'AA'.repeat(points)}`
+  const summary = { duration: 1, length: 2 }
+  const directions = (sections: object[]) =>
+    here({
+      apiKey: KEY,
+      fetch: recordingFetch({ routes: [{ sections }] }).fetch,
+    }).routing!.directions!([
+      [0, 0],
+      [1, 1],
+    ])
+
+  it('makes a route from a section with a very long line', async () => {
+    const [route] = await directions([{ polyline: line(200_000), summary }])
+    expect(route!.geometry.coordinates).toHaveLength(200_000)
+  })
+})
