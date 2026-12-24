@@ -168,21 +168,26 @@ export default class Draw extends Component<DrawSignature> {
     const { context } = this.args.map
     const epoch = context.styleEpoch
     if (!draw || !context.ready) return
-    if (epoch !== this.epoch) {
-      // The new style has loaded. `pause` stopped terra-draw before the old style went away.
-      this.epoch = epoch
-      if (!draw.enabled) draw.start()
-      if (this.paused) draw.addFeatures(this.paused)
-      this.paused = undefined
-      if (this.late) this.announce(draw)
-    }
-    if (!draw.enabled) return
+    if (epoch !== this.epoch) this.resume(draw, epoch)
+    if (draw.enabled) this.follow(draw, mode, features)
+    return
+  }
+
+  // The new style has loaded. `pause` stopped terra-draw before the old style went away.
+  private resume(draw: TerraDraw, epoch: number) {
+    this.epoch = epoch
+    if (!draw.enabled) draw.start()
+    if (this.paused) draw.addFeatures(this.paused)
+    this.paused = undefined
+    if (this.late) this.announce(draw)
+  }
+
+  private follow(draw: TerraDraw, mode: string, features: DrawFeature[] | undefined) {
     if (features && features !== this.shown) {
       this.shown = features
       update(draw, features)
     }
     if (draw.getMode() !== mode) draw.setMode(mode)
-    return
   }
 
   // Also before `map.remove()`: terra-draw draws on a later frame, and fails on a removed map.
@@ -218,6 +223,9 @@ export default class Draw extends Component<DrawSignature> {
   </template>
 }
 
+const findShown = (current: Map<DrawFeature['id'], DrawFeature>, { id }: DrawFeature) =>
+  id === undefined ? undefined : current.get(id)
+
 // Changes the features on the map by id. `clear()` would also stop the shape that the user draws.
 function update(draw: TerraDraw, features: DrawFeature[]) {
   const current = new Map(
@@ -229,7 +237,7 @@ function update(draw: TerraDraw, features: DrawFeature[]) {
   const kept = new Set<unknown>()
   const added: DrawFeature[] = []
   for (const feature of features) {
-    const shown = feature.id === undefined ? undefined : current.get(feature.id)
+    const shown = findShown(current, feature)
     if (shown) {
       kept.add(shown.id)
       if (shown.properties.currentlyDrawing || same(shown, feature)) continue
