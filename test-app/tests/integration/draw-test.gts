@@ -330,4 +330,59 @@ module('Integration | Draw', function (hooks) {
     assert.strictEqual(draw!.getMode(), 'point')
     assert.true(draw!.hasFeature(features[0]!.id!))
   })
+
+  test('clear and remove work while a new style loads', async function (assert) {
+    let draw!: TerraDraw
+    const onReady = (instance: TerraDraw) => (draw = instance)
+    const changes: DrawFeature[][] = []
+    type Api = { clear: () => void; remove: (ids: (string | number)[]) => void }
+    let api!: Api
+    const keep = (value: Api) => {
+      api = value
+    }
+    const [a, b] = [withId(point(0, 0)), withId(point(1, 1))]
+    class State {
+      @tracked style = EMPTY_STYLE
+      @tracked features = [a, b]
+    }
+    const state = new State()
+    const onChange = (features: DrawFeature[]) => {
+      changes.push(features)
+      state.features = features
+    }
+    await render(
+      <template>
+        <MeridianMap @mapStyle={{state.style}} style="width: 400px; height: 300px" as |map|>
+          <Draw
+            @map={{map}}
+            @features={{state.features}}
+            @onReady={{onReady}}
+            @onChange={{onChange}}
+            as |d|
+          >
+            {{keep d}}
+          </Draw>
+        </MeridianMap>
+      </template>,
+    )
+    const change = async (name: string, action: () => void) => {
+      state.style = { ...EMPTY_STYLE, name }
+      await waitUntil(() => !draw.enabled)
+      action()
+      await waitUntil(() => draw.enabled)
+      await settled()
+    }
+    await change('one', () => api.remove([a.id!]))
+    assert.deepEqual(
+      draw.getSnapshot().map(f => f.id),
+      [b.id],
+    )
+    assert.deepEqual(
+      changes.at(-1)!.map(f => f.id),
+      [b.id],
+    )
+    await change('two', () => api.clear())
+    assert.deepEqual(draw.getSnapshot(), [])
+    assert.deepEqual(changes.at(-1), [])
+  })
 })

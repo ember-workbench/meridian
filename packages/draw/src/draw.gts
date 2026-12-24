@@ -153,6 +153,14 @@ export default class Draw extends Component<DrawSignature> {
     })
   }
 
+  // terra-draw refuses each change while it is stopped, so change the features that it gets back.
+  private keep(paused: DrawFeature[]) {
+    this.paused = paused
+    if (!this.args.onChange) return
+    this.shown = paused
+    this.args.onChange(paused)
+  }
+
   private sync = (): undefined => {
     const draw = this.draw
     const mode = this.args.mode ?? 'static'
@@ -182,8 +190,15 @@ export default class Draw extends Component<DrawSignature> {
     if (this.draw?.enabled) this.draw.stop()
   }
 
-  private clear = () => this.draw?.clear()
-  private remove = (ids: (string | number)[]) => this.draw?.removeFeatures(ids)
+  private clear = () => {
+    if (this.paused) this.keep([])
+    else this.draw?.clear()
+  }
+
+  private remove = (ids: (string | number)[]) => {
+    if (this.paused) this.keep(this.paused.filter(feature => !ids.includes(feature.id!)))
+    else this.draw?.removeFeatures(ids)
+  }
 
   private get mode() {
     return this.args.mode ?? 'static'
