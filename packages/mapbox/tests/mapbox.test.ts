@@ -405,4 +405,28 @@ describe('mapbox: the limits of the provider', () => {
     ).rejects.toThrow(MeridianError)
     expect(requests).toEqual([])
   })
+
+  it('ignores an empty list of minutes or metres for routing.isochrone', async () => {
+    const { fetch, requests } = recordingFetch(isochrone)
+    const { routing } = mapbox({ accessToken: 'TEST_KEY', fetch })
+    await routing!.isochrone!([0, 0], { minutes: [], meters: [300] })
+    await routing!.isochrone!([0, 0], { minutes: [5], meters: [] })
+    const contours = requests.map(r => {
+      const { searchParams } = new URL(r.url)
+      return [searchParams.get('contours_minutes'), searchParams.get('contours_meters')]
+    })
+    expect(contours).toEqual([
+      [null, '300'],
+      ['5', null],
+    ])
+  })
+
+  it('rejects routing.isochrone with no minutes and no metres, and makes no request', async () => {
+    const { fetch, requests } = recordingFetch(isochrone)
+    const { routing } = mapbox({ accessToken: 'TEST_KEY', fetch })
+    for (const options of [undefined, {}, { minutes: [] }, { minutes: [], meters: [] }]) {
+      await expect(routing!.isochrone!([0, 0], options)).rejects.toThrow(MeridianError)
+    }
+    expect(requests).toEqual([])
+  })
 })

@@ -247,8 +247,8 @@ export function mapbox(options: MapboxOptions = {}): Provider {
         const increasing = (values: number[]) => [...values].sort((a, b) => a - b).join(',')
         // Mapbox accepts minutes or metres in one request, not the two.
         const queries: Query[] = []
-        if (o.minutes) queries.push({ contours_minutes: increasing(o.minutes) })
-        if (o.meters) queries.push({ contours_meters: increasing(o.meters) })
+        if (o.minutes?.length) queries.push({ contours_minutes: increasing(o.minutes) })
+        if (o.meters?.length) queries.push({ contours_meters: increasing(o.meters) })
         if (queries.length === 0) {
           throw new MeridianError('mapbox: routing.isochrone needs `minutes` or `meters`')
         }
