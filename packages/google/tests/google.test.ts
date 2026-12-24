@@ -525,4 +525,62 @@ describe('google: the limits of the provider', () => {
     const search = create(placesSearch).places!.search!
     expect(await search('x', { countries: [] })).toEqual(await search('x'))
   })
+
+  it('makes a route from the parts that the response has', async () => {
+    const polyline = { encodedPolyline: '' }
+    const steps = [
+      {},
+      { navigationInstruction: {}, startLocation: { latLng: { latitude: 1, longitude: 2 } } },
+    ]
+    const provider = create({
+      routes: [
+        { polyline, legs: [{}, { steps }] },
+        { polyline, legs: [], distanceMeters: 5, duration: '3s' },
+      ],
+    })
+    const [first, second] = await provider.routing!.directions!([
+      [0, 0],
+      [1, 1],
+    ])
+    const step = { instruction: '', distance: 0, duration: 0 }
+    expect(first).toMatchObject({ distance: 0, duration: 0 })
+    expect(first!.legs).toStrictEqual([
+      { distance: 0, duration: 0, steps: [] },
+      { distance: 0, duration: 0, steps: [step, { ...step, location: { lat: 1, lng: 2 } }] },
+    ])
+    expect(second!.legs).toEqual([{ distance: 5, duration: 3, steps: [] }])
+  })
+
+  it('makes a matrix from elements with no zero values, and ignores an unknown index', async () => {
+    const condition = 'ROUTE_EXISTS'
+    const provider = create([
+      { condition, destinationIndex: 1, duration: '4s', distanceMeters: 40 },
+      { condition },
+      { condition, originIndex: 7, duration: '9s' },
+      { condition, destinationIndex: 2, duration: '9s' },
+    ])
+    const matrix = await provider.routing!.matrix!(
+      [
+        [0, 0],
+        [0, 1],
+      ],
+      [
+        [1, 1],
+        [2, 2],
+      ],
+    )
+    expect(matrix.durations).toEqual([
+      [0, 4],
+      [null, null],
+    ])
+    expect(matrix.distances).toEqual([
+      [0, 40],
+      [null, null],
+    ])
+  })
+
+  it('gives a matrix of null for an empty body', async () => {
+    const matrix = await create('null').routing!.matrix!([[0, 0]], [[1, 1]])
+    expect(matrix).toEqual({ durations: [[null]], distances: [[null]], raw: null })
+  })
 })
