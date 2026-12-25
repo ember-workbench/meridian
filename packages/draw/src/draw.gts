@@ -74,6 +74,8 @@ const same = (shown: DrawFeature, next: DrawFeature) =>
 export default class Draw extends Component<DrawSignature> {
   @tracked private draw?: TerraDraw
   private shown?: DrawFeature[]
+  /** The last `@features` that terra-draw got. The consumer can store `shown` later, or never. */
+  private seen?: DrawFeature[]
   private epoch = this.args.map.context.styleEpoch
   private pending = false
   /** The features of a terra-draw that is stopped until the new style loads. */
@@ -154,11 +156,24 @@ export default class Draw extends Component<DrawSignature> {
   }
 
   // terra-draw refuses each change while it is stopped, so change the features that it gets back.
+  // `@features` is now older than they are, also when the consumer does not store the new list.
   private keep(paused: DrawFeature[]) {
+    const { features } = this.args
     this.paused = paused
-    if (!this.args.onChange) return
-    this.shown = paused
-    this.args.onChange(paused)
+    this.shown = this.seen = features
+    this.args.onChange?.(paused)
+    if (this.args.features !== features) this.shown = this.seen = paused
+  }
+
+  // The features that terra-draw gets after the load. A new `@features` that came during the load
+  // replaces the paused ones, but not the shape that the user draws. `update` has the same rules.
+  private get coming(): DrawFeature[] {
+    const { features } = this.args
+    const paused = this.paused ?? []
+    if (!features || features === this.shown || features === this.seen) return paused
+    const drawn = paused.filter(f => f.properties.currentlyDrawing)
+    const ids = new Set(drawn.map(f => f.id))
+    return [...drawn, ...features.filter(f => !ids.has(f.id)).map(clean)]
   }
 
   private sync = (): undefined => {
@@ -183,6 +198,7 @@ export default class Draw extends Component<DrawSignature> {
   }
 
   private follow(draw: TerraDraw, mode: string, features: DrawFeature[] | undefined) {
+    this.seen = features
     if (features && features !== this.shown) {
       this.shown = features
       update(draw, features)
@@ -201,7 +217,7 @@ export default class Draw extends Component<DrawSignature> {
   }
 
   private remove = (ids: (string | number)[]) => {
-    if (this.paused) this.keep(this.paused.filter(feature => !ids.includes(feature.id!)))
+    if (this.paused) this.keep(this.coming.filter(feature => !ids.includes(feature.id!)))
     else this.draw?.removeFeatures(ids)
   }
 
@@ -223,6 +239,10 @@ export default class Draw extends Component<DrawSignature> {
   </template>
 }
 
+// A copy of a feature with no local state of another terra-draw.
+const clean = (feature: DrawFeature): DrawFeature =>
+  structuredClone({ ...feature, properties: Object.fromEntries(shared(feature)) })
+
 const findShown = (current: Map<DrawFeature['id'], DrawFeature>, { id }: DrawFeature) =>
   id === undefined ? undefined : current.get(id)
 
@@ -243,7 +263,7 @@ function update(draw: TerraDraw, features: DrawFeature[]) {
       if (shown.properties.currentlyDrawing || same(shown, feature)) continue
       draw.removeFeatures([shown.id!])
     }
-    added.push(structuredClone({ ...feature, properties: Object.fromEntries(shared(feature)) }))
+    added.push(clean(feature))
   }
   const removed = [...current.values()]
     .filter(f => !kept.has(f.id) && !f.properties.currentlyDrawing)
