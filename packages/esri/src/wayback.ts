@@ -46,6 +46,12 @@ interface WaybackItem {
   layerIdentifier: string
 }
 
+/** A release, and its item in the config file. */
+interface Entry {
+  release: ImageryRelease
+  item: WaybackItem
+}
+
 interface Tilemap {
   /** `1` when a release changed the tile, at or before the requested release. */
   data: number[]
@@ -67,11 +73,34 @@ const ATTRIBUTION = 'Esri, Vantor, Earthstar Geographics, and the GIS User Commu
 /** The most tilemap requests of one `changesAt`. A walk can go back through all 199 releases. */
 const MAX_TILEMAP_REQUESTS = 60
 
-interface Search {
+/** Work that more than one caller waits for. It stops only when each caller aborts. */
+interface Shared<T> {
   controller: AbortController
   /** The callers that wait and can abort. A caller with no signal never aborts. */
   callers: number
-  result: Promise<ImageryRelease[]>
+  result: Promise<T>
+}
+
+function start<T>(work: (signal: AbortSignal) => Promise<T>): Shared<T> {
+  const controller = new AbortController()
+  return { controller, callers: 0, result: work(controller.signal) }
+}
+
+function join<T>(shared: Shared<T>, signal?: AbortSignal): Promise<T> {
+  if (!signal) {
+    shared.callers++
+    return shared.result
+  }
+  signal.throwIfAborted()
+  shared.callers++
+  return new Promise((resolve, reject) => {
+    const stop = () => {
+      if (--shared.callers === 0) shared.controller.abort(signal.reason)
+      reject(signal.reason as Error)
+    }
+    signal.addEventListener('abort', stop, { once: true })
+    shared.result.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop))
+  })
 }
 
 const text = (value: unknown) => (typeof value === 'string' && value ? value : undefined)
@@ -102,38 +131,48 @@ export function esriWayback(options: EsriWaybackOptions = {}): ImageryTimeline &
   // Each request has a full URL, because the requests go to three hosts.
   const http = createHttp({ provider: name, defaultBaseUrl: '', options: { fetch: options.fetch } })
 
-  let cache: Promise<{ release: ImageryRelease; item: WaybackItem }[]> | undefined
-  const load = (call?: CallOptions) =>
-    (cache ??= http
-      .get<Record<string, WaybackItem>>(configUrl, {}, call)
-      .then(config =>
-        Object.entries(config)
-          .map(([id, item]) => {
-            const date = /\d{4}-\d{2}-\d{2}/.exec(item.itemTitle)?.[0]
-            const tiles = item.itemURL
-              .replace(TILES, tileUrl)
-              .replace('{level}', '{z}')
-              .replace('{row}', '{y}')
-              .replace('{col}', '{x}')
-            const release = {
-              id,
-              date: date!,
-              title: item.itemTitle,
-              tiles,
-              tileSize: 256,
-              maxzoom: 23,
-              attribution,
-            }
-            return { release, item }
-          })
-          // The release numbers are not in date order.
-          .filter(entry => entry.release.date)
-          .sort((a, b) => b.release.date.localeCompare(a.release.date)),
-      )
-      .catch((error: unknown) => {
-        cache = undefined
-        throw error
-      }))
+  const toEntry = (id: string, item: WaybackItem): Entry => {
+    const date = /\d{4}-\d{2}-\d{2}/.exec(item.itemTitle)?.[0]
+    const tiles = item.itemURL
+      .replace(TILES, tileUrl)
+      .replace('{level}', '{z}')
+      .replace('{row}', '{y}')
+      .replace('{col}', '{x}')
+    const release = {
+      id,
+      date: date!,
+      title: item.itemTitle,
+      tiles,
+      tileSize: 256,
+      maxzoom: 23,
+      attribution,
+    }
+    return { release, item }
+  }
+
+  const request = async (signal: AbortSignal): Promise<Entry[]> => {
+    const config = await http.get<Record<string, WaybackItem>>(configUrl, {}, { signal })
+    const entries = Object.entries(config).map(([id, item]) => toEntry(id, item))
+    // The release numbers are not in date order.
+    return entries
+      .filter(entry => entry.release.date)
+      .sort((a, b) => b.release.date.localeCompare(a.release.date))
+  }
+
+  let cache: Shared<Entry[]> | undefined
+  const load = (call?: CallOptions): Promise<Entry[]> => {
+    call?.signal?.throwIfAborted()
+    // A stopped request can still be in the cache until it rejects.
+    if (!cache || cache.controller.signal.aborted) {
+      const fresh = start(request)
+      cache = fresh
+      // A failed or stopped request is not kept, so the next call tries again.
+      fresh.result.catch(() => {
+        if (cache === fresh) cache = undefined
+      })
+    }
+    return join(cache, call?.signal)
+  }
 
   // The walk of wayback-core: each tilemap response names the release that last changed the
   // tile; the walk then asks the release before that one.
@@ -164,25 +203,8 @@ export function esriWayback(options: EsriWaybackOptions = {}): ImageryTimeline &
   }
 
   // One search for each tile, kept for the life of the adapter. The timeline and the change
-  // list of a map ask for the same tile after each move, so they share one search. The search
-  // stops only when each caller that waits for it aborts.
-  const searches = new Map<string, Search>()
-  const share = (search: Search, signal?: AbortSignal): Promise<ImageryRelease[]> => {
-    if (!signal) {
-      search.callers++
-      return search.result
-    }
-    signal.throwIfAborted()
-    search.callers++
-    return new Promise((resolve, reject) => {
-      const stop = () => {
-        if (--search.callers === 0) search.controller.abort(signal.reason)
-        reject(signal.reason as Error)
-      }
-      signal.addEventListener('abort', stop, { once: true })
-      search.result.then(resolve, reject).finally(() => signal.removeEventListener('abort', stop))
-    })
-  }
+  // list of a map ask for the same tile after each move, so they share one search.
+  const searches = new Map<string, Shared<ImageryRelease[]>>()
 
   return {
     name,
@@ -199,8 +221,7 @@ export function esriWayback(options: EsriWaybackOptions = {}): ImageryTimeline &
       let search = searches.get(key)
       // A stopped search can still be in the map until its walk rejects.
       if (!search || search.controller.signal.aborted) {
-        const controller = new AbortController()
-        const fresh: Search = { controller, callers: 0, result: walk(z, x, y, controller.signal) }
+        const fresh = start(signal => walk(z, x, y, signal))
         searches.set(key, fresh)
         // A failed or stopped search is not kept, so the next call tries again.
         fresh.result.catch(() => {
@@ -208,7 +229,7 @@ export function esriWayback(options: EsriWaybackOptions = {}): ImageryTimeline &
         })
         search = fresh
       }
-      return share(search, call?.signal)
+      return join(search, call?.signal)
     },
 
     async captureAt(release, at, zoom, call) {
