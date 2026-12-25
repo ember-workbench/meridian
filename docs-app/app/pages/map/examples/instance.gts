@@ -9,6 +9,11 @@ import { MAP_STYLE } from 'docs-app/lib/demo'
 export default class Instance extends Component {
   @tracked count?: number
 
+  // Zero is also a result, so this does not test the count with `if`.
+  get total() {
+    return this.count === undefined ? '' : `: ${this.count}`
+  }
+
   // `queryRenderedFeatures` and `flyTo` are MapLibre methods. Meridian has no component for them.
   countFeatures = (map: MapLibreMap) => (this.count = map.queryRenderedFeatures().length)
   rotate = (map: MapLibreMap) => map.flyTo({ bearing: map.getBearing() + 90, pitch: 45 })
@@ -30,7 +35,7 @@ export default class Instance extends Component {
             type="button"
             style="width: auto; padding: 0 10px"
             {{on "click" (fn this.countFeatures map.instance)}}
-          >Count the features{{#if this.count}}: {{this.count}}{{/if}}</button>
+          >Count the features{{this.total}}</button>
         </div>
       </map.Control>
     </MeridianMap>

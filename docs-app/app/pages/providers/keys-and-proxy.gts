@@ -25,7 +25,7 @@ export async function maptilerProxy(request: Request): Promise<Response> {
   })
 }`
 
-<template>
+const PublicKey = <template>
   <h2>A public key</h2>
   <p>
     With a key option, the adapter sends the key from the browser. Each user can read that key. Thus
@@ -65,7 +65,9 @@ export async function maptilerProxy(request: Request): Promise<Response> {
           query parameter</td></tr>
     </tbody>
   </table>
+</template>
 
+const OwnProxy = <template>
   <h2>A proxy</h2>
   <p>
     To keep the key on your server, give the adapter the URL of your proxy as
@@ -89,7 +91,9 @@ export async function maptilerProxy(request: Request): Promise<Response> {
   <p>
     A proxy is a public endpoint of your server. Protect it as you protect your other endpoints.
   </p>
+</template>
 
+const StaticMapKey = <template>
   <h2>The key in a static map URL</h2>
   <p role="note">
     <strong>Warning:</strong>
@@ -98,14 +102,9 @@ export async function maptilerProxy(request: Request): Promise<Response> {
     <code>staticMap.url</code>
     gives contains the key. Use a key that you restricted at the provider, or a proxy.
   </p>
+</template>
 
-  <h2>Providers with more than one host</h2>
-  <p>
-    Some providers use one host for each service. For these, your proxy selects the host from the
-    path that comes after
-    <code>baseUrl</code>.
-  </p>
-
+const GoogleHosts = <template>
   <h3>Google</h3>
   <table>
     <thead>
@@ -137,7 +136,9 @@ export async function maptilerProxy(request: Request): Promise<Response> {
         ><code>key</code> query parameter</td></tr>
     </tbody>
   </table>
+</template>
 
+const HereHosts = <template>
   <h3>HERE</h3>
   <p>The proxy adds the <code>apiKey</code> query parameter.</p>
   <table>
@@ -159,7 +160,9 @@ export async function maptilerProxy(request: Request): Promise<Response> {
       <tr><td><code>/mia/v3/…</code></td><td><code>image.maps.hereapi.com</code></td></tr>
     </tbody>
   </table>
+</template>
 
+const EsriHosts = <template>
   <h3>Esri</h3>
   <p>
     With
@@ -191,7 +194,9 @@ export async function maptilerProxy(request: Request): Promise<Response> {
     <code
     >OriginDestinationCostMatrix/NAServer/OriginDestinationCostMatrix_World/solveODCostMatrix</code>.
   </p>
+</template>
 
+const AwsHosts = <template>
   <h3>AWS</h3>
   <p>
     With
@@ -212,7 +217,9 @@ export async function maptilerProxy(request: Request): Promise<Response> {
           >https://maps.geo.{region}.amazonaws.com/v2/static/…</code></td></tr>
     </tbody>
   </table>
+</template>
 
+const StadiaHosts = <template>
   <h3>Stadia Maps</h3>
   <p>The proxy adds the <code>api_key</code> query parameter.</p>
   <table>
@@ -229,4 +236,29 @@ export async function maptilerProxy(request: Request): Promise<Response> {
       <tr><td><code>/static/…</code></td><td><code>tiles.stadiamaps.com</code></td></tr>
     </tbody>
   </table>
+</template>
+
+<template>
+  <PublicKey />
+
+  <OwnProxy />
+
+  <StaticMapKey />
+
+  <h2>Providers with more than one host</h2>
+  <p>
+    Some providers use one host for each service. For these, your proxy selects the host from the
+    path that comes after
+    <code>baseUrl</code>.
+  </p>
+
+  <GoogleHosts />
+
+  <HereHosts />
+
+  <EsriHosts />
+
+  <AwsHosts />
+
+  <StadiaHosts />
 </template>

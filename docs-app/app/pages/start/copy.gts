@@ -103,17 +103,7 @@ const OPTIONS = [
   ['--silent', 'Show no output.'],
 ].map(([option, use]) => ({ option, use }))
 
-<template>
-  <p>
-    Most apps install Meridian from npm, and get each fix with an update. To change the markup or
-    the behavior of a component, or the requests of an adapter, copy its source into your app, as
-    the
-    <code>add</code>
-    command of shadcn/ui does. The CLI
-    <code>@meridian-ts/cli</code>
-    writes the source into your app. You own the copy, and you can change it.
-  </p>
-
+const AddPart = <template>
   <h2>Add a part</h2>
   <Code @code={{ADD}} @lang="bash" />
   <Code @code={{OUTPUT}} @lang="bash" />
@@ -137,21 +127,9 @@ const OPTIONS = [
     <code>pnpm exec meridian</code>. Do not use
     <code>npx meridian</code>: that is a different npm package.
   </p>
+</template>
 
-  <h2>The parts</h2>
-  <ul>
-    {{#each PARTS as |part|}}
-      <li><strong>{{part.group}}</strong>
-        ({{part.from}}):
-        <code>{{part.names}}</code></li>
-    {{/each}}
-  </ul>
-  <p>
-    <code>@meridian-ts/core</code>
-    is not a part. The copies import it from npm. Thus a copy of an adapter and the adapters from
-    npm use the same types and the same errors.
-  </p>
-
+const UseCopy = <template>
   <h2>Use a copy</h2>
   <p>
     Import a copy from your app by its path. The map gives each component that it yields the context
@@ -162,7 +140,9 @@ const OPTIONS = [
     <code>meridian-map</code>: then the map yields your copies.
   </p>
   <Code @code={{USE}} @lang="glimmer-ts" />
+</template>
 
+const FromNpm = <template>
   <h2>What still comes from npm</h2>
   <ul>
     <li>
@@ -205,7 +185,9 @@ const OPTIONS = [
   </ul>
   <Code @code={{THEME}} @lang="typescript" />
   <Code @code={{TEST}} @lang="glimmer-ts" />
+</template>
 
+const Requirements = <template>
   <h2>TypeScript</h2>
   <p>
     The copies are TypeScript (<code>.gts</code>
@@ -224,7 +206,9 @@ const OPTIONS = [
     <code>@types/geojson</code>
     as a dev dependency.
   </p>
+</template>
 
+const RecordFile = <template>
   <h2>meridian.json</h2>
   <p>
     The first
@@ -237,7 +221,9 @@ const OPTIONS = [
     finds the copies that you changed. Commit the file with the copies.
   </p>
   <Code @code={{RECORD}} @lang="json" />
+</template>
 
+const UpdateCopy = <template>
   <h2>Update a copy</h2>
   <p>
     Your copies do not change when Meridian changes. To update a copy, run
@@ -254,6 +240,44 @@ const OPTIONS = [
     <code>--overwrite</code>
     takes the new version.
   </p>
+</template>
+
+<template>
+  <p>
+    Most apps install Meridian from npm, and get each fix with an update. To change the markup or
+    the behavior of a component, or the requests of an adapter, copy its source into your app, as
+    the
+    <code>add</code>
+    command of shadcn/ui does. The CLI
+    <code>@meridian-ts/cli</code>
+    writes the source into your app. You own the copy, and you can change it.
+  </p>
+
+  <AddPart />
+
+  <h2>The parts</h2>
+  <ul>
+    {{#each PARTS as |part|}}
+      <li><strong>{{part.group}}</strong>
+        ({{part.from}}):
+        <code>{{part.names}}</code></li>
+    {{/each}}
+  </ul>
+  <p>
+    <code>@meridian-ts/core</code>
+    is not a part. The copies import it from npm. Thus a copy of an adapter and the adapters from
+    npm use the same types and the same errors.
+  </p>
+
+  <UseCopy />
+
+  <FromNpm />
+
+  <Requirements />
+
+  <RecordFile />
+
+  <UpdateCopy />
 
   <h2>Options</h2>
   <dl>

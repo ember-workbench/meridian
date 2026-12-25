@@ -63,7 +63,7 @@ const SELECT = `select = (store: Store) => {
     A marker and a list item call the same
     <code>select</code>
     function. The popup is in the template only while a store is selected. The popup has
-    <code>@closeOnClick=\{{false}}</code>, because a click on a marker is also a click on the map.
+    <code>@closeOnClick=\{{false}}</code>, so a click on the map does not clear the selection.
   </p>
   <Code @code={{SELECT}} @lang="typescript" />
 
