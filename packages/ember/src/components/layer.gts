@@ -15,6 +15,12 @@ type Applied = Pick<
   'paint' | 'layout' | 'filter' | 'minzoom' | 'maxzoom' | 'beforeId'
 >
 
+/**
+ * The layers of each map with the pointer on them and a `@cursor`, in the order of the pointer.
+ * The map shows the cursor of the last one.
+ */
+const cursors = new WeakMap<MapContext, Map<object, string>>()
+
 export interface LayerSignature {
   Args: LayerEventArgs & {
     ctx: MapContext
@@ -46,8 +52,6 @@ export default class Layer extends Component<LayerSignature> {
   private applied: Applied = {}
   private listening = false
   private identity = ''
-  /** `true` while the map shows the cursor of this layer. */
-  private hasCursor = false
 
   private spec(): LayerSpecification {
     const { args } = this
@@ -122,16 +126,21 @@ export default class Layer extends Component<LayerSignature> {
   }
 
   private showCursor(map: MapLibreMap) {
-    if (this.args.cursor === undefined) return
-    map.getCanvas().style.cursor = this.args.cursor
-    this.hasCursor = true
+    const { ctx, cursor } = this.args
+    if (cursor === undefined) return
+    const shown = cursors.get(ctx) ?? new Map<object, string>()
+    cursors.set(ctx, shown)
+    shown.delete(this)
+    shown.set(this, cursor)
+    map.getCanvas().style.cursor = cursor
   }
 
-  /** Puts the cursor of the map back. The layer or `@cursor` can go away under the pointer. */
+  /** Puts back the cursor of the layer below, else of the map. The layer can go away under the pointer. */
   private hideCursor(map: MapLibreMap) {
-    if (!this.hasCursor) return
-    map.getCanvas().style.cursor = this.args.ctx.cursor
-    this.hasCursor = false
+    const { ctx } = this.args
+    const shown = cursors.get(ctx)
+    if (!shown?.delete(this)) return
+    map.getCanvas().style.cursor = [...shown.values()].at(-1) ?? ctx.cursor
   }
 
   private off: (() => void)[] = []

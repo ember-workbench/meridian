@@ -274,6 +274,52 @@ module('Integration | review fixes', function (hooks) {
     assert.strictEqual(cursor(), 'crosshair', 'after the layer goes away')
   })
 
+  test('a layer with @cursor that goes away keeps the cursor of a layer below it', async function (assert) {
+    const c = capture()
+    class State {
+      @tracked show = true
+    }
+    const state = new State()
+    await render(
+      <template>
+        <MeridianMap
+          @mapStyle={{EMPTY_STYLE}}
+          @cursor="crosshair"
+          @initialViewState={{hash lng=0 lat=0 zoom=1}}
+          @onLoad={{c.onLoad}}
+          style="width: 400px; height: 300px"
+          as |map|
+        >
+          <map.Source @type="geojson" @data={{POINTS}} as |source|>
+            <source.Layer @type="circle" @paint={{hash circle-radius=40}} @cursor="pointer" />
+            {{#if state.show}}
+              <source.Layer @type="circle" @paint={{hash circle-radius=20}} @cursor="move" />
+            {{/if}}
+          </map.Source>
+        </MeridianMap>
+      </template>,
+    )
+    await idle(c.map)
+    const cursor = () => c.map.getCanvas().style.cursor
+    const { x, y } = c.map.project([0, 0])
+    const move = (left: number) => {
+      const point = c.map.project(c.map.unproject([left, y]))
+      c.map.fire('mousemove', { point, lngLat: c.map.unproject(point), originalEvent: {} })
+    }
+
+    move(x)
+    assert.strictEqual(cursor(), 'move')
+    move(x + 30)
+    assert.strictEqual(cursor(), 'pointer', 'after the pointer leaves the top layer only')
+    move(x)
+    assert.strictEqual(cursor(), 'move')
+    state.show = false
+    await settled()
+    assert.strictEqual(cursor(), 'pointer', 'after the top layer goes away')
+    move(5)
+    assert.strictEqual(cursor(), 'crosshair')
+  })
+
   test('draw works after the style of the map changes', async function (assert) {
     let draw!: TerraDraw
     const onReady = (instance: TerraDraw) => (draw = instance)
