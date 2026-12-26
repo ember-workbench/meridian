@@ -4,8 +4,10 @@ import { tracked } from '@glimmer/tracking'
 import { hash } from '@ember/helper'
 import type { FilterSpecification, GeoJSONSource, StyleSpecification } from 'maplibre-gl'
 import type * as GeoJSON from 'geojson'
+import { ember } from '@harnessed-ts/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { capture, EMPTY_STYLE, idle, POINTS, setupRenderingTest } from 'test-app/tests/helpers'
+import { Probe } from 'test-app/tests/helpers/probe.harness'
 
 const RED = { 'circle-color': '#ff0000', 'circle-radius': 20 }
 
@@ -46,13 +48,14 @@ module('Integration | Source and Layer', function (hooks) {
           as |map|
         >
           <map.Source @type="geojson" @data={{POINTS}} as |source|>
-            <span data-test-id>{{source.id}}</span>
+            <span data-testid="source-id">{{source.id}}</span>
             <source.Layer @type="circle" />
           </map.Source>
         </MeridianMap>
       </template>,
     )
-    const id = document.querySelector('[data-test-id]')!.textContent
+    const id = await Probe.at(ember(), 'source-id').text()
+    await Probe.at(ember(), 'source-id').text().should.match(/\S/)
     assert.ok(c.map.getSource(id))
     assert.strictEqual(c.map.getStyle().layers.length, 1)
   })

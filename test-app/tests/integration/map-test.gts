@@ -2,8 +2,11 @@ import { module, test } from 'qunit'
 import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { array, hash } from '@ember/helper'
+import { ember } from '@harnessed-ts/ember'
 import { MeridianMap, type MapLib, type MoveEvent, type ViewState } from '@meridian-ts/ember'
+import { MapHarness } from '@meridian-ts/test-support'
 import { capture, EMPTY_STYLE, setupRenderingTest } from 'test-app/tests/helpers'
+import { Probe } from 'test-app/tests/helpers/probe.harness'
 
 module('Integration | MeridianMap', function (hooks) {
   setupRenderingTest(hooks)
@@ -16,16 +19,14 @@ module('Integration | MeridianMap', function (hooks) {
           @mapStyle={{EMPTY_STYLE}}
           @onLoad={{c.onLoad}}
           style="width: 400px; height: 300px"
-          data-test-map
           as |map|
         >
-          <span data-test-ready>{{if map.instance "ready"}}</span>
+          <span data-testid="ready">{{if map.instance "ready"}}</span>
         </MeridianMap>
       </template>,
     )
-    assert.dom('[data-test-map]').hasClass('maplibregl-map')
-    assert.dom('[data-test-map] canvas').exists()
-    assert.dom('[data-test-ready]').hasText('ready')
+    await new MapHarness(ember()).isShown().should.be.true()
+    await Probe.at(ember(), 'ready').text().should.equal('ready')
     assert.strictEqual(typeof c.map.getZoom(), 'number')
   })
 
@@ -244,10 +245,10 @@ module('Integration | MeridianMap', function (hooks) {
     state.show = false
     await settled()
     assert.true(removed)
-    assert.dom('.maplibregl-map').doesNotExist()
+    await new MapHarness(ember()).isShown().should.be.false()
   })
 
-  test('it shows the loading block before the map is ready', async function (assert) {
+  test('it shows the loading block before the map is ready', async function () {
     let release!: (lib: MapLib) => void
     const mapLib = new Promise<MapLib>(resolve => (release = resolve))
     const done = render(
@@ -257,18 +258,20 @@ module('Integration | MeridianMap', function (hooks) {
           @mapLib={{mapLib}}
           style="width: 400px; height: 300px"
         >
-          <:loading><span data-test-loading>loading</span></:loading>
-          <:default><span data-test-ready>ready</span></:default>
+          <:loading><span data-testid="loading">loading</span></:loading>
+          <:default><span data-testid="ready">ready</span></:default>
         </MeridianMap>
       </template>,
     )
     await new Promise(resolve => setTimeout(resolve, 20))
-    assert.dom('[data-test-loading]').exists()
-    assert.dom('[data-test-ready]').doesNotExist()
+    const loading = Probe.at(ember(), 'loading')
+    const ready = Probe.at(ember(), 'ready')
+    await loading.count().should.equal(1)
+    await ready.count().should.equal(0)
     release(await import('maplibre-gl'))
     await done
-    assert.dom('[data-test-loading]').doesNotExist()
-    assert.dom('[data-test-ready]').exists()
+    await loading.count().should.equal(0)
+    await ready.count().should.equal(1)
   })
 
   test('it applies the options, the handlers and the bounds at the start', async function (assert) {

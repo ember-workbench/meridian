@@ -44,6 +44,7 @@
     "@harnessed-ts/core": "^0.10.0",
     "@harnessed-ts/ember": "^0.10.0",
     "@harnessed-ts/page": "^0.10.0",
+    "@harnessed-ts/should": "^0.10.0",
     "@loaders.gl/core": "^4.4.3",
     "@luma.gl/core": "~9.4.0",
     "@luma.gl/engine": "~9.4.0",

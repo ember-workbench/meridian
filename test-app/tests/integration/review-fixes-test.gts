@@ -1,7 +1,12 @@
 import { module, test } from 'qunit'
 import { render, settled } from '@ember/test-helpers'
 import { ember } from '@harnessed-ts/ember'
-import { MarkerHarness, PlaceAutocompleteHarness, PopupHarness } from '@meridian-ts/test-support'
+import {
+  MapHarness,
+  MarkerHarness,
+  PlaceAutocompleteHarness,
+  PopupHarness,
+} from '@meridian-ts/test-support'
 import { tracked } from '@glimmer/tracking'
 import { hash } from '@ember/helper'
 import type { StyleSpecification } from 'maplibre-gl'
@@ -123,13 +128,13 @@ module('Integration | review fixes', function (hooks) {
             @onRemove={{state.onRemove}}
             @onError={{onError}}
             style="width: 400px; height: 300px"
-            data-test-map
           />
         {{/if}}
       </template>,
     )
     await new Promise(resolve => setTimeout(resolve, 300))
-    assert.dom('[data-test-map] canvas').exists('the map is made, and its style is not loaded')
+    // The map is made, and its style is not loaded.
+    await new MapHarness(ember()).isShown().should.be.true()
     state.show = false
     await done
     await settled()
@@ -462,15 +467,14 @@ module('Integration | review fixes', function (hooks) {
         />
       </template>,
     )
-    assert
-      .dom('input')
-      .doesNotHaveAttribute('aria-label', 'a fixed aria-label hides the visible label')
-    assert.dom('input').doesNotHaveAttribute('aria-controls')
+    // A fixed aria-label would hide the visible label.
     const search = PlaceAutocompleteHarness.named(ember(), 'Where')
+    await search.count().should.equal(1)
+    await search.controlsList().should.be.false()
     await search.type('zzz')
     assert.false(await search.isExpanded(), 'no places and no :empty block')
     await search.type('stan')
     assert.true(await search.isExpanded())
-    assert.dom('input').hasAttribute('aria-controls')
+    await search.controlsList().should.be.true()
   })
 })

@@ -13,5 +13,11 @@
       "vite/client",
       "@glint/ember-tsc/types"
     ]
-  }
+  },
+  "exclude": ["tests/**/*.harness.ts"],
+  "references": [
+    {
+      "path": "./tsconfig.harness.json"
+    }
+  ]
 }
