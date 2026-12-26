@@ -4,7 +4,11 @@ import { LinkTo } from '@ember/routing'
 import { array } from '@ember/helper'
 import type RouterService from '@ember/routing/router-service'
 import { SECTIONS } from '../pages.ts'
+import WorkbenchHeader from '../components/workbench-header.gts'
 import WorkbenchFooter from '../components/workbench-footer.gts'
+
+/** On a phone the contents start closed, so the page comes first. */
+const WIDE = window.matchMedia('(min-width: 861px)').matches
 
 export default class ApplicationTemplate extends Component {
   @service declare router: RouterService
@@ -19,29 +23,31 @@ export default class ApplicationTemplate extends Component {
       {{outlet}}
     {{else}}
       <a class="skip" href="#main">Skip to the content</a>
-      <div class="guide">
-        <header class="guide__header">
-          <a class="guide__brand" href="../"><img src="../logo.svg" alt="" width="28" height="28" />
-            Meridian</a>
-          <LinkTo @route="index">Guide</LinkTo>
-          <a href="https://github.com/ember-workbench/meridian">GitHub</a>
-        </header>
-        <nav class="guide__nav" aria-label="Guide pages">
-          {{#each SECTIONS as |section|}}
-            <h2>{{section.title}}</h2>
+      <WorkbenchHeader />
+      <div class="guide-layout">
+        <details class="guide-sidebar" open={{WIDE}}>
+          <summary>Contents</summary>
+          <nav aria-label="Guide pages">
             <ul>
-              {{#each section.pages as |page|}}
+              {{#each SECTIONS as |section|}}
                 <li>
-                  <LinkTo
-                    @route="page"
-                    @models={{array section.slug page.slug}}
-                  >{{page.title}}</LinkTo>
+                  {{section.title}}
+                  <ul>
+                    {{#each section.pages as |page|}}
+                      <li>
+                        <LinkTo
+                          @route="page"
+                          @models={{array section.slug page.slug}}
+                        >{{page.title}}</LinkTo>
+                      </li>
+                    {{/each}}
+                  </ul>
                 </li>
               {{/each}}
             </ul>
-          {{/each}}
-        </nav>
-        <main id="main" class="guide__main">
+          </nav>
+        </details>
+        <main id="main" class="guide-main">
           {{outlet}}
         </main>
       </div>

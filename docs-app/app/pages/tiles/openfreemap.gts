@@ -45,6 +45,11 @@ const USAGE = `<MeridianMap
         <t.Cell><code>https://tiles.openfreemap.org/styles/positron</code></t.Cell>
         <t.Cell>A light grey map. Use it below your data.</t.Cell>
       </t.Row>
+      <t.Row>
+        <t.Cell>Dark</t.Cell>
+        <t.Cell><code>https://tiles.openfreemap.org/styles/dark</code></t.Cell>
+        <t.Cell>A dark map. Most examples in this guide use it.</t.Cell>
+      </t.Row>
     </t.Body>
   </Table>
   <p>
@@ -52,7 +57,7 @@ const USAGE = `<MeridianMap
     <a href="https://openfreemap.org/quick_start/">OpenFreeMap quick start guide</a>
     shows each style.
   </p>
-  <Example @title="The three styles" @source={{openFreeMapSource}}><OpenFreeMap /></Example>
+  <Example @title="The four styles" @source={{openFreeMapSource}}><OpenFreeMap /></Example>
 
   <h2>Attribution</h2>
   <p>

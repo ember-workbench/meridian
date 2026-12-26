@@ -11,13 +11,14 @@ export const STYLES = {
   liberty: 'https://tiles.openfreemap.org/styles/liberty',
   bright: 'https://tiles.openfreemap.org/styles/bright',
   positron: 'https://tiles.openfreemap.org/styles/positron',
+  dark: 'https://tiles.openfreemap.org/styles/dark',
 }
 
 /**
  * The style of an example. In the test suite it is an empty style, so the example renders
  * with no request.
  */
-export function demoStyle(style: string | StyleSpecification = STYLES.liberty) {
+export function demoStyle(style: string | StyleSpecification = STYLES.dark) {
   return OFFLINE ? EMPTY : style
 }
 
@@ -39,7 +40,7 @@ export function recordedFetch(routes: { match: string; body: unknown }[]): typeo
   }) as typeof fetch
 }
 
-/** The default style of the examples: OpenFreeMap Liberty, or the empty style in the test suite. */
+/** The default style of the examples: OpenFreeMap Dark, as the guide is dark, or the empty style in the test suite. */
 export const MAP_STYLE = demoStyle()
 
 /** The map that loaded last. The test suite fires map events on it, for example a click. */

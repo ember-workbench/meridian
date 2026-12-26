@@ -26,8 +26,8 @@ const ZONE = {
     as |map|
   >
     <map.Source @id="zone" @type="geojson" @data={{ZONE}} as |source|>
-      <source.Layer @type="fill" @paint={{hash fill-color="#1d4ed8" fill-opacity=0.2}} />
-      <source.Layer @type="line" @paint={{hash line-color="#1d4ed8" line-width=3}} />
+      <source.Layer @type="fill" @paint={{hash fill-color="#8ab4f8" fill-opacity=0.2}} />
+      <source.Layer @type="line" @paint={{hash line-color="#8ab4f8" line-width=3}} />
     </map.Source>
     {{! A layer outside the block of the source gets the source id. }}
     <map.Layer

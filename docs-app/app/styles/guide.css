@@ -1,37 +1,51 @@
+/* The Meridian guide. It is dark, as each Workbench guide is. The colours (--g-*), the fonts and the
+   layout of .guide-layout, .guide-sidebar, .guide-main and .guide-prose come from
+   workbench-guide.css, which loads after this file. */
 :root {
-  --guide-bg: #ffffff;
-  --guide-surface: #f5f7fa;
-  --guide-text: #1f2933;
-  --guide-muted: #52606d;
-  --guide-border: #cbd2d9;
-  --guide-link: #1d4ed8;
-  --guide-code-bg: #1f2933;
-  --guide-code-text: #f5f7fa;
-  color-scheme: light dark;
+  /* The light rose of the Meridian gem, for the links of the guide. */
+  --wb-tool: #ee91a4;
+
+  /* The Joinery controls take the colours of the guide. */
+  --background: var(--g-bg);
+  --foreground: var(--g-fg);
+  --card: var(--g-surface);
+  --card-foreground: var(--g-fg);
+  --popover: var(--g-surface);
+  --popover-foreground: var(--g-fg);
+  --primary: var(--g-accent);
+  --primary-foreground: var(--g-bg);
+  --secondary: var(--g-surface);
+  --secondary-foreground: var(--g-fg);
+  --muted: var(--g-surface);
+  --muted-foreground: var(--g-muted);
+  --accent: var(--g-accent-soft);
+  --accent-foreground: var(--g-fg);
+  --border: var(--g-border);
+  --input: #54565d;
+  --ring: var(--g-accent);
+
+  /* The Meridian components too, also when the system has the light scheme. */
+  --meridian-font: var(--g-font);
+  --meridian-surface: var(--g-surface);
+  --meridian-text: var(--g-fg);
+  --meridian-muted: var(--g-muted);
+  --meridian-border: #54565d;
+  --meridian-accent: var(--g-accent);
+  --meridian-accent-surface: #37383c;
+  --meridian-danger: var(--g-coral);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --guide-bg: #12171d;
-    --guide-surface: #1f2933;
-    --guide-text: #f5f7fa;
-    --guide-muted: #cbd2d9;
-    --guide-border: #52606d;
-    --guide-link: #8ab4f8;
-    --guide-code-bg: #0b0f14;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
-  font-family: Inter, system-ui, sans-serif;
-  line-height: 1.6;
-  color: var(--guide-text);
-  background: var(--guide-bg);
+  font: 16px/1.6 var(--g-font);
 }
 
 a {
-  color: var(--guide-link);
+  color: var(--g-accent);
 }
 
 .skip {
@@ -44,116 +58,86 @@ a {
   top: 1rem;
   z-index: 10;
   padding: 0.5rem;
-  background: var(--guide-bg);
+  background: var(--g-bg);
 }
 
-.guide {
+.guide-layout {
   display: grid;
-  grid-template: 'header header' auto 'nav main' 1fr / 16rem minmax(0, 1fr);
-  min-height: 100vh;
+  margin: 0 auto;
 }
 
-.guide__header {
-  grid-area: header;
-  display: flex;
-  gap: 1.5rem;
-  align-items: center;
-  padding: 0.75rem 1.5rem;
-  border-bottom: 1px solid var(--guide-border);
+.guide-sidebar {
+  position: sticky;
+  align-self: start;
+  overflow-y: auto;
 }
 
-.guide__brand {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-  margin-right: auto;
-  font-weight: 700;
-  color: inherit;
-  text-decoration: none;
+/* The mark of the current page is 12px wider than its text. The scroll area must not cut it. */
+.guide-layout .guide-sidebar {
+  margin-left: -12px;
+  padding-left: 12px;
 }
 
-.guide__nav {
-  grid-area: nav;
-  padding: 1rem 1.5rem;
-  border-right: 1px solid var(--guide-border);
-  font-size: 0.925rem;
+.guide-sidebar summary {
+  display: none;
 }
 
-.guide__nav h2 {
-  margin: 1.25rem 0 0.25rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--guide-muted);
-}
-
-.guide__nav ul,
+.guide-sidebar ul,
 .toc ul {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.guide__nav a {
+.guide-sidebar a {
   display: block;
-  padding: 0.15rem 0;
+  border-radius: 8px;
   text-decoration: none;
 }
 
-.guide__nav a.active {
-  font-weight: 700;
-  color: var(--guide-text);
-}
-
-.guide__main {
-  grid-area: main;
-  padding: 1.5rem 2rem 4rem;
-}
-
-.page {
-  max-width: 56rem;
-}
-
-.page h1 {
-  margin: 0;
-  line-height: 1.2;
-}
-
-.page__section {
-  margin: 0;
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--guide-muted);
+.guide-main {
+  min-width: 0;
 }
 
 .page__summary {
-  margin-top: 0.5rem;
-  font-size: 1.1rem;
-  color: var(--guide-muted);
+  margin-top: 0;
+  color: var(--g-muted);
+}
+
+/* The index: one line for each page, with a hairline. */
+.guide-prose .toc h2 {
+  margin-top: 48px;
+  font-size: 22px;
 }
 
 .toc li {
-  padding: 0.2rem 0;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 2px 24px;
+  padding: 12px 0;
+  border-top: 1px solid var(--g-border);
+}
+
+.toc li a {
+  font-weight: 500;
 }
 
 .toc li span {
-  margin-left: 0.5rem;
-  color: var(--guide-muted);
+  color: var(--g-muted);
 }
 
 .example {
   margin: 1.5rem 0;
-  border: 1px solid var(--guide-border);
-  border-radius: 10px;
+  border: 1px solid var(--g-border);
+  background: var(--g-surface);
   overflow: hidden;
 }
 
-.example__title {
+.example-title {
   padding: 0.5rem 0.9rem;
   font-weight: 600;
-  background: var(--guide-surface);
-  border-bottom: 1px solid var(--guide-border);
+  background: var(--g-surface);
+  border-bottom: 1px solid var(--g-border);
 }
 
 .example__live {
@@ -174,12 +158,12 @@ a {
   margin: 0;
   padding: 0.5rem 0.9rem;
   font-size: 0.9rem;
-  color: var(--guide-muted);
-  border-top: 1px solid var(--guide-border);
+  color: var(--g-muted);
+  border-top: 1px solid var(--g-border);
 }
 
 .example__source {
-  border-top: 1px solid var(--guide-border);
+  border-top: 1px solid var(--g-border);
 }
 
 .example__source summary {
@@ -191,19 +175,18 @@ a {
   margin: 1rem 0;
   padding: 1rem;
   overflow-x: auto;
-  font:
-    0.85rem/1.5 ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    monospace;
-  color: var(--guide-code-text);
-  background: var(--guide-code-bg);
-  border-radius: 10px;
+  font: 13px/1.7 var(--g-mono);
+  color: var(--g-fg);
+  background: var(--g-code-bg);
+  border: 1px solid var(--g-border);
+  border-radius: 14px;
 }
 
 /* The source of an example fills the bottom of the example. */
 .example__source .code {
   margin: 0;
+  border: 0;
+  border-top: 1px solid var(--g-border);
   border-radius: 0;
 }
 
@@ -227,10 +210,11 @@ a {
 }
 
 .page :not(pre) > code {
-  padding: 0.1em 0.3em;
-  font-size: 0.9em;
-  background: var(--guide-surface);
-  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  font: 0.88em var(--g-mono);
+  background: var(--g-accent-soft);
+  border-radius: 5px;
+  overflow-wrap: anywhere;
 }
 
 .panel {
@@ -239,8 +223,8 @@ a {
   gap: 0.75rem;
   align-items: center;
   padding: 0.6rem 0.9rem;
-  background: var(--guide-surface);
-  border-bottom: 1px solid var(--guide-border);
+  background: var(--g-surface);
+  border-bottom: 1px solid var(--g-border);
 }
 
 /* Two columns for an example with a list and a map. `--split` gives the columns. */
@@ -254,24 +238,96 @@ a {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .guide {
-    grid-template: 'header' auto 'main' 1fr 'nav' auto / minmax(0, 1fr);
-  }
-
-  .guide__nav {
-    border-right: 0;
-    border-top: 1px solid var(--guide-border);
-  }
-
-  .guide__main {
-    padding: 1rem;
+  .toc li {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* MapLibre draws its popups and its attribution on a light surface in the two schemes. */
-.maplibregl-popup-content,
-.maplibregl-ctrl-attrib {
-  color: #1f2933;
+@media (max-width: 860px) {
+  .guide-sidebar {
+    position: static;
+  }
+
+  .guide-sidebar summary {
+    display: block;
+    padding: 8px 0;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+/* The parts that MapLibre draws on a map are light by default. `:root` makes these rules win over
+   maplibre-gl.css, which loads later, with the first map. */
+:root .maplibregl-map {
+  font: 13px/1.5 var(--g-font);
+}
+
+:root .maplibregl-popup-content {
+  padding: 12px 16px;
+  color: var(--g-fg);
+  background: var(--g-surface);
+  border-radius: 10px;
+}
+
+:root .maplibregl-popup-close-button {
+  color: var(--g-fg);
+}
+
+:root .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+:root .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+:root .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: var(--g-surface);
+}
+
+:root .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+:root .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+:root .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: var(--g-surface);
+}
+
+:root .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--g-surface);
+}
+
+:root .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--g-surface);
+}
+
+:root .maplibregl-ctrl-group {
+  color: var(--g-fg);
+  background: var(--g-surface);
+}
+
+:root .maplibregl-ctrl-group:not(:empty) {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16);
+}
+
+:root .maplibregl-ctrl-group button + button {
+  border-top-color: var(--g-border);
+}
+
+/* The icons are dark pictures. */
+:root .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+:root .maplibregl-ctrl-scale {
+  color: var(--g-fg);
+  background: rgb(35 36 39 / 0.8);
+  border-color: var(--g-fg);
+}
+
+:root .maplibregl-ctrl-attrib {
+  color: var(--g-fg);
+  background: rgb(35 36 39 / 0.8);
+}
+
+:root .maplibregl-ctrl-attrib a {
+  color: var(--g-fg);
+}
+
+:root .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
 }
 
 .sr-only {
@@ -297,8 +353,8 @@ a {
   gap: 0.4rem 0.75rem;
   align-items: center;
   padding: 0.5rem 0.75rem;
-  background: var(--guide-surface);
-  border-bottom: 1px solid var(--guide-border);
+  background: var(--g-surface);
+  border-bottom: 1px solid var(--g-border);
 }
 
 .embed__map {
@@ -317,7 +373,7 @@ a {
 .embed__side {
   padding: 0.25rem 0.75rem;
   overflow: auto;
-  border-right: 1px solid var(--guide-border);
+  border-right: 1px solid var(--g-border);
 }
 
 .embed__legend {
@@ -328,7 +384,7 @@ a {
   list-style: none;
 }
 
-/* The swatches have the colors of the areas on the light map. */
+/* The swatches have the colors of the areas on the dark map. */
 .embed__legend li::before {
   content: '';
   display: inline-block;
@@ -336,16 +392,16 @@ a {
   height: 0.9rem;
   margin-right: 0.3rem;
   vertical-align: -0.1rem;
-  border: 1px solid #1d4ed8;
-  background: #a5bdf1;
+  border: 1px solid #8ab4f8;
+  background: #35568a;
 }
 
 .embed__legend li:nth-child(2)::before {
-  background: #c5d4f4;
+  background: #2a4168;
 }
 
 .embed__legend li:nth-child(3)::before {
-  background: #e1e9f8;
+  background: #1f2d44;
 }
 
 @media (max-width: 34rem) {
@@ -355,17 +411,9 @@ a {
 
   .embed__side {
     order: 1;
-    border-top: 1px solid var(--guide-border);
+    border-top: 1px solid var(--g-border);
     border-right: 0;
   }
-}
-
-/* The shared Ember Workbench footer (workbench-footer.css): the link colour and the padding of the
-   guide. */
-.wb-footer {
-  --wb-accent: var(--guide-link);
-  --wb-max: none;
-  --wb-gutter: 1.5rem;
 }
 
 /* A Joinery input of the type `color` shows a swatch, not text. */

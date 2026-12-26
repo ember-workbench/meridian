@@ -35,21 +35,16 @@
       content="Meridian: maps, places and routes for Ember. One declarative map, any tile server, any provider."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css"
-    />
-    <!-- Code blocks are dark in both schemes, like an editor, so one theme. -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
-    />
+    <meta name="theme-color" content="#1b1c1e" />
+    <meta name="theme-color" content="#1b1c1e" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..500&family=Mona+Sans:wght@400..700&display=swap"
     />
+    <link rel="stylesheet" href="workbench-landing.css" />
+    <link rel="stylesheet" href="workbench-landing.css" />
     <link rel="stylesheet" href="site.css" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt" />
@@ -57,1245 +52,1435 @@
     <link rel="stylesheet" href="workbench-footer.css" />
   </head>
   <body>
-    <nav class="site-nav" aria-label="Site">
-      <div class="container">
-        <ul>
-          <li class="brand">
-            <a href="https://joegaudet.com/" class="brand-link"
-              ><img src="logo.svg" alt="" width="28" height="28" /><strong>Meridian</strong></a
-            >
-          </li>
-        </ul>
-        <ul>
-          <li class="wide-only"><a href="#map">Map</a></li>
-          <li class="wide-only"><a href="#providers">Providers</a></li>
-          <li class="wide-only"><a href="#packages">Packages</a></li>
-          <li><a href="guide/">Guide</a></li>
-          <li class="wide-only"><a href="stories/">Stories</a></li>
-          <li><a href="https://github.com/ember-workbench/meridian">GitHub</a></li>
-        </ul>
-      </div>
-    </nav>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <!-- workbench-header: written by scripts/workbench-footer/footer.mjs; do not edit -->
+    <!-- prettier-ignore -->
+    <header class="wb-header">
+<div class="wb-bar">
+<a class="wb-home" href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="26" height="26"><span>Ember Workbench</span></a>
+<a class="wb-tool" href="./"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="26" height="26">Meridian</a>
+<nav class="wb-nav" aria-label="Site">
+<ul>
+<li><a href="https://ember-workbench.dev/#tools">Tools</a></li>
+<li><a href="guide/">Guide</a></li>
+<li><a href="stories/">Stories</a></li>
+<li><a href="https://github.com/ember-workbench/meridian">GitHub</a></li>
+</ul>
+</nav>
+<a class="wb-search" data-workbench-search="header" href="https://ember-workbench.dev/?q=" aria-label="Search this site and the Workbench"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="M14.5 14.5 20 20"/></svg><span class="wb-search-label">Search</span><span class="wb-search-key" aria-hidden="true"></span></a>
+<details class="wb-menu">
+<summary>Menu</summary>
+<nav aria-label="Site menu">
+<ul>
+<li><a href="https://ember-workbench.dev/#tools">Tools</a></li>
+<li><a href="guide/">Guide</a></li>
+<li><a href="stories/">Stories</a></li>
+<li><a href="https://github.com/ember-workbench/meridian">GitHub</a></li>
+</ul>
+</nav>
+</details>
+</div>
+</header>
+    <!-- /workbench-header -->
 
-    <header class="hero-band">
-      <div class="wood" aria-hidden="true"></div>
-      <script>
-        // A new wood grain on each load: a random seed and grain size.
-        ;(() => {
-          const wood = document.currentScript.previousElementSibling
-          const s = Math.floor(Math.random() * 10000)
-          const f = `${(0.0004 + Math.random() * 0.0004).toFixed(5)} ${(0.007 + Math.random() * 0.005).toFixed(4)}`
-          const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1600' height='900' viewBox='0 0 1600 900' preserveAspectRatio='none'><filter id='g' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='${f}' numOctaves='2' seed='${s}'/><feColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 0.83  0 0 0 0 0.64  1 0 0 0 0'/><feComponentTransfer><feFuncA type='table' tableValues='0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0 0 0.35 1 0.35 0 0'/></feComponentTransfer></filter><rect width='1600' height='900' filter='url(#g)'/></svg>`
-          wood.style.backgroundImage = `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`
-        })()
-      </script>
-      <div class="container hero">
-        <div class="hero-copy">
-          <p class="eyebrow">Maps for Ember 5.12 and later</p>
-          <h1>
-            Maps, places and routes
-            <span class="gradient-text">for Ember</span>.
-          </h1>
-          <p class="hero-sub">
+    <div class="wb-page" style="--a: #e0375a; --at: #ee91a4">
+      <header class="px top" id="top">
+        <h1>Maps, places and routes for Ember</h1>
+        <div>
+          <p class="s2">
             Meridian ports <code>@vis.gl/react-maplibre</code> to Ember <code>.gts</code> components
-            on MapLibre GL JS, with the tile server that you choose. A provider layer adds
-            geocoding, places and routing from Nominatim, Valhalla, Mapbox, Google and seven other
-            providers.
+            on MapLibre GL JS, with the tile server that you choose.
           </p>
-          <div class="hero-actions">
-            <a href="guide/#/start/first-map" role="button">Read the guide</a>
-            <a href="https://github.com/ember-workbench/meridian" role="button" class="ghost">
-              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
-                <path
-                  fill="currentColor"
-                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"
-                />
-              </svg>
-              GitHub
-            </a>
+          <div class="actions">
+            <a class="b1" href="guide/#/start/first-map">Read the guide</a
+            ><a class="b2" href="https://github.com/ember-workbench/meridian">GitHub</a>
           </div>
-          <div class="install" role="group" aria-label="Install command" tabindex="0">
-            <span class="prompt" aria-hidden="true">$</span>
-            <code>pnpm add @meridian-ts/ember maplibre-gl</code>
-          </div>
-          <div class="install" role="group" aria-label="Copy command" tabindex="0">
-            <span class="prompt" aria-hidden="true">$</span>
-            <code>npx @meridian-ts/cli add marker</code>
-          </div>
-          <p class="install-note">
-            Install the packages, or copy the source in and own it. Ember 5.12 or later, Vite and
-            Embroider, maplibre-gl 5.
-          </p>
         </div>
-
-        <figure class="hero-art">
-          <div class="mapart" aria-hidden="true">
-            <svg viewBox="0 0 480 360" preserveAspectRatio="xMidYMid slice">
-              <defs>
-                <linearGradient id="mr-route" x1="0" y1="1" x2="1" y2="0">
-                  <stop offset="0" stop-color="#fb7185" />
-                  <stop offset="1" stop-color="#fbbf24" />
-                </linearGradient>
-                <pattern id="mr-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                  <path d="M24 0H0V24" fill="none" stroke="#232a3a" stroke-width="1" />
-                </pattern>
-              </defs>
-              <rect width="480" height="360" fill="#171c28" />
-              <rect width="480" height="360" fill="url(#mr-grid)" />
-              <path d="M0 0H480V70Q400 96 340 78T230 92Q170 118 120 96T0 120Z" fill="#0f2740" />
-              <path
-                d="M0 300Q60 280 120 296T250 290Q330 270 400 300T480 292V360H0Z"
-                fill="#0f2740"
-              />
-              <path
-                d="M120 96Q170 118 230 92Q236 140 196 160Q150 176 118 150Q100 124 120 96Z"
-                fill="#16352a"
-                transform="translate(160 4)"
-              />
-              <g fill="none" stroke="#2b3448" stroke-width="3" stroke-linecap="round">
-                <path
-                  d="M0 160H480M0 210H480M0 252H480M60 120V300M150 160V300M250 92V296M330 80V300M410 90V300"
-                />
-              </g>
-              <g fill="none" stroke="#3a4560" stroke-width="6" stroke-linecap="round">
-                <path d="M20 270Q140 230 250 200T470 130" />
-                <path d="M300 300Q290 200 330 80" />
-              </g>
-              <path
-                class="mr-route"
-                d="M96 252H150V210H250V160H330V118"
-                fill="none"
-                stroke="url(#mr-route)"
-                stroke-width="5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              />
-              <circle cx="96" cy="252" r="7" fill="#0b0b14" stroke="#fb7185" stroke-width="3" />
-              <g transform="translate(330 118)">
-                <path
-                  d="M0 0C-9 -12 -13 -18 -13 -25A13 13 0 0 1 13 -25C13 -18 9 -12 0 0Z"
-                  fill="#e11d48"
-                  stroke="#fff"
-                  stroke-width="2"
-                />
-                <circle cy="-25" r="4.5" fill="#fff" />
-              </g>
-              <g fill="#e11d48" stroke="#fff" stroke-width="1.5">
-                <circle cx="190" cy="180" r="5" />
-                <circle cx="402" cy="236" r="5" />
-                <circle cx="60" cy="182" r="5" />
-              </g>
-              <text
-                x="296"
-                y="156"
-                fill="#4ade80"
-                font-size="10"
-                font-family="Inter, sans-serif"
-                opacity=".75"
+      </header>
+      <div
+        class="stage"
+        role="img"
+        aria-label="An example app that uses Meridian. Each tag names a part."
+      >
+        <div class="in14">
+          <div class="fg" style="height: 640px">
+            <div class="a" style="inset: 0">
+              <svg
+                viewBox="0 0 1040 640"
+                width="1040"
+                height="640"
+                preserveAspectRatio="xMidYMid slice"
+                role="img"
+                aria-label="Map with a delivery route"
+                style="display: block; width: 100%; height: 100%; background: var(--mapb)"
               >
-                Stanley Park
-              </text>
-              <text
-                x="360"
-                y="48"
-                fill="#60a5fa"
-                font-size="10"
-                font-family="Inter, sans-serif"
-                opacity=".6"
-              >
-                Burrard Inlet
-              </text>
-            </svg>
-            <div class="mr-search">
-              <p class="mr-input"><span>&#9906;</span>Stanley Park</p>
-              <ul>
-                <li class="cur"><b>Stanley Park</b> Vancouver, BC</li>
-                <li><b>Stanley Park Drive</b> Vancouver, BC</li>
-              </ul>
+                <g fill="none">
+                  <path
+                    d="M0.4 0V640M14.7 0V640M29.1 0V640M57.7 0V640M72.1 0V640M86.4 0V640M100.8 0V640M133.3 0V640M147.6 0V640M165.8 0V640M184 0V640M216.5 0V640M230.8 0V640M249 0V640M263.4 0V640M295.9 0V640M310.2 0V640M326.5 0V640M342.7 0V640M371.4 0V640M387.7 0V640M402 0V640M418.3 0V640M452.7 0V640M470.9 0V640M485.2 0V640M503.4 0V640M539.7 0V640M556 0V640M570.3 0V640M586.6 0V640M619.1 0V640M635.4 0V640M653.5 0V640M669.8 0V640M700.4 0V640M716.6 0V640M734.8 0V640M749.2 0V640M779.8 0V640M794.1 0V640M812.3 0V640M828.5 0V640M859.1 0V640M877.3 0V640M893.6 0V640M909.8 0V640M944.2 0V640M958.6 0V640M974.8 0V640M989.2 0V640M1021.7 0V640M1039.9 0V640M0 0.0L1040 -317.9M0 27.3L1040 -290.7M0 54.4L1040 -263.5M0 113.0L1040 -205.0M0 144.4L1040 -173.6M0 171.5L1040 -146.4M0 221.7L1040 -96.2M0 253.1L1040 -64.8M0 280.3L1040 -37.7M0 334.7L1040 16.7M0 366.0L1040 48.1M0 389.0L1040 71.1M0 443.5L1040 125.5M0 466.4L1040 148.4M0 493.6L1040 175.7M0 548.0L1040 230.0M0 579.4L1040 261.4M0 602.4L1040 284.4M0 665.1L1040 347.1M0 696.5L1040 378.5M0 723.7L1040 405.7M0 778.0L1040 460.1M0 809.4L1040 491.5M0 840.8L1040 522.9M0 899.3L1040 581.4M0 926.5L1040 608.6M0 957.9L1040 640.0"
+                    stroke="var(--rd)"
+                    stroke-width="1.6"
+                  />
+                  <path
+                    d="M43.4 0V640M117 0V640M202.2 0V640M279.6 0V640M357.1 0V640M434.5 0V640M521.6 0V640M602.8 0V640M684.1 0V640M763.5 0V640M844.8 0V640M926.1 0V640M1007.4 0V640M0 85.8L1040 -232.2M0 198.7L1040 -119.2M0 307.5L1040 -10.4M0 420.4L1040 102.5M0 520.8L1040 202.9M0 633.7L1040 315.8M0 746.7L1040 428.7M0 872.2L1040 554.2"
+                    stroke="var(--rd2)"
+                    stroke-width="3.4"
+                  />
+                </g>
+                <path d="M0 512C187 448 270 627 437 576S624 672 686 640L0 640Z" fill="var(--wat)" />
+                <path d="M686 77l156 -51 52 160 -156 51Z" fill="var(--prk)" />
+                <path
+                  d="M424 540 L500 452 L444 330 L610 250 L664 404 L806 336"
+                  fill="none"
+                  stroke="var(--a)"
+                  stroke-width="5"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                />
+                <circle
+                  cx="424"
+                  cy="540"
+                  r="8"
+                  fill="var(--f1)"
+                  stroke="var(--a)"
+                  stroke-width="4"
+                />
+                <circle cx="806" cy="336" r="11" fill="var(--a)" stroke="#fff" stroke-width="3" />
+              </svg>
             </div>
-            <div class="mr-zoom"><span>+</span><span>&minus;</span></div>
-            <div class="mr-route-card">
-              <p><b>14 min</b> by bike &middot; 3.6 km</p>
-              <p class="mr-via">Route from Valhalla</p>
+            <div
+              class="a bx"
+              style="
+                left: 24px;
+                top: 24px;
+                width: 326px;
+                overflow: hidden;
+                box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.5);
+              "
+            >
+              <div class="r lb" style="height: 50px; padding: 0 14px; gap: 10px; font-size: 15px">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  class="m"
+                  aria-hidden="true"
+                >
+                  <circle cx="7" cy="7" r="4.6" />
+                  <path d="M10.6 10.6 14 14" /></svg
+                >Stanley Park
+              </div>
+              <div class="r" style="gap: 11px; padding: 9px 14px; background: var(--f3)">
+                <svg
+                  width="16"
+                  height="18"
+                  viewBox="0 0 16 18"
+                  aria-hidden="true"
+                  class="ac"
+                  style="flex: none"
+                >
+                  <path
+                    d="M8 17s6-6 6-10A6 6 0 0 0 2 7c0 4 6 10 6 10Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                  <circle cx="8" cy="7" r="2" fill="currentColor" /></svg
+                ><span style="line-height: 1.3"
+                  ><b class="q">Stanley Park</b
+                  ><span class="m" style="display: block; font-size: 13px"
+                    >Vancouver, BC</span
+                  ></span
+                >
+              </div>
+              <div class="r" style="gap: 11px; padding: 9px 14px">
+                <svg
+                  width="16"
+                  height="18"
+                  viewBox="0 0 16 18"
+                  aria-hidden="true"
+                  class="m"
+                  style="flex: none"
+                >
+                  <path
+                    d="M8 17s6-6 6-10A6 6 0 0 0 2 7c0 4 6 10 6 10Z"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                  <circle cx="8" cy="7" r="2" fill="currentColor" /></svg
+                ><span style="line-height: 1.3"
+                  ><b class="q">Stanley Park Drive</b
+                  ><span class="m" style="display: block; font-size: 13px"
+                    >Vancouver, BC</span
+                  ></span
+                >
+              </div>
+            </div>
+            <div class="a bx" style="right: 24px; top: 24px; overflow: hidden">
+              <span
+                class="lb"
+                style="
+                  display: grid;
+                  place-items: center;
+                  width: 40px;
+                  height: 40px;
+                  font-size: 20px;
+                "
+                >+</span
+              ><span
+                style="
+                  display: grid;
+                  place-items: center;
+                  width: 40px;
+                  height: 40px;
+                  font-size: 20px;
+                "
+                >−</span
+              >
+            </div>
+            <span class="a" style="left: 806px; top: 316px; transform: translate(-50%, -100%)"
+              ><span
+                class="bx"
+                style="
+                  display: block;
+                  padding: 9px 13px;
+                  white-space: nowrap;
+                  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.45);
+                "
+                ><b class="q">Oak dining table</b
+                ><span class="m" style="display: block; font-size: 13px"
+                  >Order 1042, between 10:00 and 12:00</span
+                ></span
+              ></span
+            >
+            <div
+              class="a bx"
+              style="
+                left: 24px;
+                bottom: 24px;
+                width: 326px;
+                padding: 16px 18px;
+                box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.5);
+              "
+            >
+              <b class="q" style="font-size: 22px; letter-spacing: -0.02em">14 min</b
+              ><span class="s"> by bike, 3.6 km</span>
+              <div class="g s" style="gap: 6px; padding-top: 11px; font-size: 13.5px">
+                <span>Go north on Main Street</span><span>Turn left on Pacific Street</span
+                ><span>Turn right at the park gate</span>
+              </div>
+              <p class="m" style="margin: 11px 0 0; font-size: 13px">Route from Valhalla</p>
             </div>
           </div>
-          <figcaption>
-            A drawing of a map with place search and a route. The live map with your own components
-            is below.
-          </figcaption>
-        </figure>
-
-        <div class="demo">
-          <figure>
-            <figcaption>The template</figcaption>
-            <pre><code class="language-handlebars">&lt;MeridianMap
-  @mapStyle="https://tiles.openfreemap.org/styles/liberty"
-  @initialViewState={{hash lng=-123.125 lat=49.287 zoom=11.3}}
-  @options={{hash cooperativeGestures=true}}
-  style="height: 440px"
-  as |map|
+          <span class="tg tl_" style="top: 36px; height: 24px"
+            ><code>&lt;PlaceAutocomplete&gt;</code></span
+          ><span class="wire" style="left: 192px; top: 48px; width: 32px"></span
+          ><span class="pin" style="left: 220px; top: 44px"></span
+          ><span class="tg tl_" style="top: 528px; height: 24px"
+            ><code>&lt;DirectionsSteps&gt;</code></span
+          ><span class="wire" style="left: 192px; top: 540px; width: 32px"></span
+          ><span class="pin" style="left: 220px; top: 536px"></span
+          ><span class="tg tr_" style="top: 52px; height: 24px"
+            ><code>&lt;NavigationControl&gt;</code></span
+          ><span class="wire" style="left: 1216px; top: 64px; width: 32px"></span
+          ><span class="pin" style="left: 1212px; top: 60px"></span
+          ><span class="tg tr_" style="top: 274px; height: 24px"><code>&lt;Popup&gt;</code></span
+          ><span class="wire" style="left: 1138px; top: 286px; width: 110px"></span
+          ><span class="pin" style="left: 1134px; top: 282px"></span
+          ><span class="tg tr_" style="top: 324px; height: 24px"><code>&lt;Marker&gt;</code></span
+          ><span class="wire" style="left: 1024px; top: 336px; width: 224px"></span
+          ><span class="pin" style="left: 1020px; top: 332px"></span
+          ><span class="tg tr_" style="top: 408px; height: 24px"
+            ><code>&lt;map.Directions&gt;</code></span
+          ><span class="wire" style="left: 868px; top: 420px; width: 380px"></span
+          ><span class="pin" style="left: 864px; top: 416px"></span>
+        </div>
+      </div>
+      <main id="main">
+        <section class="px scn" id="demo">
+          <h2>
+            A template and its live map<a
+              class="section-link"
+              href="#demo"
+              aria-label="Link to “A template and its live map”"
+              >#</a
+            >
+          </h2>
+          <p class="sub">
+            The map has three markers, a popup and a zoom control. Each one is a component in the
+            template.
+          </p>
+          <div class="win pair">
+            <div>
+              <div class="bar">The template</div>
+              <pre class="cb" tabindex="0"><i class="f">&lt;MeridianMap</i>
+  <i class="f">@mapStyle</i>=<i class="t">"https://tiles.openfreemap.org/styles/dark"</i>
+  <i class="f">@initialViewState</i>={{<i class="k">hash</i> lng=<i class="n">-123.125</i> lat=<i class="n">49.287</i> zoom=<i class="n">11.3</i>}}
+  <i class="f">@options</i>={{<i class="k">hash</i> cooperativeGestures=true}}
+  style=<i class="t">"height: 440px"</i>
+  <i class="k">as</i> |map|
 &gt;
-  {{#each this.places as |place|}}
-    &lt;map.Marker @lngLat={{place.location}} @color="#be123c" /&gt;
-  {{/each}}
+  {{<i class="k">#each</i> this.places <i class="k">as</i> |place|}}
+    <i class="f">&lt;map.Marker</i> <i class="f">@lngLat</i>={{place.location}} <i class="f">@color</i>=<i class="t">"#e0375a"</i> /&gt;
+  {{<i class="k">/each</i>}}
 
-  &lt;map.Popup
-    @lngLat={{this.park.location}}
-    @offset={{36}}
-    @closeButton={{false}}
-    @closeOnClick={{false}}
+  <i class="f">&lt;map.Popup</i>
+    <i class="f">@lngLat</i>={{this.park.location}}
+    <i class="f">@offset</i>={{<i class="n">36</i>}}
+    <i class="f">@closeButton</i>=<i class="n">{{false}}</i>
+    <i class="f">@closeOnClick</i>=<i class="n">{{false}}</i>
   &gt;
     {{this.park.name}}
-  &lt;/map.Popup&gt;
+  <i class="f">&lt;/map.Popup</i>&gt;
 
-  &lt;map.NavigationControl @position="top-right" /&gt;
-&lt;/MeridianMap&gt;</code></pre>
-          </figure>
-          <figure>
-            <figcaption id="demo-map-caption">The map</figcaption>
-            <div
-              id="demo-map"
-              class="demo-map"
-              role="region"
-              aria-label="Live map of Vancouver with three markers"
-            >
-              <p class="demo-map-status">The map loads here.</p>
+  <i class="f">&lt;map.NavigationControl</i> <i class="f">@position</i>=<i class="t">"top-right"</i> /&gt;
+<i class="f">&lt;/MeridianMap</i>&gt;</pre>
             </div>
-          </figure>
-        </div>
-      </div>
-    </header>
+            <div class="live">
+              <div class="bar">The map</div>
+              <div
+                id="demo-map"
+                class="demo-map"
+                role="region"
+                aria-label="Live map of Vancouver with three markers"
+              >
+                <p class="demo-map-status">The map loads here.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="px scn" id="map">
+          <h2>
+            Components add and remove map layers<a
+              class="section-link"
+              href="#map"
+              aria-label="Link to “Components add and remove map layers”"
+              >#</a
+            >
+          </h2>
+          <p class="sub">
+            A source, layer, marker, popup or control is on the map while its component is in the
+            template. When you change an argument, Meridian makes the smallest MapLibre call. You do
+            not write the calls that keep the map and your state the same.
+          </p>
+          <div class="win">
+            <div class="pn p2">
+              <div>
+                <h3>Sources and layers</h3>
+                <p>
+                  <code>&lt;map.Source&gt;</code> yields <code>&lt;source.Layer&gt;</code>. When
+                  Ember removes the component, Meridian removes the layer.
+                </p>
+              </div>
+              <div>
+                <h3>The smallest call</h3>
+                <p>
+                  New data calls <code>setData</code>. New paint calls
+                  <code>setPaintProperty</code>. Meridian does not make the layer again.
+                </p>
+              </div>
+              <div>
+                <h3>Markers and popups</h3>
+                <p>
+                  The block of <code>&lt;map.Marker&gt;</code> or <code>&lt;map.Popup&gt;</code> is
+                  its content: your components, with your state.
+                </p>
+              </div>
+              <div>
+                <h3>The map instance</h3>
+                <p>
+                  The block yields <code>map.instance</code>, and <code>@onLoad</code> sends it. Use
+                  it for imperative calls.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="win">
+            <pre
+              class="cb"
+              tabindex="0"
+            ><i class="f">&lt;MeridianMap</i> <i class="f">@mapStyle</i>={{this.style}} <i class="f">@viewState</i>={{this.view}} <i class="f">@onMove</i>={{this.setView}} <i class="k">as</i> |map|&gt;
+  <i class="f">&lt;map.Source</i> <i class="f">@type</i>=<i class="t">"geojson"</i> <i class="f">@data</i>={{this.stops}} <i class="k">as</i> |source|&gt;
+    <i class="f">&lt;source.Layer</i> <i class="f">@type</i>=<i class="t">"circle"</i> <i class="f">@paint</i>={{this.paint}} <i class="f">@onClick</i>={{this.select}} /&gt;
+  <i class="f">&lt;/map.Source</i>&gt;
 
-    <main class="container">
-      <section id="map">
-        <p class="eyebrow">A declarative map</p>
-        <h2>
-          Components add and remove map layers<a
-            class="section-link"
-            href="#map"
-            aria-label="Link to “Components add and remove map layers”"
-            >#</a
-          >
-        </h2>
-        <p>
-          A source, layer, marker, popup or control is on the map while its component is in the
-          template. When you change an argument, Meridian makes the smallest MapLibre call. You do
-          not write the calls that keep the map and your state the same.
-        </p>
-        <div class="features">
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5" />
-            </svg>
-            <h3>Sources and layers</h3>
-            <p>
-              <code>&lt;map.Source&gt;</code> yields <code>&lt;source.Layer&gt;</code>. When Ember
-              removes the component, Meridian removes the layer.
-            </p>
-          </article>
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 12h16M14 6l6 6-6 6" />
-            </svg>
-            <h3>The smallest call</h3>
-            <p>
-              New data calls <code>setData</code>. New paint calls <code>setPaintProperty</code>.
-              Meridian does not make the layer again.
-            </p>
-          </article>
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 21c-4-4.5-6-7.7-6-10.5a6 6 0 0112 0c0 2.8-2 6-6 10.5z" />
-              <circle cx="12" cy="10.5" r="2" />
-            </svg>
-            <h3>Markers and popups</h3>
-            <p>
-              The block of <code>&lt;map.Marker&gt;</code> or <code>&lt;map.Popup&gt;</code> is its
-              content: your components, with your state.
-            </p>
-          </article>
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 7h16M4 12h10M4 17h6" />
-            </svg>
-            <h3>The map instance</h3>
-            <p>
-              The block yields <code>map.instance</code>, and <code>@onLoad</code> sends it. Use it
-              for imperative calls.
-            </p>
-          </article>
-        </div>
-        <pre><code class="language-handlebars">&lt;MeridianMap @mapStyle={{this.style}} @viewState={{this.view}} @onMove={{this.setView}} as |map|&gt;
-  &lt;map.Source @type="geojson" @data={{this.stops}} as |source|&gt;
-    &lt;source.Layer @type="circle" @paint={{this.paint}} @onClick={{this.select}} /&gt;
-  &lt;/map.Source&gt;
+  <i class="f">&lt;map.Marker</i> <i class="f">@lngLat</i>={{this.office}} <i class="f">@draggable</i>=<i class="n">{{true}}</i> <i class="f">@onDragEnd</i>={{this.move}}&gt;
+    <i class="f">&lt;OfficePin</i> /&gt;
+  <i class="f">&lt;/map.Marker</i>&gt;
 
-  &lt;map.Marker @lngLat={{this.office}} @draggable={{true}} @onDragEnd={{this.move}}&gt;
-    &lt;OfficePin /&gt;
-  &lt;/map.Marker&gt;
-
-  {{#if this.selected}}
-    &lt;map.Popup @lngLat={{this.selected.location}} @onClose={{this.clear}}&gt;
+  {{<i class="k">#if</i> this.selected}}
+    <i class="f">&lt;map.Popup</i> <i class="f">@lngLat</i>={{this.selected.location}} <i class="f">@onClose</i>={{this.clear}}&gt;
       {{this.selected.name}}
-    &lt;/map.Popup&gt;
-  {{/if}}
+    <i class="f">&lt;/map.Popup</i>&gt;
+  {{<i class="k">/if</i>}}
 
-  &lt;map.NavigationControl @position="top-right" /&gt;
-  &lt;map.ScaleControl @position="bottom-left" /&gt;
-&lt;/MeridianMap&gt;</code></pre>
-        <p>
-          The camera is controlled (<code>@viewState</code> with <code>@onMove</code>) or
-          uncontrolled (<code>@initialViewState</code>). On the server, the component renders an
-          empty element.
-        </p>
-        <p>
-          As with shadcn/ui, you can own the code.
-          <code>npx @meridian-ts/cli add marker</code> copies the source of
-          <code>&lt;Marker&gt;</code> into your app, so that you can change it. It also copies
-          <code>context.ts</code>, the map context that the marker uses. The copy still uses
-          <code>maplibre-gl</code> and <code>@meridian-ts/core</code> from npm, and the
-          <code>MapHarness</code> of <code>@meridian-ts/test-support</code> still tests it.
-        </p>
-        <div class="grid">
-          <article>
-            <header>Copy it in</header>
-            <pre><code class="language-bash">$ npx @meridian-ts/cli add marker
+  <i class="f">&lt;map.NavigationControl</i> <i class="f">@position</i>=<i class="t">"top-right"</i> /&gt;
+  <i class="f">&lt;map.ScaleControl</i> <i class="f">@position</i>=<i class="t">"bottom-left"</i> /&gt;
+<i class="f">&lt;/MeridianMap</i>&gt;</pre>
+          </div>
+          <p>
+            The camera is controlled (<code>@viewState</code> with <code>@onMove</code>) or
+            uncontrolled (<code>@initialViewState</code>). On the server, the component renders an
+            empty element.
+          </p>
+          <p>
+            As with shadcn/ui, you can own the code.
+            <code>npx @meridian-ts/cli add marker</code> copies the source of
+            <code>&lt;Marker&gt;</code> into your app, so that you can change it. It also copies
+            <code>context.ts</code>, the map context that the marker uses. The copy still uses
+            <code>maplibre-gl</code> and <code>@meridian-ts/core</code> from npm, and the
+            <code>MapHarness</code> of <code>@meridian-ts/test-support</code> still tests it.
+          </p>
+          <div class="win pair">
+            <div>
+              <div class="bar">Copy it in</div>
+              <pre
+                class="cb"
+                tabindex="0"
+              ><i class="k">$ npx</i> <i class="f">@meridian-ts/cli</i> add marker
 Created app/meridian/components/marker.gts
-Created app/meridian/context.ts</code></pre>
-          </article>
-          <article>
-            <header>Your copy, tested by the same harness</header>
-            <pre><code class="language-ts">import Marker from 'my-app/meridian/components/marker.gts'
-import { MapHarness } from '@meridian-ts/test-support'
+Created app/meridian/context.ts</pre>
+            </div>
+            <div>
+              <div class="bar">Your copy, tested by the same harness</div>
+              <pre
+                class="cb"
+                tabindex="0"
+              ><i class="k">import</i> Marker <i class="k">from</i> <i class="t">'my-app/meridian/components/marker.gts'</i>
+<i class="k">import</i> { MapHarness } <i class="k">from</i> <i class="t">'@meridian-ts/test-support'</i>
 
-// In the map: &lt;Marker @ctx={{map.context}} /&gt;
-const map = new MapHarness(ember())
-await map.markers().count().should.equal(1)</code></pre>
-          </article>
-        </div>
-        <p class="more">
-          Guide: <a href="guide/#/start/first-map">your first map</a>,
-          <a href="guide/#/map/sources-and-layers">sources and layers</a>,
-          <a href="guide/#/map/view-state">view state</a>.
-        </p>
-      </section>
+<i class="c">// In the map: &lt;Marker @ctx={{map.context}} /&gt;</i>
+<i class="k">const</i> map = <i class="k">new</i> <i class="f">MapHarness</i>(<i class="f">ember</i>())
+<i class="k">await</i> map.<i class="f">markers</i>().<i class="f">count</i>().should.<i class="f">equal</i>(<i class="n">1</i>)</pre>
+            </div>
+          </div>
+          <p class="more1">
+            Guide: <a href="guide/#/start/first-map">your first map</a>,
+            <a href="guide/#/map/sources-and-layers">sources and layers</a>,
+            <a href="guide/#/map/view-state">view state</a>.
+          </p>
+        </section>
 
-      <section id="tiles">
-        <p class="eyebrow">Tiles</p>
-        <h2>
-          Vector, raster and GeoJSON sources<a
-            class="section-link"
-            href="#tiles"
-            aria-label="Link to “Vector, raster and GeoJSON sources”"
-            >#</a
-          >
-        </h2>
-        <p>
-          <code>@mapStyle</code> accepts a style URL or a style object. A source accepts vector
-          tiles, raster tiles, TileJSON and GeoJSON. Thus the map works with a hosted service and
-          with your own server.
-        </p>
-        <ul class="chips" aria-label="Tile servers and formats">
-          <li><a href="guide/#/tiles/openfreemap">OpenFreeMap</a></li>
-          <li><a href="guide/#/tiles/pmtiles">PMTiles</a></li>
-          <li><a href="guide/#/tiles/maptiler">MapTiler</a></li>
-          <li><a href="guide/#/tiles/stadia">Stadia Maps</a></li>
-          <li><a href="guide/#/tiles/martin">Martin</a></li>
-          <li><a href="guide/#/tiles/tileserver-gl">tileserver-gl</a></li>
-          <li><a href="guide/#/tiles/pg-tileserv">pg_tileserv</a></li>
-          <li><a href="guide/#/tiles/raster">Raster</a></li>
-          <li><a href="guide/#/tiles/wms">WMS</a></li>
-          <li><a href="guide/#/tiles/wmts">WMTS</a></li>
-        </ul>
-        <div class="grid">
-          <article>
-            <header>PMTiles: one file, no tile server</header>
-            <pre><code class="language-handlebars">{{!-- protocol: a Protocol of 'pmtiles' --}}
-&lt;MeridianMap
-  @mapStyle={{this.style}}
-  @protocols={{hash pmtiles=this.protocol.tile}}
-  as |map|
+        <section class="px scn" id="tiles">
+          <h2>
+            Vector, raster and GeoJSON sources<a
+              class="section-link"
+              href="#tiles"
+              aria-label="Link to “Vector, raster and GeoJSON sources”"
+              >#</a
+            >
+          </h2>
+          <p class="sub">
+            <code>@mapStyle</code> accepts a style URL or a style object. A source accepts vector
+            tiles, raster tiles, TileJSON and GeoJSON. Thus the map works with a hosted service and
+            with your own server.
+          </p>
+          <ul class="words" aria-label="Tile servers and formats">
+            <li>
+              <a href="guide/#/tiles/openfreemap"><span>OpenFreeMap</span></a>
+            </li>
+            <li>
+              <a href="guide/#/tiles/pmtiles"><span>PMTiles</span></a>
+            </li>
+            <li>
+              <a href="guide/#/tiles/maptiler"><span>MapTiler</span></a>
+            </li>
+            <li>
+              <a href="guide/#/tiles/stadia"><span>Stadia Maps</span></a>
+            </li>
+            <li>
+              <a href="guide/#/tiles/martin"><span>Martin</span></a>
+            </li>
+            <li>
+              <a href="guide/#/tiles/tileserver-gl"><span>tileserver-gl</span></a>
+            </li>
+            <li>
+              <a href="guide/#/tiles/pg-tileserv"><span>pg_tileserv</span></a>
+            </li>
+            <li>
+              <a href="guide/#/tiles/raster"><span>Raster</span></a>
+            </li>
+            <li>
+              <a href="guide/#/tiles/wms"><span>WMS</span></a>
+            </li>
+            <li>
+              <a href="guide/#/tiles/wmts"><span>WMTS</span></a>
+            </li>
+          </ul>
+          <div class="win pair">
+            <div>
+              <div class="bar">PMTiles: one file, no tile server</div>
+              <pre
+                class="cb"
+                tabindex="0"
+              ><i class="c">{{!-- protocol: a Protocol of 'pmtiles' --}}</i>
+<i class="f">&lt;MeridianMap</i>
+  <i class="f">@mapStyle</i>={{this.style}}
+  <i class="f">@protocols</i>={{<i class="k">hash</i> pmtiles=this.protocol.tile}}
+  <i class="k">as</i> |map|
 &gt;
-  &lt;map.Source
-    @type="vector"
-    @url="pmtiles://https://example.com/a.pmtiles"
-    as |source|
+  <i class="f">&lt;map.Source</i>
+    <i class="f">@type</i>=<i class="t">"vector"</i>
+    <i class="f">@url</i>=<i class="t">"pmtiles://https://example.com/a.pmtiles"</i>
+    <i class="k">as</i> |source|
   &gt;
-    &lt;source.Layer
-      @type="line"
-      @sourceLayer="roads"
-      @paint={{this.roadPaint}}
+    <i class="f">&lt;source.Layer</i>
+      <i class="f">@type</i>=<i class="t">"line"</i>
+      <i class="f">@sourceLayer</i>=<i class="t">"roads"</i>
+      <i class="f">@paint</i>={{this.roadPaint}}
     /&gt;
-  &lt;/map.Source&gt;
-&lt;/MeridianMap&gt;</code></pre>
-          </article>
-          <article>
-            <header>Raster, WMS and WMTS: a tile URL template</header>
-            <pre><code class="language-handlebars">{{!--
-  this.tiles: one URL template, for example
-  https://example.com/wms?…&amp;bbox={bbox-epsg-3857}
---}}
-&lt;MeridianMap @mapStyle={{this.style}} as |map|&gt;
-  &lt;map.Source
-    @type="raster"
-    @tiles={{this.tiles}}
-    @tileSize={{256}}
-    @attribution="© Example"
-    as |source|
+  <i class="f">&lt;/map.Source</i>&gt;
+<i class="f">&lt;/MeridianMap</i>&gt;</pre>
+            </div>
+            <div>
+              <div class="bar">Raster, WMS and WMTS: a tile URL template</div>
+              <pre class="cb" tabindex="0"><i class="c">{{!--</i>
+<i class="c">  this.tiles: one URL template, for example</i>
+<i class="c">  https://example.com/wms?…&amp;bbox={bbox-epsg-3857}</i>
+<i class="c">--}}</i>
+<i class="f">&lt;MeridianMap</i> <i class="f">@mapStyle</i>={{this.style}} <i class="k">as</i> |map|&gt;
+  <i class="f">&lt;map.Source</i>
+    <i class="f">@type</i>=<i class="t">"raster"</i>
+    <i class="f">@tiles</i>={{this.tiles}}
+    <i class="f">@tileSize</i>={{<i class="n">256</i>}}
+    <i class="f">@attribution</i>=<i class="t">"© Example"</i>
+    <i class="k">as</i> |source|
   &gt;
-    &lt;source.Layer
-      @type="raster"
-      @paint={{hash raster-opacity=0.7}}
+    <i class="f">&lt;source.Layer</i>
+      <i class="f">@type</i>=<i class="t">"raster"</i>
+      <i class="f">@paint</i>={{<i class="k">hash</i> raster-opacity=<i class="n">0.7</i>}}
     /&gt;
-  &lt;/map.Source&gt;
-&lt;/MeridianMap&gt;</code></pre>
-          </article>
-        </div>
-        <p class="more">Each name above is a link to its guide page, with a live example.</p>
-      </section>
+  <i class="f">&lt;/map.Source</i>&gt;
+<i class="f">&lt;/MeridianMap</i>&gt;</pre>
+            </div>
+          </div>
+          <p class="more1">Each name above is a link to its guide page, with a live example.</p>
+        </section>
 
-      <section id="providers">
-        <p class="eyebrow">Location services</p>
-        <h2>
-          Eleven location providers<a
-            class="section-link"
-            href="#providers"
-            aria-label="Link to “Eleven location providers”"
-            >#</a
-          >
-        </h2>
-        <p>
-          Geocoding, places, routing, elevation, time zone, static maps and IP location are small
-          interfaces. One configuration selects a provider for each. To change a provider, change
-          one line.
-        </p>
-        <div class="grid">
-          <article>
-            <header>One configuration</header>
-            <pre><code class="language-ts">// app/meridian.ts
-import { defineMeridian } from '@meridian-ts/core'
-import { photon } from '@meridian-ts/photon'
-import { stadia } from '@meridian-ts/stadia'
+        <section class="px scn" id="providers">
+          <h2>
+            Eleven location providers<a
+              class="section-link"
+              href="#providers"
+              aria-label="Link to “Eleven location providers”"
+              >#</a
+            >
+          </h2>
+          <p class="sub">
+            Geocoding, places, routing, elevation, time zone, static maps and IP location are small
+            interfaces. One configuration selects a provider for each. To change a provider, change
+            one line.
+          </p>
+          <div class="win pair">
+            <div>
+              <div class="bar">One configuration</div>
+              <pre class="cb" tabindex="0"><i class="c">// app/meridian.ts</i>
+<i class="k">import</i> { defineMeridian } <i class="k">from</i> <i class="t">'@meridian-ts/core'</i>
+<i class="k">import</i> { photon } <i class="k">from</i> <i class="t">'@meridian-ts/photon'</i>
+<i class="k">import</i> { stadia } <i class="k">from</i> <i class="t">'@meridian-ts/stadia'</i>
 
-// The proxy on your server adds the key.
-const hosted = stadia({ baseUrl: '/api/stadia' })
+<i class="c">// The proxy on your server adds the key.</i>
+<i class="k">const</i> hosted = <i class="f">stadia</i>({ baseUrl: <i class="t">'/api/stadia'</i> })
 
-export const meridian = defineMeridian({
-  geocoding: photon(),
+<i class="k">export</i> <i class="k">const</i> meridian = <i class="f">defineMeridian</i>({
+  geocoding: <i class="f">photon</i>(),
   routing: hosted,
   timezone: hosted,
-})</code></pre>
-          </article>
-          <article>
-            <header>Plain async functions</header>
-            <pre><code class="language-ts">import { meridian } from './meridian'
+})</pre>
+            </div>
+            <div>
+              <div class="bar">Plain async functions</div>
+              <pre
+                class="cb"
+                tabindex="0"
+              ><i class="k">import</i> { meridian } <i class="k">from</i> <i class="t">'./meridian'</i>
 
-const { geocoding, routing } = meridian
+<i class="k">const</i> { geocoding, routing } = meridian
 
-const places = await geocoding.autocomplete(
-  'Stanley Pa',
-  { limit: 5, signal: controller.signal },
+<i class="k">const</i> places = <i class="k">await</i> geocoding.<i class="f">autocomplete</i>(
+  <i class="t">'Stanley Pa'</i>,
+  { limit: <i class="n">5</i>, signal: controller.signal },
 )
 
-// A result has { lat, lng }.
-// An argument can also be [lng, lat].
-const [route] = await routing.directions(
-  [places[0].location, [-123.1162, 49.2845]],
-  { mode: 'bike' },
+<i class="c">// A result has { lat, lng }.</i>
+<i class="c">// An argument can also be [lng, lat].</i>
+<i class="k">const</i> [route] = <i class="k">await</i> routing.<i class="f">directions</i>(
+  [places[<i class="n">0</i>].location, [<i class="n">-123.1162</i>, <i class="n">49.2845</i>]],
+  { mode: <i class="t">'bike'</i> },
 )
 
-meridian.supports('routing.isochrone') // true</code></pre>
-          </article>
-        </div>
+meridian.<i class="f">supports</i>(<i class="t">'routing.isochrone'</i>) <i class="c">// true</i></pre>
+            </div>
+          </div>
 
-        <h3 id="live-examples">Live examples</h3>
-        <p>
-          Each example is a Meridian component in the guide. It calls a public server from your
-          browser, so an answer can be slow.
-        </p>
-        <div class="examples">
-          <figure>
-            <h4>Place search</h4>
-            <p>Type a name. Then select a place. The map moves to it.</p>
-            <iframe
-              src="guide/#/embed/place-search"
-              title="Live example: place search"
-              loading="lazy"
-              height="460"
-            ></iframe>
-            <figcaption>
-              Photon answers: live, no key.
-              <a href="guide/#/ui/place-autocomplete">The place autocomplete in the guide</a>
-            </figcaption>
-          </figure>
-          <figure>
-            <h4>Directions</h4>
-            <p>A route between two places, with its distance, its time and its steps.</p>
-            <iframe
-              src="guide/#/embed/directions"
-              title="Live example: directions"
-              loading="lazy"
-              height="460"
-            ></iframe>
-            <figcaption>
-              The Valhalla demo server answers: live, no key.
-              <a href="guide/#/ui/directions">The directions components in the guide</a>
-            </figcaption>
-          </figure>
-          <figure>
-            <h4>Reverse geocode</h4>
-            <p>Click the map to see the address of that point.</p>
-            <iframe
-              src="guide/#/embed/reverse-geocode"
-              title="Live example: reverse geocode"
-              loading="lazy"
-              height="460"
-            ></iframe>
-            <figcaption>
-              Photon answers: live, no key.
-              <a href="guide/#/providers/geocoding">Geocoding in the guide</a>
-            </figcaption>
-          </figure>
-          <figure>
-            <h4>Isochrone</h4>
-            <p>
-              The area that you can reach on foot in 5, 10 and 15 minutes. Click the map to move the
-              point.
-            </p>
-            <iframe
-              src="guide/#/embed/isochrone"
-              title="Live example: isochrone"
-              loading="lazy"
-              height="460"
-            ></iframe>
-            <figcaption>
-              The Valhalla demo server answers: live, no key.
-              <a href="guide/#/providers/routing">Routing in the guide</a>
-            </figcaption>
-          </figure>
-        </div>
+          <h3 id="live-examples">Live examples</h3>
+          <p>
+            Each example is a Meridian component in the guide. It calls a public server from your
+            browser, so an answer can be slow.
+          </p>
+          <div class="demos">
+            <figure>
+              <h4>Place search</h4>
+              <p>Type a name. Then select a place. The map moves to it.</p>
+              <iframe
+                src="guide/#/embed/place-search"
+                title="Live example: place search"
+                loading="lazy"
+                height="460"
+              ></iframe>
+              <figcaption>
+                Photon answers: live, no key.
+                <a href="guide/#/ui/place-autocomplete">The place autocomplete in the guide</a>
+              </figcaption>
+            </figure>
+            <figure>
+              <h4>Directions</h4>
+              <p>A route between two places, with its distance, its time and its steps.</p>
+              <iframe
+                src="guide/#/embed/directions"
+                title="Live example: directions"
+                loading="lazy"
+                height="460"
+              ></iframe>
+              <figcaption>
+                The Valhalla demo server answers: live, no key.
+                <a href="guide/#/ui/directions">The directions components in the guide</a>
+              </figcaption>
+            </figure>
+            <figure>
+              <h4>Reverse geocode</h4>
+              <p>Click the map to see the address of that point.</p>
+              <iframe
+                src="guide/#/embed/reverse-geocode"
+                title="Live example: reverse geocode"
+                loading="lazy"
+                height="460"
+              ></iframe>
+              <figcaption>
+                Photon answers: live, no key.
+                <a href="guide/#/providers/geocoding">Geocoding in the guide</a>
+              </figcaption>
+            </figure>
+            <figure>
+              <h4>Isochrone</h4>
+              <p>
+                The area that you can reach on foot in 5, 10 and 15 minutes. Click the map to move
+                the point.
+              </p>
+              <iframe
+                src="guide/#/embed/isochrone"
+                title="Live example: isochrone"
+                loading="lazy"
+                height="460"
+              ></iframe>
+              <figcaption>
+                The Valhalla demo server answers: live, no key.
+                <a href="guide/#/providers/routing">Routing in the guide</a>
+              </figcaption>
+            </figure>
+          </div>
 
-        <h3>Eleven adapters</h3>
-        <p>
-          Each adapter is one package. It calls the REST API of the provider with
-          <code>fetch</code>. It does not use the SDK of the provider, so it also works on the
-          server. An adapter has only the functions that its provider has.
-        </p>
-        <div class="packages">
-          <article>
-            <h4>
-              <a href="https://www.npmjs.com/package/@meridian-ts/nominatim">nominatim</a>
-            </h4>
-            <p class="peer">Nominatim. No key.</p>
-            <dl>
-              <dt>geocoding</dt>
-              <dd>forward, reverse</dd>
-            </dl>
-          </article>
-          <article>
-            <h4><a href="https://www.npmjs.com/package/@meridian-ts/photon">photon</a></h4>
-            <p class="peer">Photon. No key.</p>
-            <dl>
-              <dt>geocoding</dt>
-              <dd>forward, reverse, autocomplete</dd>
-            </dl>
-          </article>
-          <article>
-            <h4><a href="https://www.npmjs.com/package/@meridian-ts/pelias">pelias</a></h4>
-            <p class="peer">Pelias. Your server, or Geocode Earth with a key.</p>
-            <dl>
-              <dt>geocoding</dt>
-              <dd>forward, reverse, autocomplete</dd>
-              <dt>places</dt>
-              <dd>search, nearby, details</dd>
-            </dl>
-          </article>
-          <article>
-            <h4><a href="https://www.npmjs.com/package/@meridian-ts/valhalla">valhalla</a></h4>
-            <p class="peer">Valhalla. Your server. No key.</p>
-            <dl>
-              <dt>routing</dt>
-              <dd>directions, isochrone, matrix</dd>
-              <dt>elevation</dt>
-              <dd>at</dd>
-            </dl>
-          </article>
-          <article>
-            <h4><a href="https://www.npmjs.com/package/@meridian-ts/stadia">stadia</a></h4>
-            <p class="peer">Stadia Maps. API key or proxy.</p>
-            <dl>
-              <dt>geocoding</dt>
-              <dd>forward, reverse, autocomplete</dd>
-              <dt>places</dt>
-              <dd>search, nearby, details</dd>
-              <dt>routing</dt>
-              <dd>directions, isochrone, matrix</dd>
-              <dt>elevation</dt>
-              <dd>at</dd>
-              <dt>timezone</dt>
-              <dd>at</dd>
-              <dt>staticMap</dt>
-              <dd>url</dd>
-            </dl>
-          </article>
-          <article>
-            <h4><a href="https://www.npmjs.com/package/@meridian-ts/maptiler">maptiler</a></h4>
-            <p class="peer">MapTiler. API key or proxy.</p>
-            <dl>
-              <dt>geocoding</dt>
-              <dd>forward, reverse, autocomplete</dd>
-              <dt>elevation</dt>
-              <dd>at</dd>
-              <dt>staticMap</dt>
-              <dd>url</dd>
-              <dt>ipLocation</dt>
-              <dd>locate</dd>
-            </dl>
-          </article>
-          <article>
-            <h4><a href="https://www.npmjs.com/package/@meridian-ts/mapbox">mapbox</a></h4>
-            <p class="peer">Mapbox. Access token or proxy.</p>
-            <dl>
-              <dt>geocoding</dt>
-              <dd>forward, reverse, autocomplete</dd>
-              <dt>places</dt>
-              <dd>search, nearby, details</dd>
-              <dt>routing</dt>
-              <dd>directions, isochrone, matrix</dd>
-              <dt>staticMap</dt>
-              <dd>url</dd>
-            </dl>
-          </article>
-          <article>
-            <h4><a href="https://www.npmjs.com/package/@meridian-ts/google">google</a></h4>
-            <p class="peer">Google Maps Platform. API key or proxy. Read the terms first.</p>
-            <dl>
-              <dt>geocoding</dt>
-              <dd>forward, reverse</dd>
-              <dt>places</dt>
-              <dd>search, nearby, details</dd>
-              <dt>routing</dt>
-              <dd>directions, matrix</dd>
-              <dt>elevation</dt>
-              <dd>at</dd>
-              <dt>timezone</dt>
-              <dd>at</dd>
-              <dt>staticMap</dt>
-              <dd>url</dd>
-              <dt>ipLocation</dt>
-              <dd>locate</dd>
-            </dl>
-          </article>
-          <article>
-            <h4><a href="https://www.npmjs.com/package/@meridian-ts/here">here</a></h4>
-            <p class="peer">HERE. API key or proxy.</p>
-            <dl>
-              <dt>geocoding</dt>
-              <dd>forward, reverse, autocomplete</dd>
-              <dt>places</dt>
-              <dd>search, nearby, details</dd>
-              <dt>routing</dt>
-              <dd>directions, isochrone, matrix</dd>
-              <dt>staticMap</dt>
-              <dd>url</dd>
-            </dl>
-          </article>
-          <article>
-            <h4><a href="https://www.npmjs.com/package/@meridian-ts/esri">esri</a></h4>
-            <p class="peer">Esri ArcGIS. API key or proxy.</p>
-            <dl>
-              <dt>geocoding</dt>
-              <dd>forward, reverse</dd>
-              <dt>places</dt>
-              <dd>search, nearby, details</dd>
-              <dt>routing</dt>
-              <dd>directions, isochrone, matrix</dd>
-              <dt>elevation</dt>
-              <dd>at</dd>
-            </dl>
-          </article>
-          <article>
-            <h4><a href="https://www.npmjs.com/package/@meridian-ts/aws">aws</a></h4>
-            <p class="peer">Amazon Location Service. API key or proxy.</p>
-            <dl>
-              <dt>geocoding</dt>
-              <dd>forward, reverse, autocomplete</dd>
-              <dt>places</dt>
-              <dd>search, nearby, details</dd>
-              <dt>routing</dt>
-              <dd>directions, isochrone, matrix</dd>
-              <dt>staticMap</dt>
-              <dd>url</dd>
-            </dl>
-          </article>
-        </div>
+          <h3>Eleven adapters</h3>
+          <p>
+            Each adapter is one package. It calls the REST API of the provider with
+            <code>fetch</code>. It does not use the SDK of the provider, so it also works on the
+            server. An adapter has only the functions that its provider has.
+          </p>
+          <div class="g4 adapters">
+            <div>
+              <h4>
+                <a href="https://www.npmjs.com/package/@meridian-ts/nominatim">nominatim</a>
+              </h4>
+              <p class="peer">Nominatim. No key.</p>
+              <dl>
+                <dt>geocoding</dt>
+                <dd>forward, reverse</dd>
+              </dl>
+            </div>
+            <div>
+              <h4><a href="https://www.npmjs.com/package/@meridian-ts/photon">photon</a></h4>
+              <p class="peer">Photon. No key.</p>
+              <dl>
+                <dt>geocoding</dt>
+                <dd>forward, reverse, autocomplete</dd>
+              </dl>
+            </div>
+            <div>
+              <h4><a href="https://www.npmjs.com/package/@meridian-ts/pelias">pelias</a></h4>
+              <p class="peer">Pelias. Your server, or Geocode Earth with a key.</p>
+              <dl>
+                <dt>geocoding</dt>
+                <dd>forward, reverse, autocomplete</dd>
+                <dt>places</dt>
+                <dd>search, nearby, details</dd>
+              </dl>
+            </div>
+            <div>
+              <h4><a href="https://www.npmjs.com/package/@meridian-ts/valhalla">valhalla</a></h4>
+              <p class="peer">Valhalla. Your server. No key.</p>
+              <dl>
+                <dt>routing</dt>
+                <dd>directions, isochrone, matrix</dd>
+                <dt>elevation</dt>
+                <dd>at</dd>
+              </dl>
+            </div>
+            <div>
+              <h4><a href="https://www.npmjs.com/package/@meridian-ts/stadia">stadia</a></h4>
+              <p class="peer">Stadia Maps. API key or proxy.</p>
+              <dl>
+                <dt>geocoding</dt>
+                <dd>forward, reverse, autocomplete</dd>
+                <dt>places</dt>
+                <dd>search, nearby, details</dd>
+                <dt>routing</dt>
+                <dd>directions, isochrone, matrix</dd>
+                <dt>elevation</dt>
+                <dd>at</dd>
+                <dt>timezone</dt>
+                <dd>at</dd>
+                <dt>staticMap</dt>
+                <dd>url</dd>
+              </dl>
+            </div>
+            <div>
+              <h4><a href="https://www.npmjs.com/package/@meridian-ts/maptiler">maptiler</a></h4>
+              <p class="peer">MapTiler. API key or proxy.</p>
+              <dl>
+                <dt>geocoding</dt>
+                <dd>forward, reverse, autocomplete</dd>
+                <dt>elevation</dt>
+                <dd>at</dd>
+                <dt>staticMap</dt>
+                <dd>url</dd>
+                <dt>ipLocation</dt>
+                <dd>locate</dd>
+              </dl>
+            </div>
+            <div>
+              <h4><a href="https://www.npmjs.com/package/@meridian-ts/mapbox">mapbox</a></h4>
+              <p class="peer">Mapbox. Access token or proxy.</p>
+              <dl>
+                <dt>geocoding</dt>
+                <dd>forward, reverse, autocomplete</dd>
+                <dt>places</dt>
+                <dd>search, nearby, details</dd>
+                <dt>routing</dt>
+                <dd>directions, isochrone, matrix</dd>
+                <dt>staticMap</dt>
+                <dd>url</dd>
+              </dl>
+            </div>
+            <div>
+              <h4><a href="https://www.npmjs.com/package/@meridian-ts/google">google</a></h4>
+              <p class="peer">Google Maps Platform. API key or proxy. Read the terms first.</p>
+              <dl>
+                <dt>geocoding</dt>
+                <dd>forward, reverse</dd>
+                <dt>places</dt>
+                <dd>search, nearby, details</dd>
+                <dt>routing</dt>
+                <dd>directions, matrix</dd>
+                <dt>elevation</dt>
+                <dd>at</dd>
+                <dt>timezone</dt>
+                <dd>at</dd>
+                <dt>staticMap</dt>
+                <dd>url</dd>
+                <dt>ipLocation</dt>
+                <dd>locate</dd>
+              </dl>
+            </div>
+            <div>
+              <h4><a href="https://www.npmjs.com/package/@meridian-ts/here">here</a></h4>
+              <p class="peer">HERE. API key or proxy.</p>
+              <dl>
+                <dt>geocoding</dt>
+                <dd>forward, reverse, autocomplete</dd>
+                <dt>places</dt>
+                <dd>search, nearby, details</dd>
+                <dt>routing</dt>
+                <dd>directions, isochrone, matrix</dd>
+                <dt>staticMap</dt>
+                <dd>url</dd>
+              </dl>
+            </div>
+            <div>
+              <h4><a href="https://www.npmjs.com/package/@meridian-ts/esri">esri</a></h4>
+              <p class="peer">Esri ArcGIS. API key or proxy.</p>
+              <dl>
+                <dt>geocoding</dt>
+                <dd>forward, reverse</dd>
+                <dt>places</dt>
+                <dd>search, nearby, details</dd>
+                <dt>routing</dt>
+                <dd>directions, isochrone, matrix</dd>
+                <dt>elevation</dt>
+                <dd>at</dd>
+              </dl>
+            </div>
+            <div>
+              <h4><a href="https://www.npmjs.com/package/@meridian-ts/aws">aws</a></h4>
+              <p class="peer">Amazon Location Service. API key or proxy.</p>
+              <dl>
+                <dt>geocoding</dt>
+                <dd>forward, reverse, autocomplete</dd>
+                <dt>places</dt>
+                <dd>search, nearby, details</dd>
+                <dt>routing</dt>
+                <dd>directions, isochrone, matrix</dd>
+                <dt>staticMap</dt>
+                <dd>url</dd>
+              </dl>
+            </div>
+          </div>
 
-        <h3>A key or a proxy</h3>
-        <p>
-          Each adapter accepts a public key, or a <code>baseUrl</code> for your own proxy. With
-          <code>baseUrl</code>, the adapter sends the same path and query to the proxy. It sends no
-          key. Meridian ships no proxy.
-        </p>
-        <p class="note">
-          The Google terms limit the use of Google content with a map that is not a Google map. Read
-          the warning in the
-          <a href="https://github.com/ember-workbench/meridian/tree/main/packages/google#readme"
-            >README of the Google adapter</a
-          >
-          before you use the adapter.
-        </p>
-        <p class="more"><a href="guide/#/providers/configuration">Guide: providers</a></p>
-      </section>
+          <h3>A key or a proxy</h3>
+          <p>
+            Each adapter accepts a public key, or a <code>baseUrl</code> for your own proxy. With
+            <code>baseUrl</code>, the adapter sends the same path and query to the proxy. It sends
+            no key. Meridian ships no proxy.
+          </p>
+          <p class="more1">
+            The Google terms limit the use of Google content with a map that is not a Google map.
+            Read the warning in the
+            <a href="https://github.com/ember-workbench/meridian/tree/main/packages/google#readme"
+              >README of the Google adapter</a
+            >
+            before you use the adapter.
+          </p>
+          <p class="more1"><a href="guide/#/providers/configuration">Guide: providers</a></p>
+        </section>
 
-      <section id="ui">
-        <p class="eyebrow">Components</p>
-        <h2>
-          Autocomplete, geocoder and directions components<a
-            class="section-link"
-            href="#ui"
-            aria-label="Link to “Autocomplete, geocoder and directions components”"
-            >#</a
-          >
-        </h2>
-        <p>
-          The UI components are a place autocomplete, a geocoder control for the map, and
-          directions. The components are headless: they ship no styles by default. An optional theme
-          file gives a default look with CSS custom properties.
-        </p>
-        <div class="grid">
-          <article>
-            <header>Place autocomplete</header>
-            <pre><code class="language-handlebars">&lt;PlaceAutocomplete
-  aria-label="Find a place"
-  placeholder="Find a place"
-  @provider={{meridian.geocoding}}
-  @options={{hash limit=5 countries=this.countries}}
-  @onSelect={{this.goTo}}
+        <section class="px scn" id="ui">
+          <h2>
+            Autocomplete, geocoder and directions components<a
+              class="section-link"
+              href="#ui"
+              aria-label="Link to “Autocomplete, geocoder and directions components”"
+              >#</a
+            >
+          </h2>
+          <p class="sub">
+            The UI components are a place autocomplete, a geocoder control for the map, and
+            directions. The components are headless: they ship no styles by default. An optional
+            theme file gives a default look with CSS custom properties.
+          </p>
+          <div class="win pair">
+            <div>
+              <div class="bar">Place autocomplete</div>
+              <pre class="cb" tabindex="0"><i class="f">&lt;PlaceAutocomplete</i>
+  aria-label=<i class="t">"Find a place"</i>
+  placeholder=<i class="t">"Find a place"</i>
+  <i class="f">@provider</i>={{meridian.geocoding}}
+  <i class="f">@options</i>={{<i class="k">hash</i> limit=<i class="n">5</i> countries=this.countries}}
+  <i class="f">@onSelect</i>={{this.goTo}}
 &gt;
-  &lt;:option as |place active|&gt;
-    &lt;PlaceRow @place={{place}} @active={{active}} /&gt;
-  &lt;/:option&gt;
-  &lt;:empty&gt;No places&lt;/:empty&gt;
-&lt;/PlaceAutocomplete&gt;</code></pre>
-          </article>
-          <article>
-            <header>Geocoder control and directions</header>
-            <pre><code class="language-handlebars">&lt;MeridianMap @mapStyle={{this.style}} as |map|&gt;
-  &lt;map.GeocoderControl
-    @provider={{meridian.geocoding}}
-    @position="top-left"
-    aria-label="Find a place"
+  <i class="f">&lt;:option</i> <i class="k">as</i> |place active|&gt;
+    <i class="f">&lt;PlaceRow</i> <i class="f">@place</i>={{place}} <i class="f">@active</i>={{active}} /&gt;
+  <i class="f">&lt;/:option</i>&gt;
+  <i class="f">&lt;:empty</i>&gt;No places<i class="f">&lt;/:empty</i>&gt;
+<i class="f">&lt;/PlaceAutocomplete</i>&gt;</pre>
+            </div>
+            <div>
+              <div class="bar">Geocoder control and directions</div>
+              <pre
+                class="cb"
+                tabindex="0"
+              ><i class="f">&lt;MeridianMap</i> <i class="f">@mapStyle</i>={{this.style}} <i class="k">as</i> |map|&gt;
+  <i class="f">&lt;map.GeocoderControl</i>
+    <i class="f">@provider</i>={{meridian.geocoding}}
+    <i class="f">@position</i>=<i class="t">"top-left"</i>
+    aria-label=<i class="t">"Find a place"</i>
   /&gt;
 
-  &lt;map.Directions
-    @provider={{meridian.routing}}
-    @waypoints={{this.stops}}
-    @mode="walk"
-    as |directions|
+  <i class="f">&lt;map.Directions</i>
+    <i class="f">@provider</i>={{meridian.routing}}
+    <i class="f">@waypoints</i>={{this.stops}}
+    <i class="f">@mode</i>=<i class="t">"walk"</i>
+    <i class="k">as</i> |directions|
   &gt;
-    {{#if directions.route}}
-      &lt;map.Control @position="bottom-left"&gt;
-        &lt;DirectionsSteps @route={{directions.route}} /&gt;
-      &lt;/map.Control&gt;
-    {{/if}}
-  &lt;/map.Directions&gt;
-&lt;/MeridianMap&gt;</code></pre>
-          </article>
-        </div>
-        <pre><code class="language-ts">// The optional theme. Without it, the components have no styles.
-import '@meridian-ts/ember/theme.css'</code></pre>
-        <p>
-          For your own UI, <code>query</code> gives the state of a request to a template:
-          <code>value</code>, <code>isLoading</code> and <code>error</code>. It also has a debounce
-          and an <code>AbortSignal</code>.
-        </p>
-        <p class="more"><a href="guide/#/ui/place-autocomplete">Guide: UI components</a></p>
-      </section>
+    {{<i class="k">#if</i> directions.route}}
+      <i class="f">&lt;map.Control</i> <i class="f">@position</i>=<i class="t">"bottom-left"</i>&gt;
+        <i class="f">&lt;DirectionsSteps</i> <i class="f">@route</i>={{directions.route}} /&gt;
+      <i class="f">&lt;/map.Control</i>&gt;
+    {{<i class="k">/if</i>}}
+  <i class="f">&lt;/map.Directions</i>&gt;
+<i class="f">&lt;/MeridianMap</i>&gt;</pre>
+            </div>
+          </div>
+          <div class="win">
+            <pre
+              class="cb"
+              tabindex="0"
+            ><i class="c">// The optional theme. Without it, the components have no styles.</i>
+<i class="k">import</i> <i class="t">'@meridian-ts/ember/theme.css'</i></pre>
+          </div>
+          <p>
+            For your own UI, <code>query</code> gives the state of a request to a template:
+            <code>value</code>, <code>isLoading</code> and <code>error</code>. It also has a
+            debounce and an <code>AbortSignal</code>.
+          </p>
+          <p class="more1"><a href="guide/#/ui/place-autocomplete">Guide: UI components</a></p>
+        </section>
 
-      <section id="extras">
-        <p class="eyebrow">Optional</p>
-        <h2>
-          Clusters, draw tools and deck.gl layers<a
-            class="section-link"
-            href="#extras"
-            aria-label="Link to “Clusters, draw tools and deck.gl layers”"
-            >#</a
-          >
-        </h2>
-        <p>
-          Clusters are in <code>@meridian-ts/ember</code>. Draw tools and deck.gl layers are
-          optional packages. Each component loads its library with a dynamic import, so the library
-          is not in the first bundle.
-        </p>
-        <div class="features">
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="8" cy="9" r="4" />
-              <circle cx="16.5" cy="15" r="3" />
-              <circle cx="17" cy="6" r="1.5" />
-            </svg>
-            <h3>Clusters</h3>
-            <p>
-              <code>&lt;map.Cluster&gt;</code> yields a layer, and also the clusters and points in
-              view, for your own markers.
-            </p>
-          </article>
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M5 19l2-6 9-9 4 4-9 9zM14 6l4 4" />
-            </svg>
-            <h3>Draw and edit</h3>
-            <p>
-              <code>&lt;Draw&gt;</code> is terra-draw as a component: points, lines, polygons,
-              rectangles, circles and freehand.
-            </p>
-          </article>
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 4l9 4.5-9 4.5-9-4.500zM3 12.500l9 4.5 9-4.500M3 16.500l9 4.5 9-4.5" />
-            </svg>
-            <h3>deck.gl layers</h3>
-            <p>
-              <code>&lt;Deck&gt;</code> is a deck.gl overlay. Each <code>&lt;deck.Layer&gt;</code>
-              is one deck.gl layer class with its props.
-            </p>
-          </article>
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3l7.8 4.500v9L12 21l-7.8-4.500v-9z" />
-            </svg>
-            <h3>H3 hexagon clusters</h3>
-            <p>
-              <code>&lt;deck.HexCluster&gt;</code> puts each point into an H3 cell and colours the
-              cell by its count.
-            </p>
-          </article>
-        </div>
-        <pre><code class="language-handlebars">{{!-- Draw is from '@meridian-ts/draw'. Deck is from '@meridian-ts/deck'. --}}
-&lt;MeridianMap @mapStyle={{this.style}} as |map|&gt;
-  &lt;map.Cluster @data={{this.stops}} @radius={{60}} as |cluster|&gt;
-    {{#each cluster.clusters as |item|}}
-      &lt;map.Marker @lngLat={{item.location}} @onClick={{fn cluster.expand item}}&gt;
-        &lt;span class="cluster"&gt;{{item.count}}&lt;/span&gt;
-      &lt;/map.Marker&gt;
-    {{/each}}
-    {{#each cluster.points as |point|}}
-      &lt;map.Marker @lngLat={{point.location}} /&gt;
-    {{/each}}
-  &lt;/map.Cluster&gt;
+        <section class="px scn" id="extras">
+          <h2>
+            Clusters, draw tools and deck.gl layers<a
+              class="section-link"
+              href="#extras"
+              aria-label="Link to “Clusters, draw tools and deck.gl layers”"
+              >#</a
+            >
+          </h2>
+          <p class="sub">
+            Clusters are in <code>@meridian-ts/ember</code>. Draw tools and deck.gl layers are
+            optional packages. Each component loads its library with a dynamic import, so the
+            library is not in the first bundle.
+          </p>
+          <div class="win">
+            <div class="pn p2">
+              <div>
+                <h3>Clusters</h3>
+                <p>
+                  <code>&lt;map.Cluster&gt;</code> yields a layer, and also the clusters and points
+                  in view, for your own markers.
+                </p>
+              </div>
+              <div>
+                <h3>Draw and edit</h3>
+                <p>
+                  <code>&lt;Draw&gt;</code> is terra-draw as a component: points, lines, polygons,
+                  rectangles, circles and freehand.
+                </p>
+              </div>
+              <div>
+                <h3>deck.gl layers</h3>
+                <p>
+                  <code>&lt;Deck&gt;</code> is a deck.gl overlay. Each
+                  <code>&lt;deck.Layer&gt;</code>
+                  is one deck.gl layer class with its props.
+                </p>
+              </div>
+              <div>
+                <h3>H3 hexagon clusters</h3>
+                <p>
+                  <code>&lt;deck.HexCluster&gt;</code> puts each point into an H3 cell and colours
+                  the cell by its count.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="win">
+            <pre
+              class="cb"
+              tabindex="0"
+            ><i class="c">{{!-- Draw is from '@meridian-ts/draw'. Deck is from '@meridian-ts/deck'. --}}</i>
+<i class="f">&lt;MeridianMap</i> <i class="f">@mapStyle</i>={{this.style}} <i class="k">as</i> |map|&gt;
+  <i class="f">&lt;map.Cluster</i> <i class="f">@data</i>={{this.stops}} <i class="f">@radius</i>={{<i class="n">60</i>}} <i class="k">as</i> |cluster|&gt;
+    {{<i class="k">#each</i> cluster.clusters <i class="k">as</i> |item|}}
+      <i class="f">&lt;map.Marker</i> <i class="f">@lngLat</i>={{item.location}} <i class="f">@onClick</i>={{<i class="k">fn</i> cluster.expand item}}&gt;
+        <i class="f">&lt;span</i> class=<i class="t">"cluster"</i>&gt;{{item.count}}<i class="f">&lt;/span</i>&gt;
+      <i class="f">&lt;/map.Marker</i>&gt;
+    {{<i class="k">/each</i>}}
+    {{<i class="k">#each</i> cluster.points <i class="k">as</i> |point|}}
+      <i class="f">&lt;map.Marker</i> <i class="f">@lngLat</i>={{point.location}} /&gt;
+    {{<i class="k">/each</i>}}
+  <i class="f">&lt;/map.Cluster</i>&gt;
 
-  &lt;Draw @map={{map}} @mode="polygon" @onFinish={{this.saveArea}} /&gt;
+  <i class="f">&lt;Draw</i> <i class="f">@map</i>={{map}} <i class="f">@mode</i>=<i class="t">"polygon"</i> <i class="f">@onFinish</i>={{this.saveArea}} /&gt;
 
-  &lt;Deck @map={{map}} as |deck|&gt;
-    &lt;deck.HexCluster @data={{this.trips}} @getPosition={{this.pickup}} @extruded={{true}} /&gt;
-  &lt;/Deck&gt;
-&lt;/MeridianMap&gt;</code></pre>
-        <p class="more">
-          Guide: <a href="guide/#/map/clusters">clusters</a>,
-          <a href="guide/#/extras/draw">draw and edit</a>,
-          <a href="guide/#/extras/deck">deck.gl layers</a>,
-          <a href="guide/#/extras/hexagons">hexagon clusters</a>.
-        </p>
-      </section>
+  <i class="f">&lt;Deck</i> <i class="f">@map</i>={{map}} <i class="k">as</i> |deck|&gt;
+    <i class="f">&lt;deck.HexCluster</i> <i class="f">@data</i>={{this.trips}} <i class="f">@getPosition</i>={{this.pickup}} <i class="f">@extruded</i>=<i class="n">{{true}}</i> /&gt;
+  <i class="f">&lt;/Deck</i>&gt;
+<i class="f">&lt;/MeridianMap</i>&gt;</pre>
+          </div>
+          <p class="more1">
+            Guide: <a href="guide/#/map/clusters">clusters</a>,
+            <a href="guide/#/extras/draw">draw and edit</a>,
+            <a href="guide/#/extras/deck">deck.gl layers</a>,
+            <a href="guide/#/extras/hexagons">hexagon clusters</a>.
+          </p>
+        </section>
 
-      <section id="wayback">
-        <p class="eyebrow">Optional</p>
-        <h2>
-          Satellite imagery of past dates<a
-            class="section-link"
-            href="#wayback"
-            aria-label="Link to “Satellite imagery of past dates”"
-            >#</a
-          >
-        </h2>
-        <p>
-          <code>@meridian-ts/wayback</code> shows the imagery of a past date under the labels of the
-          map. The first source is Esri World Imagery Wayback: about 200 releases since 2014, with
-          no key. Any set of dated tiles can be a source.
-        </p>
-        <div class="features">
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M3 17h18M6 14v6M12 14v6M18 14v6M9 8l3-3 3 3M12 5v7" />
-            </svg>
-            <h3>Timeline and playback</h3>
-            <p>
-              <code>&lt;wb.Timeline&gt;</code> steps through the dates and plays them. Each step
-              waits until the tiles load. A bar or a compact control.
-            </p>
-          </article>
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 4h16v16H4zM12 4v16M9 12l-2 0M15 12l2 0" />
-            </svg>
-            <h3>Swipe compare</h3>
-            <p>
-              <code>&lt;WaybackSwipe&gt;</code> puts two dates side by side, with one camera and a
-              divider that the keyboard can move.
-            </p>
-          </article>
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="11" cy="11" r="6" />
-              <path d="M20 20l-4.5-4.5M11 8v3l2 2" />
-            </svg>
-            <h3>Change finder</h3>
-            <p>
-              <code>&lt;wb.Changes&gt;</code> lists the dates when the imagery at the map centre
-              changed. A click gives the capture date and resolution.
-            </p>
-          </article>
-          <article>
-            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M4 7h16M4 12h16M4 17h10" />
-            </svg>
-            <h3>Your own imagery</h3>
-            <p>
-              The components take an <code>ImageryTimeline</code>. Write one for the dated aerials
-              of a city or a project.
-            </p>
-          </article>
-        </div>
-        <pre><code class="language-handlebars">{{!-- esriWayback is from '@meridian-ts/esri'. Wayback is from '@meridian-ts/wayback'. --}}
-&lt;MeridianMap @mapStyle={{this.style}} as |map|&gt;
-  &lt;Wayback
-    @map={{map}}
-    @timeline={{this.wayback}}
-    @release={{this.release}}
-    @onReleaseChange={{this.setRelease}}
-    as |wb|
+        <section class="px scn" id="wayback">
+          <h2>
+            Satellite imagery of past dates<a
+              class="section-link"
+              href="#wayback"
+              aria-label="Link to “Satellite imagery of past dates”"
+              >#</a
+            >
+          </h2>
+          <p class="sub">
+            <code>@meridian-ts/wayback</code> shows the imagery of a past date under the labels of
+            the map. The first source is Esri World Imagery Wayback: about 200 releases since 2014,
+            with no key. Any set of dated tiles can be a source.
+          </p>
+          <div class="win">
+            <div class="pn p2">
+              <div>
+                <h3>Timeline and playback</h3>
+                <p>
+                  <code>&lt;wb.Timeline&gt;</code> steps through the dates and plays them. Each step
+                  waits until the tiles load. A bar or a compact control.
+                </p>
+              </div>
+              <div>
+                <h3>Swipe compare</h3>
+                <p>
+                  <code>&lt;WaybackSwipe&gt;</code> puts two dates side by side, with one camera and
+                  a divider that the keyboard can move.
+                </p>
+              </div>
+              <div>
+                <h3>Change finder</h3>
+                <p>
+                  <code>&lt;wb.Changes&gt;</code> lists the dates when the imagery at the map centre
+                  changed. A click gives the capture date and resolution.
+                </p>
+              </div>
+              <div>
+                <h3>Your own imagery</h3>
+                <p>
+                  The components take an <code>ImageryTimeline</code>. Write one for the dated
+                  aerials of a city or a project.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="win">
+            <pre
+              class="cb"
+              tabindex="0"
+            ><i class="c">{{!-- esriWayback is from '@meridian-ts/esri'. Wayback is from '@meridian-ts/wayback'. --}}</i>
+<i class="f">&lt;MeridianMap</i> <i class="f">@mapStyle</i>={{this.style}} <i class="k">as</i> |map|&gt;
+  <i class="f">&lt;Wayback</i>
+    <i class="f">@map</i>={{map}}
+    <i class="f">@timeline</i>={{this.wayback}}
+    <i class="f">@release</i>={{this.release}}
+    <i class="f">@onReleaseChange</i>={{this.setRelease}}
+    <i class="k">as</i> |wb|
   &gt;
-    &lt;wb.Changes /&gt;
-    &lt;wb.Timeline @variant="bar" /&gt;
-  &lt;/Wayback&gt;
-&lt;/MeridianMap&gt;</code></pre>
-        <p class="more">
-          Read the Esri terms of use before you use Wayback imagery. Guide:
-          <a href="guide/#/extras/wayback">Wayback imagery</a>.
-        </p>
-      </section>
+    <i class="f">&lt;wb.Changes</i> /&gt;
+    <i class="f">&lt;wb.Timeline</i> <i class="f">@variant</i>=<i class="t">"bar"</i> /&gt;
+  <i class="f">&lt;/Wayback</i>&gt;
+<i class="f">&lt;/MeridianMap</i>&gt;</pre>
+          </div>
+          <p class="more1">
+            Read the Esri terms of use before you use Wayback imagery. Guide:
+            <a href="guide/#/extras/wayback">Wayback imagery</a>.
+          </p>
+        </section>
 
-      <section id="react">
-        <p class="eyebrow">A port</p>
-        <h2>
-          Coming from React<a
-            class="section-link"
-            href="#react"
-            aria-label="Link to “Coming from React”"
-            >#</a
-          >
-        </h2>
-        <p>
-          Meridian is a port of
-          <a href="https://visgl.github.io/react-maplibre/">@vis.gl/react-maplibre</a>. The names
-          agree with the React library. Most examples port line by line. The root is
-          <code>MeridianMap</code>, because <code>Map</code> hides the JavaScript global in a
-          <code>.gts</code> file.
-        </p>
-        <div class="grid">
-          <article>
-            <header>React: @vis.gl/react-maplibre</header>
-            <pre><code class="language-jsx">&lt;Map
+        <section class="px scn" id="react">
+          <h2>
+            Coming from React<a
+              class="section-link"
+              href="#react"
+              aria-label="Link to “Coming from React”"
+              >#</a
+            >
+          </h2>
+          <p class="sub">
+            Meridian is a port of
+            <a href="https://visgl.github.io/react-maplibre/">@vis.gl/react-maplibre</a>. The names
+            agree with the React library. Most examples port line by line. The root is
+            <code>MeridianMap</code>, because <code>Map</code> hides the JavaScript global in a
+            <code>.gts</code> file.
+          </p>
+          <div class="win pair">
+            <div>
+              <div class="bar">React: @vis.gl/react-maplibre</div>
+              <pre class="cb" tabindex="0"><i class="f">&lt;Map</i>
   initialViewState={view}
   mapStyle={styleUrl}
   onClick={onClick}
 &gt;
-  &lt;Source
-    id="stops"
-    type="geojson"
+  <i class="f">&lt;Source</i>
+    id=<i class="t">"stops"</i>
+    type=<i class="t">"geojson"</i>
     data={stops}
   &gt;
-    &lt;Layer
-      id="dots"
-      type="circle"
+    <i class="f">&lt;Layer</i>
+      id=<i class="t">"dots"</i>
+      type=<i class="t">"circle"</i>
       paint={paint}
     /&gt;
-  &lt;/Source&gt;
-  &lt;Marker longitude={-123.12} latitude={49.28} /&gt;
-  &lt;NavigationControl position="top-right" /&gt;
-&lt;/Map&gt;</code></pre>
-          </article>
-          <article>
-            <header>Ember: Meridian</header>
-            <pre><code class="language-handlebars">&lt;MeridianMap
-  @initialViewState={{this.view}}
-  @mapStyle={{this.styleUrl}}
-  @onClick={{this.onClick}}
-  as |map|
+  <i class="f">&lt;/Source</i>&gt;
+  <i class="f">&lt;Marker</i> longitude={<i class="n">-123.12</i>} latitude={<i class="n">49.28</i>} /&gt;
+  <i class="f">&lt;NavigationControl</i> position=<i class="t">"top-right"</i> /&gt;
+<i class="f">&lt;/Map</i>&gt;</pre>
+            </div>
+            <div>
+              <div class="bar">Ember: Meridian</div>
+              <pre class="cb" tabindex="0"><i class="f">&lt;MeridianMap</i>
+  <i class="f">@initialViewState</i>={{this.view}}
+  <i class="f">@mapStyle</i>={{this.styleUrl}}
+  <i class="f">@onClick</i>={{this.onClick}}
+  <i class="k">as</i> |map|
 &gt;
-  &lt;map.Source
-    @type="geojson"
-    @data={{this.stops}}
-    as |source|
+  <i class="f">&lt;map.Source</i>
+    <i class="f">@type</i>=<i class="t">"geojson"</i>
+    <i class="f">@data</i>={{this.stops}}
+    <i class="k">as</i> |source|
   &gt;
-    &lt;source.Layer
-      @id="dots"
-      @type="circle"
-      @paint={{this.paint}}
+    <i class="f">&lt;source.Layer</i>
+      <i class="f">@id</i>=<i class="t">"dots"</i>
+      <i class="f">@type</i>=<i class="t">"circle"</i>
+      <i class="f">@paint</i>={{this.paint}}
     /&gt;
-  &lt;/map.Source&gt;
-  &lt;map.Marker @lngLat={{hash lng=-123.12 lat=49.28}} /&gt;
-  &lt;map.NavigationControl @position="top-right" /&gt;
-&lt;/MeridianMap&gt;</code></pre>
-          </article>
-        </div>
-        <p>
-          <code>useControl</code> is <code>&lt;map.Control @create=…&gt;</code>.
-          <code>useMap</code> is <code>map.instance</code> in the block. Layer events are arguments
-          on the layer, so you do not set <code>interactiveLayerIds</code>.
-        </p>
-        <p class="more"><a href="guide/#/start/from-react">Guide: coming from React</a></p>
-      </section>
+  <i class="f">&lt;/map.Source</i>&gt;
+  <i class="f">&lt;map.Marker</i> <i class="f">@lngLat</i>={{<i class="k">hash</i> lng=<i class="n">-123.12</i> lat=<i class="n">49.28</i>}} /&gt;
+  <i class="f">&lt;map.NavigationControl</i> <i class="f">@position</i>=<i class="t">"top-right"</i> /&gt;
+<i class="f">&lt;/MeridianMap</i>&gt;</pre>
+            </div>
+          </div>
+          <p>
+            <code>useControl</code> is <code>&lt;map.Control @create=…&gt;</code>.
+            <code>useMap</code> is <code>map.instance</code> in the block. Layer events are
+            arguments on the layer, so you do not set <code>interactiveLayerIds</code>.
+          </p>
+          <p class="more1"><a href="guide/#/start/from-react">Guide: coming from React</a></p>
+        </section>
 
-      <section id="packages">
-        <p class="eyebrow">Packages</p>
-        <h2>
-          Packages<a class="section-link" href="#packages" aria-label="Link to “Packages”">#</a>
-        </h2>
-        <p>
-          All packages are in the <code>@meridian-ts</code> scope. Core and the adapters are plain
-          TypeScript with no dependency on Ember, so they also work on the server.
-        </p>
-        <div class="table-wrap" role="region" aria-label="Packages" tabindex="0">
-          <table class="striped">
-            <thead>
-              <tr>
-                <th scope="col">Package</th>
-                <th scope="col">Contents</th>
-                <th scope="col">Peers</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row"><code>@meridian-ts/ember</code></th>
-                <td>
-                  The map, sources, layers, markers, popups, controls, clusters, the UI components,
-                  <code>query</code> and <code>theme.css</code>.
-                </td>
-                <td><code>ember-source</code>, <code>maplibre-gl</code></td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/core</code></th>
-                <td>
-                  Coordinate types, the capability interfaces, <code>defineMeridian</code> and the
-                  errors.
-                </td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/draw</code></th>
-                <td><code>&lt;Draw&gt;</code>: draw and edit tools on terra-draw.</td>
-                <td><code>terra-draw</code>, <code>terra-draw-maplibre-gl-adapter</code></td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/deck</code></th>
-                <td>
-                  <code>&lt;Deck&gt;</code>, <code>&lt;deck.Layer&gt;</code> and
-                  <code>&lt;deck.HexCluster&gt;</code>.
-                </td>
-                <td>
-                  <code>@deck.gl/core</code>, <code>@deck.gl/mapbox</code>, <code>h3-js</code>
-                </td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/wayback</code></th>
-                <td>
-                  <code>&lt;Wayback&gt;</code>, <code>&lt;WaybackTimeline&gt;</code>,
-                  <code>&lt;WaybackSwipe&gt;</code> and <code>&lt;WaybackChanges&gt;</code>.
-                </td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/test-support</code></th>
-                <td>
-                  Test harnesses for markers, popups, controls, place search and route steps, on
-                  <a href="https://ember-workbench.dev/harnessed/">harnessed</a>.
-                </td>
-                <td><code>@harnessed-ts/core</code>, and a harnessed driver in your tests</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/cli</code></th>
-                <td>
-                  A CLI that copies the source of the components, the themes and the adapters into
-                  your app, as shadcn/ui does: <code>npx @meridian-ts/cli add marker</code>. You own
-                  the copies, and <code>add</code> again updates them.
-                </td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/nominatim</code></th>
-                <td>The adapter for Nominatim: geocoding.</td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/photon</code></th>
-                <td>The adapter for Photon: geocoding with autocomplete.</td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/pelias</code></th>
-                <td>The adapter for Pelias: geocoding and places.</td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/valhalla</code></th>
-                <td>The adapter for Valhalla: routing and elevation.</td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/stadia</code></th>
-                <td>
-                  The adapter for Stadia Maps: geocoding, places, routing, elevation, time zone and
-                  static maps.
-                </td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/maptiler</code></th>
-                <td>
-                  The adapter for MapTiler: geocoding, elevation, static maps and IP location.
-                </td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/mapbox</code></th>
-                <td>The adapter for Mapbox: geocoding, places, routing and static maps.</td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/google</code></th>
-                <td>
-                  The adapter for Google Maps Platform: all seven capabilities. Read the terms
-                  first.
-                </td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/here</code></th>
-                <td>The adapter for HERE: geocoding, places, routing and static maps.</td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/esri</code></th>
-                <td>The adapter for Esri ArcGIS: geocoding, places, routing and elevation.</td>
-                <td>none</td>
-              </tr>
-              <tr>
-                <th scope="row"><code>@meridian-ts/aws</code></th>
-                <td>
-                  The adapter for Amazon Location Service: geocoding, places, routing and static
-                  maps.
-                </td>
-                <td>none</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
+        <section class="px scn" id="packages">
+          <h2>
+            Packages<a class="section-link" href="#packages" aria-label="Link to “Packages”">#</a>
+          </h2>
+          <p class="sub">
+            All packages are in the <code>@meridian-ts</code> scope. Core and the adapters are plain
+            TypeScript with no dependency on Ember, so they also work on the server.
+          </p>
+          <div class="tbl" role="region" aria-label="Packages" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Package</th>
+                  <th scope="col">Contents</th>
+                  <th scope="col">Peers</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/ember</code></th>
+                  <td>
+                    The map, sources, layers, markers, popups, controls, clusters, the UI
+                    components,
+                    <code>query</code> and <code>theme.css</code>.
+                  </td>
+                  <td><code>ember-source</code>, <code>maplibre-gl</code></td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/core</code></th>
+                  <td>
+                    Coordinate types, the capability interfaces, <code>defineMeridian</code> and the
+                    errors.
+                  </td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/draw</code></th>
+                  <td><code>&lt;Draw&gt;</code>: draw and edit tools on terra-draw.</td>
+                  <td><code>terra-draw</code>, <code>terra-draw-maplibre-gl-adapter</code></td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/deck</code></th>
+                  <td>
+                    <code>&lt;Deck&gt;</code>, <code>&lt;deck.Layer&gt;</code> and
+                    <code>&lt;deck.HexCluster&gt;</code>.
+                  </td>
+                  <td>
+                    <code>@deck.gl/core</code>, <code>@deck.gl/mapbox</code>, <code>h3-js</code>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/wayback</code></th>
+                  <td>
+                    <code>&lt;Wayback&gt;</code>, <code>&lt;WaybackTimeline&gt;</code>,
+                    <code>&lt;WaybackSwipe&gt;</code> and <code>&lt;WaybackChanges&gt;</code>.
+                  </td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/test-support</code></th>
+                  <td>
+                    Test harnesses for markers, popups, controls, place search and route steps, on
+                    <a href="https://ember-workbench.dev/harnessed/">harnessed</a>.
+                  </td>
+                  <td><code>@harnessed-ts/core</code>, and a harnessed driver in your tests</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/cli</code></th>
+                  <td>
+                    A CLI that copies the source of the components, the themes and the adapters into
+                    your app, as shadcn/ui does: <code>npx @meridian-ts/cli add marker</code>. You
+                    own the copies, and <code>add</code> again updates them.
+                  </td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/nominatim</code></th>
+                  <td>The adapter for Nominatim: geocoding.</td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/photon</code></th>
+                  <td>The adapter for Photon: geocoding with autocomplete.</td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/pelias</code></th>
+                  <td>The adapter for Pelias: geocoding and places.</td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/valhalla</code></th>
+                  <td>The adapter for Valhalla: routing and elevation.</td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/stadia</code></th>
+                  <td>
+                    The adapter for Stadia Maps: geocoding, places, routing, elevation, time zone
+                    and static maps.
+                  </td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/maptiler</code></th>
+                  <td>
+                    The adapter for MapTiler: geocoding, elevation, static maps and IP location.
+                  </td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/mapbox</code></th>
+                  <td>The adapter for Mapbox: geocoding, places, routing and static maps.</td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/google</code></th>
+                  <td>
+                    The adapter for Google Maps Platform: all seven capabilities. Read the terms
+                    first.
+                  </td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/here</code></th>
+                  <td>The adapter for HERE: geocoding, places, routing and static maps.</td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/esri</code></th>
+                  <td>The adapter for Esri ArcGIS: geocoding, places, routing and elevation.</td>
+                  <td>none</td>
+                </tr>
+                <tr>
+                  <th scope="row"><code>@meridian-ts/aws</code></th>
+                  <td>
+                    The adapter for Amazon Location Service: geocoding, places, routing and static
+                    maps.
+                  </td>
+                  <td>none</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-      <section id="install">
-        <p class="eyebrow">Get started</p>
-        <h2>Install<a class="section-link" href="#install" aria-label="Link to “Install”">#</a></h2>
-        <p>
-          Meridian needs Ember 5.12 or later, Vite with Embroider, and
-          <code>maplibre-gl</code> 5 or later. The map loads <code>maplibre-gl</code> with a dynamic
-          import.
-        </p>
-        <pre><code class="language-bash">pnpm add @meridian-ts/ember maplibre-gl</code></pre>
-        <pre><code class="language-handlebars">import { MeridianMap } from '@meridian-ts/ember'
-import { hash } from '@ember/helper'
+        <section class="px scn" id="install">
+          <h2>
+            Install<a class="section-link" href="#install" aria-label="Link to “Install”">#</a>
+          </h2>
+          <p class="sub">
+            Meridian needs Ember 5.12 or later, Vite with Embroider, and
+            <code>maplibre-gl</code> 5 or later. The map loads <code>maplibre-gl</code> with a
+            dynamic import.
+          </p>
+          <div class="win">
+            <div class="bar">
+              Terminal<button type="button" class="b2 copy" data-copy="install-command">
+                Copy
+              </button>
+            </div>
+            <pre
+              class="cb"
+              id="install-command"
+              tabindex="0"
+            ><i class="k">pnpm</i> add <i class="f">@meridian-ts/ember</i> maplibre-gl</pre>
+          </div>
+          <div class="win">
+            <pre
+              class="cb"
+              tabindex="0"
+            ><i class="k">import</i> { MeridianMap } <i class="k">from</i> <i class="t">'@meridian-ts/ember'</i>
+<i class="k">import</i> { hash } <i class="k">from</i> <i class="t">'@ember/helper'</i>
 
-&lt;template&gt;
-  &lt;MeridianMap
-    @mapStyle="https://tiles.openfreemap.org/styles/liberty"
-    @initialViewState={{hash lng=-123.12 lat=49.28 zoom=11}}
-    style="height: 400px"
-    as |map|
+<i class="f">&lt;template</i>&gt;
+  <i class="f">&lt;MeridianMap</i>
+    <i class="f">@mapStyle</i>=<i class="t">"https://tiles.openfreemap.org/styles/liberty"</i>
+    <i class="f">@initialViewState</i>={{<i class="k">hash</i> lng=<i class="n">-123.12</i> lat=<i class="n">49.28</i> zoom=<i class="n">11</i>}}
+    style=<i class="t">"height: 400px"</i>
+    <i class="k">as</i> |map|
   &gt;
-    &lt;map.Marker @lngLat={{hash lng=-123.12 lat=49.28}} /&gt;
-    &lt;map.NavigationControl @position="top-right" /&gt;
-  &lt;/MeridianMap&gt;
-&lt;/template&gt;</code></pre>
-        <p>The map element needs a height. Then add a provider:</p>
-        <pre><code class="language-bash">pnpm add @meridian-ts/core @meridian-ts/photon</code></pre>
-        <h3>Or copy the source in</h3>
-        <p>
-          To change the markup or the behavior of a component, or the requests of an adapter, copy
-          its source into your app with the <code>@meridian-ts/cli</code> CLI. The CLI is the
-          <code>add</code> command of shadcn/ui for Ember, with its options. It copies 32 parts: 19
-          components, the two themes and the eleven provider adapters. It installs the npm packages
-          that a copy imports, for example <code>@meridian-ts/core</code>. To update a copy, run
-          <code>add</code> again. The CLI shows what changed, and updates the copies that you did
-          not change. It does not overwrite your changes without a question.
-        </p>
-        <div class="grid">
-          <pre><code class="language-bash"># copy it in
-npx @meridian-ts/cli add photon
-# later: what changed
-npx @meridian-ts/cli add photon --diff
-# take the new version
-npx @meridian-ts/cli add photon --overwrite</code></pre>
-          <pre><code class="language-ts">// meridian.json: the copies, and a hash of each
+    <i class="f">&lt;map.Marker</i> <i class="f">@lngLat</i>={{<i class="k">hash</i> lng=<i class="n">-123.12</i> lat=<i class="n">49.28</i>}} /&gt;
+    <i class="f">&lt;map.NavigationControl</i> <i class="f">@position</i>=<i class="t">"top-right"</i> /&gt;
+  <i class="f">&lt;/MeridianMap</i>&gt;
+<i class="f">&lt;/template</i>&gt;</pre>
+          </div>
+          <p>The map element needs a height. Then add a provider:</p>
+          <div class="win">
+            <pre
+              class="cb"
+              tabindex="0"
+            ><i class="k">pnpm</i> add <i class="f">@meridian-ts/core</i> <i class="f">@meridian-ts/photon</i></pre>
+          </div>
+          <h3>Or copy the source in</h3>
+          <p>
+            To change the markup or the behavior of a component, or the requests of an adapter, copy
+            its source into your app with the <code>@meridian-ts/cli</code> CLI. The CLI is the
+            <code>add</code> command of shadcn/ui for Ember, with its options. It copies 32 parts:
+            19 components, the two themes and the eleven provider adapters. It installs the npm
+            packages that a copy imports, for example <code>@meridian-ts/core</code>. To update a
+            copy, run <code>add</code> again. The CLI shows what changed, and updates the copies
+            that you did not change. It does not overwrite your changes without a question.
+          </p>
+          <div class="win pair">
+            <div>
+              <pre class="cb" tabindex="0"><i class="c"># copy it in</i>
+<i class="k">npx</i> <i class="f">@meridian-ts/cli</i> add photon
+<i class="c"># later: what changed</i>
+<i class="k">npx</i> <i class="f">@meridian-ts/cli</i> add photon <i class="n">--diff</i>
+<i class="c"># take the new version</i>
+<i class="k">npx</i> <i class="f">@meridian-ts/cli</i> add photon <i class="n">--overwrite</i></pre>
+            </div>
+            <div>
+              <pre
+                class="cb"
+                tabindex="0"
+              ><i class="c">// meridian.json: the copies, and a hash of each</i>
 {
-  "path": "app/meridian",
-  "files": { "photon/index.ts": "37c7…" }
-}</code></pre>
-        </div>
-        <p class="more">
-          <a href="guide/#/start/install">Guide: install</a>,
-          <a href="guide/#/start/copy">copy the source</a>.
-        </p>
-      </section>
+  <i class="t">"path"</i>: <i class="t">"app/meridian"</i>,
+  <i class="t">"files"</i>: { <i class="t">"photon/index.ts"</i>: <i class="t">"37c7…"</i> }
+}</pre>
+            </div>
+          </div>
+          <p class="more1">
+            <a href="guide/#/start/install">Guide: install</a>,
+            <a href="guide/#/start/copy">copy the source</a>.
+          </p>
+        </section>
 
-      <section id="more">
-        <p class="eyebrow">More</p>
-        <h2>
-          Other Workbench tools<a
-            class="section-link"
-            href="#more"
-            aria-label="Link to “Other Workbench tools”"
-            >#</a
-          >
-        </h2>
-        <p>
-          Meridian is the library for maps and locations on the
-          <a href="https://ember-workbench.dev/">Ember Workbench</a>. Coordinates are structural:
-          each object with <code>lat</code> and <code>lng</code> works. Thus a
-          <a href="https://ember-workbench.dev/millwork/">Millwork</a> <code>LatLng</code> value
-          fits.
-        </p>
-        <ul>
-          <li><a href="guide/">Guide</a>: each page has live examples with their source code.</li>
-          <li>
-            <a href="stories/">Stories</a>: each component and each adapter has a story, made with
-            <a href="https://ember-workbench.dev/jig/">Jig</a>. Change the controls of a story to
-            see the result with live data.
-          </li>
-          <li><a href="https://github.com/ember-workbench/meridian">Source on GitHub</a>.</li>
-          <li>
-            <a href="https://www.npmjs.com/org/meridian-ts">Packages on npm</a>, under
-            <code>@meridian-ts</code>.
-          </li>
-          <li><a href="llms.txt">llms.txt</a>, the rules for AI coding agents.</li>
-        </ul>
-      </section>
-    </main>
+        <section class="px scn" id="more">
+          <h2>
+            Other Workbench tools<a
+              class="section-link"
+              href="#more"
+              aria-label="Link to “Other Workbench tools”"
+              >#</a
+            >
+          </h2>
+          <p class="sub">
+            Meridian is the library for maps and locations on the
+            <a href="https://ember-workbench.dev/">Ember Workbench</a>. Coordinates are structural:
+            each object with <code>lat</code> and <code>lng</code> works. Thus a
+            <a href="https://ember-workbench.dev/millwork/">Millwork</a> <code>LatLng</code> value
+            fits.
+          </p>
+          <div class="win">
+            <ul class="pn p4 rel">
+              <li>
+                <a href="https://ember-workbench.dev/joinery/"
+                  ><img
+                    src="https://ember-workbench.dev/images/logos/ember-joinery.svg"
+                    alt=""
+                    width="40"
+                    height="40"
+                  /><span
+                    ><h3>Joinery</h3>
+                    <p>shadcn/ui components for Ember</p></span
+                  ></a
+                >
+              </li>
+              <li>
+                <a href="https://ember-workbench.dev/inlay/"
+                  ><img
+                    src="https://ember-workbench.dev/images/logos/inlay.svg"
+                    alt=""
+                    width="40"
+                    height="40"
+                  /><span
+                    ><h3>Inlay</h3>
+                    <p>Co-edited documents and meetings</p></span
+                  ></a
+                >
+              </li>
+              <li>
+                <a href="https://ember-workbench.dev/scribe/"
+                  ><img
+                    src="https://ember-workbench.dev/images/logos/scribe.svg"
+                    alt=""
+                    width="40"
+                    height="40"
+                  /><span
+                    ><h3>Scribe</h3>
+                    <p>Search and a command palette</p></span
+                  ></a
+                >
+              </li>
+              <li>
+                <a href="https://ember-workbench.dev/jig/"
+                  ><img
+                    src="https://ember-workbench.dev/images/logos/jig.svg"
+                    alt=""
+                    width="40"
+                    height="40"
+                  /><span
+                    ><h3>Jig</h3>
+                    <p>A component workshop inside your app</p></span
+                  ></a
+                >
+              </li>
+            </ul>
+          </div>
+          <ul class="ls">
+            <li><a href="guide/">Guide</a>: each page has live examples with their source code.</li>
+            <li>
+              <a href="stories/">Stories</a>: each component and each adapter has a story, made with
+              <a href="https://ember-workbench.dev/jig/">Jig</a>. Change the controls of a story to
+              see the result with live data.
+            </li>
+            <li><a href="https://github.com/ember-workbench/meridian">Source on GitHub</a>.</li>
+            <li>
+              <a href="https://www.npmjs.com/org/meridian-ts">Packages on npm</a>, under
+              <code>@meridian-ts</code>.
+            </li>
+            <li><a href="llms.txt">llms.txt</a>, the rules for AI coding agents.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
 
     <!-- workbench-footer: written by scripts/workbench-footer/footer.mjs; do not edit -->
     <!-- prettier-ignore -->
     <footer class="wb-footer">
 <div class="wb-inner">
 <div class="wb-row">
-<p class="wb-brand"><a class="wb-name" href="./"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="24" height="24">Meridian</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<a class="wb-name" href="./"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="30" height="30">Meridian</a>
 <ul class="wb-links">
 <li><a href="guide/">Guide</a></li>
 <li><a href="stories/">Stories</a></li>
 <li><a href="https://github.com/ember-workbench/meridian">GitHub</a></li>
 <li><a href="llms.txt">llms.txt</a></li>
 </ul>
+<a class="wb-search" data-workbench-search="footer" href="https://ember-workbench.dev/?q=" aria-label="Search all the tools"><svg viewBox="0 0 22 22" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="M14.5 14.5 20 20"/></svg><span class="wb-search-label">Search</span><span class="wb-search-key" aria-hidden="true"></span></a>
 </div>
-<div class="wb-family">
-<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
 <div class="wb-kinds">
 <div class="wb-kind"><span>Libraries</span>
 <ul class="wb-tools" data-kind="library">
@@ -1303,16 +1488,20 @@ npx @meridian-ts/cli add photon --overwrite</code></pre>
 <li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
 <li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
 <li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
-<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
 <li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/ledger/"><img src="https://ember-workbench.dev/images/logos/ledger.svg" alt="" width="16" height="16">Ledger</a></li>
+<li><a href="https://ember-workbench.dev/inlay/"><img src="https://ember-workbench.dev/images/logos/inlay.svg" alt="" width="16" height="16">Inlay</a></li>
 <li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
 <li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
 <li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
 <li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
 <li><a href="https://ember-workbench.dev/meridian/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
 <li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
 <li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
 <li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
+<li><a href="https://ember-workbench.dev/foreman/"><img src="https://ember-workbench.dev/images/logos/foreman.svg" alt="" width="16" height="16">Foreman</a></li>
+<li><a href="https://ember-workbench.dev/biscuit/"><img src="https://ember-workbench.dev/images/logos/biscuit.svg" alt="" width="16" height="16">Biscuit</a></li>
 </ul>
 </div>
 <div class="wb-kind"><span>Apps</span>
@@ -1325,23 +1514,26 @@ npx @meridian-ts/cli add photon --overwrite</code></pre>
 <div class="wb-kind"><span>Tooling</span>
 <ul class="wb-tools" data-kind="tooling">
 <li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/till/"><img src="https://ember-workbench.dev/images/logos/till.svg" alt="" width="16" height="16">Till</a></li>
+<li><a href="https://ember-workbench.dev/railyard/"><img src="https://ember-workbench.dev/images/logos/railyard.svg" alt="" width="16" height="16">Railyard</a></li>
 <li><a href="https://ember-workbench.dev/skillsaw/"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
 </ul>
 </div>
 </div>
+<div class="wb-end">
+<p class="wb-brand">MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></p>
+<p class="wb-family"><a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a></p>
+<ul class="wb-links">
+<li><a href="https://ember-workbench.dev/status/">Status</a></li>
+<li><a href="https://ember-workbench.dev/knowledge-base/">Knowledge base</a></li>
+</ul>
 </div>
 </div>
 </footer>
     <!-- /workbench-footer -->
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-jsx.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markup-templating.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-handlebars.min.js"></script>
     <script type="module">
-      // The live map of the hero. It is the plain MapLibre form of the template beside it. The
+      // The live map of the page. It is the plain MapLibre form of the template beside it. The
       // engine loads from a CDN only when the map comes near the viewport. If the load fails,
       // the page shows a message and all other content stays.
       const CDN = 'https://unpkg.com/maplibre-gl@5/dist/maplibre-gl'
@@ -1366,14 +1558,14 @@ npx @meridian-ts/cli add photon --overwrite</code></pre>
           element.replaceChildren()
           const map = new Map({
             container: element,
-            style: 'https://tiles.openfreemap.org/styles/liberty',
+            style: 'https://tiles.openfreemap.org/styles/dark',
             center: [-123.125, 49.287],
             zoom: 11.3,
             // The page scrolls with the wheel. Use the buttons, or Ctrl and the wheel.
             cooperativeGestures: true,
           })
           for (const place of places) {
-            new Marker({ color: '#be123c' }).setLngLat(place.location).addTo(map)
+            new Marker({ color: '#e0375a' }).setLngLat(place.location).addTo(map)
           }
           new Popup({ offset: 36, closeButton: false, closeOnClick: false })
             .setLngLat(places[0].location)
@@ -1408,6 +1600,16 @@ npx @meridian-ts/cli add photon --overwrite</code></pre>
         observer.observe(element)
       } else {
         load()
+      }
+
+      for (const button of document.querySelectorAll('[data-copy]')) {
+        button.addEventListener('click', async () => {
+          await navigator.clipboard.writeText(
+            document.getElementById(button.dataset.copy).textContent,
+          )
+          button.textContent = 'Copied'
+          setTimeout(() => (button.textContent = 'Copy'), 2000)
+        })
       }
     </script>
   </body>
