@@ -1,6 +1,7 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
+import { Button, Input, Label } from '@ember-joinery/ember'
 import { MeridianMap, type MoveEvent, type ViewStateInput } from '@meridian-ts/ember'
 import { demoStyle } from 'docs-app/lib/demo'
 
@@ -50,16 +51,16 @@ class Controls extends Component {
 
   <template>
     <div class="panel">
-      <label>
+      <Label>
         MAP CENTER:
-        <input
+        <Input
           type="text"
           value={{this.inputValue}}
           aria-invalid={{if this.hasError "true" "false"}}
           {{on "input" this.onChange}}
         />
-      </label>
-      <button type="button" {{on "click" this.onSubmit}}>GO</button>
+      </Label>
+      <Button @variant="outline" @size="sm" type="button" {{on "click" this.onSubmit}}>GO</Button>
       {{#if this.hasError}}<span role="alert">This is not a coordinate.</span>{{/if}}
     </div>
   </template>

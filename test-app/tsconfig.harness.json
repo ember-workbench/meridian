@@ -1,0 +1,12 @@
+{
+  "$comment": "Harness files use standard decorators, and the app's own files use legacy ones. They need a project of their own.",
+  "extends": "@harnessed-ts/core/tsconfig.json",
+  "compilerOptions": {
+    "composite": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "tests",
+    "outDir": "tmp/harness-types",
+    "skipLibCheck": true
+  },
+  "include": ["tests/**/*.harness.ts"]
+}

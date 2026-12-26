@@ -6,6 +6,7 @@ import Example from 'docs-app/components/example'
 import Functions from './functions.gts'
 import MaptilerExample from './examples/maptiler.gts'
 import source from './examples/maptiler.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const INSTALL = `pnpm add @meridian-ts/core @meridian-ts/maptiler`
 
@@ -40,20 +41,23 @@ const PROVIDER = maptiler()
   <Code @code={{CONFIG}} @lang="typescript" />
 
   <h2>Options</h2>
-  <table>
-    <thead><tr><th scope="col">Option</th><th scope="col">Function</th></tr></thead>
-    <tbody>
-      <tr><th scope="row"><code>apiKey</code></th><td>The MapTiler API key. The adapter sends it as
-          the
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Option</t.Head><t.Head
+          scope="col"
+        >Function</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Head scope="row"><code>apiKey</code></t.Head><t.Cell>The MapTiler API key. The
+          adapter sends it as the
           <code>key</code>
           query parameter. Omit it when
           <code>baseUrl</code>
-          is your proxy.</td></tr>
-      <tr><th scope="row"><code>baseUrl</code></th><td>Your proxy. The adapter then sends no key.</td></tr>
-      <tr><th scope="row"><code>fetch</code></th><td>A replacement for the global
-          <code>fetch</code>, for a test.</td></tr>
-    </tbody>
-  </table>
+          is your proxy.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>baseUrl</code></t.Head><t.Cell>Your proxy. The adapter then
+          sends no key.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>fetch</code></t.Head><t.Cell>A replacement for the global
+          <code>fetch</code>, for a test.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 
   <h2>Functions</h2>
   <Functions @provider={{PROVIDER}} />

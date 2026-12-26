@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { render } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { hash } from '@ember/helper'
 import { ember } from '@harnessed-ts/ember'
@@ -225,5 +225,62 @@ module('Harnesses | @meridian-ts/test-support', function (hooks) {
     assert.deepEqual(await steps.steps(), ['Head north 1.0 km', 'Turn left 234 m'])
     const other = DirectionsStepsHarness.named(ember(), 'Other steps', [testId('other')])
     assert.strictEqual(await other.stepCount(), 2)
+  })
+
+  test('MapHarness gives the corner of a control, and MarkerHarness the place of a marker', async function (assert) {
+    class State {
+      @tracked at: [number, number] = [0, 0]
+    }
+    const state = new State()
+    await render(
+      <template>
+        <MeridianMap
+          @mapStyle={{EMPTY_STYLE}}
+          @initialViewState={{hash lng=0 lat=0 zoom=3}}
+          style="width: 400px; height: 300px"
+          as |map|
+        >
+          <map.NavigationControl @position="bottom-left" />
+          <map.FullscreenControl @position="top-right" />
+          <map.Marker @lngLat={{state.at}} />
+        </MeridianMap>
+      </template>,
+    )
+    const map = new MapHarness(ember())
+    assert.strictEqual(await map.corner(map.navigation()), 'bottom-left')
+    assert.strictEqual(await map.corner(map.fullscreen()), 'top-right')
+    const marker = map.markers()
+    const before = await marker.position()
+    state.at = [10, 10]
+    await settled()
+    const after = await marker.position()
+    assert.true(after.x > before.x, 'east is to the right')
+    assert.true(after.y < before.y, 'north is up')
+  })
+
+  test('PlaceAutocompleteHarness reads the ARIA state of the combobox', async function (assert) {
+    const { provider } = fakeGeocoding([place('Stanley Park'), place('Stanley Cup Bar')])
+    const onSelect = () => {}
+    await render(
+      <template>
+        <PlaceAutocomplete
+          @provider={{provider}}
+          @onSelect={{onSelect}}
+          @debounce={{0}}
+          placeholder="Find"
+        />
+      </template>,
+    )
+    const search = new PlaceAutocompleteHarness(ember())
+    assert.strictEqual(await search.placeholder(), 'Find')
+    assert.strictEqual(await search.ariaAutocomplete(), 'list')
+    assert.false(await search.isListShown())
+    assert.false(await search.controlsList())
+    assert.strictEqual(await search.activeDescendant(), null)
+    await search.type('stan')
+    assert.true(await search.isListShown())
+    assert.true(await search.controlsList())
+    await search.press('ArrowDown')
+    assert.strictEqual(await search.activeDescendant(), 'Stanley Park, Testland')
   })
 })

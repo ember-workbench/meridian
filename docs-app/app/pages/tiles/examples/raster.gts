@@ -1,7 +1,7 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
-import { hash } from '@ember/helper'
+import { array, hash } from '@ember/helper'
+import { Label, Slider } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { demoStyle, OFFLINE } from 'docs-app/lib/demo'
 
@@ -12,23 +12,27 @@ const ATTRIBUTION =
 // A style with no layer: the raster tiles are the full map.
 const EMPTY = demoStyle({ version: 8, sources: {}, layers: [] })
 
+// The accessible name of the thumb of a slider.
+const thumbLabel = (name: string) => () => name
+
 export default class RasterExample extends Component {
   @tracked opacity = 1
 
-  setOpacity = (event: Event) => (this.opacity = Number((event.target as HTMLInputElement).value))
+  setOpacity = ([value = 1]: number[]) => (this.opacity = value)
 
   <template>
     <div class="panel">
-      <label>Opacity
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.05"
-          value={{this.opacity}}
-          {{on "input" this.setOpacity}}
+      <Label>Opacity
+        <Slider
+          @min={{0}}
+          @max={{1}}
+          @step={{0.05}}
+          @value={{array this.opacity}}
+          @onValueChange={{this.setOpacity}}
+          @getThumbLabel={{thumbLabel "Opacity"}}
+          style="width: 10rem"
         />
-      </label>
+      </Label>
     </div>
     <MeridianMap
       @mapStyle={{EMPTY}}

@@ -7,6 +7,7 @@ import ControlsCustom from './examples/controls-custom.gts'
 import controlsCustomSource from './examples/controls-custom.gts?raw'
 import ControlsPlugin from './examples/controls-plugin.gts'
 import controlsPluginSource from './examples/controls-plugin.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 <template>
   <p>
@@ -24,28 +25,31 @@ import controlsPluginSource from './examples/controls-plugin.gts?raw'
   <Example @title="Five controls with options" @source={{controlsBuiltInSource}}>
     <ControlsBuiltIn />
   </Example>
-  <table>
-    <thead><tr><th scope="col">Component</th><th scope="col">Options, as arguments</th></tr></thead>
-    <tbody>
-      <tr><td><code>map.NavigationControl</code></td><td><code>@showCompass</code>,
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Component</t.Head><t.Head scope="col">Options, as arguments</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>map.NavigationControl</code></t.Cell><t.Cell><code>@showCompass</code>,
           <code>@showZoom</code>,
-          <code>@visualizePitch</code></td></tr>
-      <tr><td><code>map.GeolocateControl</code></td><td><code>@positionOptions</code>,
+          <code>@visualizePitch</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>map.GeolocateControl</code></t.Cell><t.Cell><code
+          >@positionOptions</code>,
           <code>@fitBoundsOptions</code>,
           <code>@trackUserLocation</code>,
           <code>@showAccuracyCircle</code>,
-          <code>@showUserLocation</code></td></tr>
-      <tr><td><code>map.FullscreenControl</code></td><td><code>@container</code></td></tr>
-      <tr><td><code>map.ScaleControl</code></td><td><code>@maxWidth</code>,
-          <code>@unit</code></td></tr>
-      <tr><td><code>map.AttributionControl</code></td><td><code>@compact</code>,
-          <code>@customAttribution</code></td></tr>
-      <tr><td><code>map.TerrainControl</code></td><td><code>@source</code>,
-          <code>@exaggeration</code></td></tr>
-      <tr><td><code>map.GlobeControl</code></td><td>No options</td></tr>
-      <tr><td><code>map.LogoControl</code></td><td><code>@compact</code></td></tr>
-    </tbody>
-  </table>
+          <code>@showUserLocation</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>map.FullscreenControl</code></t.Cell><t.Cell><code
+          >@container</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>map.ScaleControl</code></t.Cell><t.Cell><code>@maxWidth</code>,
+          <code>@unit</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>map.AttributionControl</code></t.Cell><t.Cell><code>@compact</code>,
+          <code>@customAttribution</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>map.TerrainControl</code></t.Cell><t.Cell><code>@source</code>,
+          <code>@exaggeration</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>map.GlobeControl</code></t.Cell><t.Cell>No options</t.Cell></t.Row>
+      <t.Row><t.Cell><code>map.LogoControl</code></t.Cell><t.Cell><code
+          >@compact</code></t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <p>
     The map adds an attribution control by default. To replace it with
     <code>&lt;map.AttributionControl&gt;</code>, set

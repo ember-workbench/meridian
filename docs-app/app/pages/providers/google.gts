@@ -6,6 +6,7 @@ import Example from 'docs-app/components/example'
 import Functions from './functions.gts'
 import GoogleExample from './examples/google.gts'
 import source from './examples/google.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const INSTALL = `pnpm add @meridian-ts/core @meridian-ts/google`
 
@@ -42,34 +43,40 @@ const Setup = <template>
   <Code @code={{CONFIG}} @lang="typescript" />
 
   <h2>Options</h2>
-  <table>
-    <thead><tr><th scope="col">Option</th><th scope="col">Function</th></tr></thead>
-    <tbody>
-      <tr><th scope="row"><code>apiKey</code></th><td>The Google Maps Platform API key.</td></tr>
-      <tr><th scope="row"><code>baseUrl</code></th><td>Your proxy. The adapter then sends no key.</td></tr>
-      <tr><th scope="row"><code>fetch</code></th><td>A replacement for the global
-          <code>fetch</code>, for a test.</td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Option</t.Head><t.Head
+          scope="col"
+        >Function</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Head scope="row"><code>apiKey</code></t.Head><t.Cell>The Google Maps Platform API
+          key.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>baseUrl</code></t.Head><t.Cell>Your proxy. The adapter then
+          sends no key.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>fetch</code></t.Head><t.Cell>A replacement for the global
+          <code>fetch</code>, for a test.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 </template>
 
 const Services = <template>
   <h2>Functions</h2>
   <Functions @provider={{PROVIDER}} />
-  <table>
-    <thead><tr><th scope="col">Function</th><th scope="col">Google service</th></tr></thead>
-    <tbody>
-      <tr><td><code>geocoding.forward</code>, <code>geocoding.reverse</code></td><td>Geocoding API</td></tr>
-      <tr><td><code>places.search</code>,
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Function</t.Head><t.Head scope="col">Google service</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>geocoding.forward</code>, <code>geocoding.reverse</code></t.Cell><t.Cell
+        >Geocoding API</t.Cell></t.Row>
+      <t.Row><t.Cell><code>places.search</code>,
           <code>places.nearby</code>,
-          <code>places.details</code></td><td>Places API (New)</td></tr>
-      <tr><td><code>routing.directions</code>, <code>routing.matrix</code></td><td>Routes API</td></tr>
-      <tr><td><code>elevation.at</code></td><td>Elevation API</td></tr>
-      <tr><td><code>timezone.at</code></td><td>Time Zone API</td></tr>
-      <tr><td><code>staticMap.url</code></td><td>Maps Static API</td></tr>
-      <tr><td><code>ipLocation.locate</code></td><td>Geolocation API</td></tr>
-    </tbody>
-  </table>
+          <code>places.details</code></t.Cell><t.Cell>Places API (New)</t.Cell></t.Row>
+      <t.Row><t.Cell><code>routing.directions</code>, <code>routing.matrix</code></t.Cell><t.Cell
+        >Routes API</t.Cell></t.Row>
+      <t.Row><t.Cell><code>elevation.at</code></t.Cell><t.Cell>Elevation API</t.Cell></t.Row>
+      <t.Row><t.Cell><code>timezone.at</code></t.Cell><t.Cell>Time Zone API</t.Cell></t.Row>
+      <t.Row><t.Cell><code>staticMap.url</code></t.Cell><t.Cell>Maps Static API</t.Cell></t.Row>
+      <t.Row><t.Cell><code>ipLocation.locate</code></t.Cell><t.Cell>Geolocation API</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 </template>
 
 const Limits = <template>

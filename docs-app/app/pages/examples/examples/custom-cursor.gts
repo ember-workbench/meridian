@@ -1,8 +1,8 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
 import { fn, get, hash } from '@ember/helper'
 import type { Map as MapLibreMap, MapGeoJSONFeature, MapMouseEvent } from 'maplibre-gl'
+import { Checkbox, Label } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { demoStyle } from 'docs-app/lib/demo'
 
@@ -40,8 +40,8 @@ export default class CustomCursor extends Component {
 
   onLoad = (map: MapLibreMap) => (this.map = map)
 
-  toggleLayer = (name: Category, event: Event) => {
-    this.categories = { ...this.categories, [name]: (event.target as HTMLInputElement).checked }
+  toggleLayer = (name: Category, checked: boolean | 'indeterminate') => {
+    this.categories = { ...this.categories, [name]: checked === true }
   }
 
   get interactiveLayerIds(): string[] {
@@ -68,14 +68,13 @@ export default class CustomCursor extends Component {
     <div class="panel">
       <span>Clickable layers</span>
       {{#each NAMES as |name|}}
-        <label>
-          <input
-            type="checkbox"
-            checked={{get this.categories name}}
-            {{on "change" (fn this.toggleLayer name)}}
+        <Label>
+          <Checkbox
+            @checked={{get this.categories name}}
+            @onCheckedChange={{fn this.toggleLayer name}}
           />
           {{name}}
-        </label>
+        </Label>
       {{/each}}
       <span role="status">{{this.clicked}}</span>
     </div>

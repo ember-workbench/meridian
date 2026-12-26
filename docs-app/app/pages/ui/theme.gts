@@ -4,6 +4,7 @@ import Code from 'docs-app/components/code'
 import Example from 'docs-app/components/example'
 import Theme from './examples/theme.gts'
 import source from './examples/theme.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const IMPORT = `// app/app.ts
 import '@meridian-ts/ember/theme.css'`
@@ -85,26 +86,26 @@ const PROPERTIES = [
   </p>
 
   <h2>The custom properties</h2>
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Property</th>
-        <th scope="col">Light value</th>
-        <th scope="col">Dark value</th>
-        <th scope="col">Use</th>
-      </tr>
-    </thead>
-    <tbody>
+  <Table as |t|>
+    <t.Header>
+      <t.Row>
+        <t.Head scope="col">Property</t.Head>
+        <t.Head scope="col">Light value</t.Head>
+        <t.Head scope="col">Dark value</t.Head>
+        <t.Head scope="col">Use</t.Head>
+      </t.Row>
+    </t.Header>
+    <t.Body>
       {{#each PROPERTIES as |property|}}
-        <tr>
-          <th scope="row"><code>{{property.name}}</code></th>
-          <td><code>{{property.light}}</code></td>
-          <td>{{#if property.dark}}<code>{{property.dark}}</code>{{else}}The same{{/if}}</td>
-          <td>{{property.use}}</td>
-        </tr>
+        <t.Row>
+          <t.Head scope="row"><code>{{property.name}}</code></t.Head>
+          <t.Cell><code>{{property.light}}</code></t.Cell>
+          <t.Cell>{{#if property.dark}}<code>{{property.dark}}</code>{{else}}The same{{/if}}</t.Cell>
+          <t.Cell>{{property.use}}</t.Cell>
+        </t.Row>
       {{/each}}
-    </tbody>
-  </table>
+    </t.Body>
+  </Table>
 
   <h2>Change the look</h2>
   <p>

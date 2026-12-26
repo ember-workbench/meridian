@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn, hash } from '@ember/helper'
 import type { Map as MapLibreMap } from 'maplibre-gl'
+import { Button } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 
@@ -26,16 +27,20 @@ export default class Instance extends Component {
     >
       <map.Control @position="top-left">
         <div class="maplibregl-ctrl-group">
-          <button
+          <Button
+            @variant="ghost"
+            @size="sm"
             type="button"
             style="width: auto; padding: 0 10px"
             {{on "click" (fn this.rotate map.instance)}}
-          >Rotate</button>
-          <button
+          >Rotate</Button>
+          <Button
+            @variant="ghost"
+            @size="sm"
             type="button"
             style="width: auto; padding: 0 10px"
             {{on "click" (fn this.countFeatures map.instance)}}
-          >Count the features{{this.total}}</button>
+          >Count the features{{this.total}}</Button>
         </div>
       </map.Control>
     </MeridianMap>

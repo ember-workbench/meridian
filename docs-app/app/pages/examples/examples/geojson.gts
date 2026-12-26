@@ -1,10 +1,10 @@
 import Component from '@glimmer/component'
 import { cached, tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
-import { get, hash } from '@ember/helper'
+import { array, get, hash } from '@ember/helper'
 import { htmlSafe } from '@ember/template'
 import type { Feature, FeatureCollection } from 'geojson'
 import type { ExpressionSpecification, MapLayerMouseEvent } from 'maplibre-gl'
+import { Label, Slider } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { demoStyle, OFFLINE } from 'docs-app/lib/demo'
 
@@ -77,6 +77,9 @@ const TOOLTIP =
 
 const percentile = (value: string | number | undefined) => (Number(value) / 8) * 100
 
+// The accessible name of the thumb of a slider.
+const thumbLabel = (name: string) => () => name
+
 export default class Geojson extends Component {
   @tracked year = 2015
   @tracked allData: FeatureCollection | null = null
@@ -106,7 +109,7 @@ export default class Geojson extends Component {
 
   onLeave = () => (this.hoverInfo = null)
 
-  setYear = (event: Event) => (this.year = Number((event.target as HTMLInputElement).value))
+  setYear = ([year]: number[]) => (this.year = year!)
 
   @cached
   get data() {
@@ -127,17 +130,18 @@ export default class Geojson extends Component {
   <template>
     <div class="panel">
       <span>Median household income by state in year <b>{{this.year}}</b>.</span>
-      <label>
+      <Label>
         Year
-        <input
-          type="range"
-          value={{this.year}}
-          min="1995"
-          max="2015"
-          step="1"
-          {{on "input" this.setYear}}
+        <Slider
+          @value={{array this.year}}
+          @min={{1995}}
+          @max={{2015}}
+          @step={{1}}
+          @onValueChange={{this.setYear}}
+          @getThumbLabel={{thumbLabel "Year"}}
+          style="width: 10rem"
         />
-      </label>
+      </Label>
     </div>
     <MeridianMap
       @initialViewState={{hash latitude=40 longitude=-100 zoom=3}}

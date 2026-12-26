@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn, hash } from '@ember/helper'
+import { Button } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { Draw, type DrawFeature } from '@meridian-ts/draw'
 import { MAP_STYLE } from 'docs-app/lib/demo'
@@ -38,6 +39,8 @@ const START: DrawFeature[] = [
 ]
 
 const pressed = (current: string, mode: string) => (current === mode ? 'true' : 'false')
+// The button of the current mode has the filled look.
+const variant = (current: string, mode: string) => (current === mode ? 'default' : 'outline')
 
 export default class DrawExample extends Component {
   @tracked mode = 'select'
@@ -57,11 +60,13 @@ export default class DrawExample extends Component {
   <template>
     <div class="panel" role="group" aria-label="Draw mode">
       {{#each MODES as |item|}}
-        <button
+        <Button
+          @variant={{variant this.mode item.mode}}
+          @size="sm"
           type="button"
           aria-pressed={{pressed this.mode item.mode}}
           {{on "click" (fn this.setMode item.mode)}}
-        >{{item.label}}</button>
+        >{{item.label}}</Button>
       {{/each}}
       <span role="status">
         {{this.features.length}}
@@ -84,7 +89,12 @@ export default class DrawExample extends Component {
         as |draw|
       >
         <map.Control @position="top-left">
-          <button type="button" {{on "click" draw.clear}}>Clear</button>
+          <Button
+            @variant="outline"
+            @size="sm"
+            type="button"
+            {{on "click" draw.clear}}
+          >Clear</Button>
         </map.Control>
       </Draw>
       <map.NavigationControl @position="top-right" />

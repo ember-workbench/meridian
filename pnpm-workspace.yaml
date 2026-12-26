@@ -13,6 +13,7 @@ minimumReleaseAgeExclude:
   - '@jig-ts/test@0.2.0'
   - '@jig-ts/vite@0.2.0'
   - '@jig-ts/harnessed@0.2.0'
+  - '@ember-formwright/ember@4.1.0'
 
 # The Ember 6.12 run inserts `ember-source: ~6.12.0` directly under `overrides:`, so the
 # packages and the test app agree on one ember-source. Keep `overrides:` a top-level key with

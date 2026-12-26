@@ -6,6 +6,7 @@ import LayerEvents from './examples/layer-events.gts'
 import layerEventsSource from './examples/layer-events.gts?raw'
 import Cursor from './examples/cursor.gts'
 import cursorSource from './examples/cursor.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 // Argument, MapLibre event. The camera events are in a different table.
 const POINTER = [
@@ -79,14 +80,17 @@ const LAYER = [
 
   <h3>Pointer and touch events</h3>
   <p>The event has <code>lngLat</code> and <code>point</code>.</p>
-  <table>
-    <thead><tr><th scope="col">Argument</th><th scope="col">MapLibre event</th></tr></thead>
-    <tbody>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Argument</t.Head><t.Head scope="col">MapLibre event</t.Head></t.Row></t.Header>
+    <t.Body>
       {{#each POINTER as |row|}}
-        <tr><td><code>{{get row 0}}</code></td><td><code>{{get row 1}}</code></td></tr>
+        <t.Row><t.Cell><code>{{get row 0}}</code></t.Cell><t.Cell><code>{{get
+                row
+                1
+              }}</code></t.Cell></t.Row>
       {{/each}}
-    </tbody>
-  </table>
+    </t.Body>
+  </Table>
 
   <h3>Camera events</h3>
   <p>
@@ -94,27 +98,33 @@ const LAYER = [
     <code>viewState</code>
     to each of these events: the camera at that moment.
   </p>
-  <table>
-    <thead><tr><th scope="col">Argument</th><th scope="col">MapLibre event</th></tr></thead>
-    <tbody>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Argument</t.Head><t.Head scope="col">MapLibre event</t.Head></t.Row></t.Header>
+    <t.Body>
       {{#each CAMERA as |row|}}
-        <tr><td><code>{{get row 0}}</code></td><td><code>{{get row 1}}</code></td></tr>
+        <t.Row><t.Cell><code>{{get row 0}}</code></t.Cell><t.Cell><code>{{get
+                row
+                1
+              }}</code></t.Cell></t.Row>
       {{/each}}
-    </tbody>
-  </table>
+    </t.Body>
+  </Table>
 
   <h3>Other events</h3>
-  <table>
-    <thead><tr><th scope="col">Argument</th><th scope="col">MapLibre event</th></tr></thead>
-    <tbody>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Argument</t.Head><t.Head scope="col">MapLibre event</t.Head></t.Row></t.Header>
+    <t.Body>
       {{#each OTHER as |row|}}
-        <tr><td><code>{{get row 0}}</code></td><td><code>{{get row 1}}</code></td></tr>
+        <t.Row><t.Cell><code>{{get row 0}}</code></t.Cell><t.Cell><code>{{get
+                row
+                1
+              }}</code></t.Cell></t.Row>
       {{/each}}
-      <tr><td><code>@onLoad</code></td><td><code>style.load</code>, the first time. The handler gets
-          the map instance.</td></tr>
-      <tr><td><code>@onRemove</code></td><td><code>remove</code></td></tr>
-    </tbody>
-  </table>
+      <t.Row><t.Cell><code>@onLoad</code></t.Cell><t.Cell><code>style.load</code>, the first time.
+          The handler gets the map instance.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>@onRemove</code></t.Cell><t.Cell><code>remove</code></t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <p>
     With no
     <code>@onError</code>, Meridian writes each map error to the console.
@@ -129,14 +139,17 @@ const LAYER = [
   <Example @title="Click and hover on a layer" @source={{layerEventsSource}}>
     <LayerEvents />
   </Example>
-  <table>
-    <thead><tr><th scope="col">Argument</th><th scope="col">MapLibre event</th></tr></thead>
-    <tbody>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Argument</t.Head><t.Head scope="col">MapLibre event</t.Head></t.Row></t.Header>
+    <t.Body>
       {{#each LAYER as |row|}}
-        <tr><td><code>{{get row 0}}</code></td><td><code>{{get row 1}}</code></td></tr>
+        <t.Row><t.Cell><code>{{get row 0}}</code></t.Cell><t.Cell><code>{{get
+                row
+                1
+              }}</code></t.Cell></t.Row>
       {{/each}}
-    </tbody>
-  </table>
+    </t.Body>
+  </Table>
 
   <h2>The cursor</h2>
   <p>

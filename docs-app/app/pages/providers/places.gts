@@ -2,6 +2,7 @@ import Code from 'docs-app/components/code'
 import Example from 'docs-app/components/example'
 import Places from './examples/places.gts'
 import placesSource from './examples/places.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const CALLS = `// Places that match the text.
 const cafes = await meridian.places.search('coffee', {
@@ -32,32 +33,32 @@ const place = await meridian.places.details(cafes[0].id)`
     <code>Place</code>.
   </p>
   <Code @code={{CALLS}} @lang="typescript" />
-  <table>
-    <thead>
-      <tr><th scope="col">Function</th><th scope="col">Options</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row"><code>search(text, options)</code></th>
-        <td>The options of
+  <Table as |t|>
+    <t.Header>
+      <t.Row><t.Head scope="col">Function</t.Head><t.Head scope="col">Options</t.Head></t.Row>
+    </t.Header>
+    <t.Body>
+      <t.Row>
+        <t.Head scope="row"><code>search(text, options)</code></t.Head>
+        <t.Cell>The options of
           <code>geocoding.forward</code>, and
-          <code>categories</code></td>
-      </tr>
-      <tr>
-        <th scope="row"><code>nearby(lngLat, options)</code></th>
-        <td><code>radius</code>
+          <code>categories</code></t.Cell>
+      </t.Row>
+      <t.Row>
+        <t.Head scope="row"><code>nearby(lngLat, options)</code></t.Head>
+        <t.Cell><code>radius</code>
           in metres,
           <code>categories</code>,
           <code>limit</code>,
           <code>language</code>,
-          <code>signal</code></td>
-      </tr>
-      <tr>
-        <th scope="row"><code>details(id, options)</code></th>
-        <td><code>language</code>, <code>signal</code></td>
-      </tr>
-    </tbody>
-  </table>
+          <code>signal</code></t.Cell>
+      </t.Row>
+      <t.Row>
+        <t.Head scope="row"><code>details(id, options)</code></t.Head>
+        <t.Cell><code>language</code>, <code>signal</code></t.Cell>
+      </t.Row>
+    </t.Body>
+  </Table>
 
   <h2>Rules</h2>
   <ul>

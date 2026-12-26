@@ -1,8 +1,8 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
-import { hash } from '@ember/helper'
+import { array, hash } from '@ember/helper'
 import type { Map as MapLibreMap } from 'maplibre-gl'
+import { Checkbox, Label, Slider } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { Deck, type HexBin } from '@meridian-ts/deck'
 import { MAP_STYLE } from 'docs-app/lib/demo'
@@ -40,6 +40,9 @@ function makePoints(count: number): Point[] {
 
 const POINTS = makePoints(5000)
 
+// The accessible name of the thumb of a slider.
+const thumbLabel = (name: string) => () => name
+
 export default class HexagonsExample extends Component {
   @tracked automatic = true
   @tracked fixed = 7
@@ -53,10 +56,10 @@ export default class HexagonsExample extends Component {
   }
 
   setMap = (map: MapLibreMap) => (this.map = map)
-  setAutomatic = (event: Event) => (this.automatic = (event.target as HTMLInputElement).checked)
-  setFixed = (event: Event) => (this.fixed = Number((event.target as HTMLInputElement).value))
-  setExtruded = (event: Event) => {
-    this.extruded = (event.target as HTMLInputElement).checked
+  setAutomatic = (checked: boolean | 'indeterminate') => (this.automatic = checked === true)
+  setFixed = ([fixed]: number[]) => (this.fixed = fixed!)
+  setExtruded = (checked: boolean | 'indeterminate') => {
+    this.extruded = checked === true
     // Columns need a camera with a pitch.
     this.map?.easeTo({ pitch: this.extruded ? 50 : 0 })
   }
@@ -65,25 +68,26 @@ export default class HexagonsExample extends Component {
 
   <template>
     <div class="panel">
-      <label>
-        <input type="checkbox" checked={{this.automatic}} {{on "change" this.setAutomatic}} />
+      <Label>
+        <Checkbox @checked={{this.automatic}} @onCheckedChange={{this.setAutomatic}} />
         Resolution from the zoom
-      </label>
-      <label>Fixed resolution
+      </Label>
+      <Label>Fixed resolution
         {{this.fixed}}
-        <input
-          type="range"
-          min="4"
-          max="10"
-          value={{this.fixed}}
-          disabled={{this.automatic}}
-          {{on "input" this.setFixed}}
+        <Slider
+          @min={{4}}
+          @max={{10}}
+          @value={{array this.fixed}}
+          @disabled={{this.automatic}}
+          @onValueChange={{this.setFixed}}
+          @getThumbLabel={{thumbLabel "Fixed resolution"}}
+          style="width: 10rem"
         />
-      </label>
-      <label>
-        <input type="checkbox" checked={{this.extruded}} {{on "change" this.setExtruded}} />
+      </Label>
+      <Label>
+        <Checkbox @checked={{this.extruded}} @onCheckedChange={{this.setExtruded}} />
         3D columns
-      </label>
+      </Label>
       <span role="status">
         {{#if this.picked}}
           Cell

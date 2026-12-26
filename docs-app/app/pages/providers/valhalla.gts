@@ -6,6 +6,7 @@ import Example from 'docs-app/components/example'
 import Functions from './functions.gts'
 import ValhallaExample from './examples/valhalla.gts'
 import source from './examples/valhalla.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const INSTALL = `pnpm add @meridian-ts/core @meridian-ts/valhalla`
 
@@ -37,17 +38,19 @@ const PROVIDER = valhalla()
   <Code @code={{CONFIG}} @lang="typescript" />
 
   <h2>Options</h2>
-  <table>
-    <thead><tr><th scope="col">Option</th><th scope="col">Function</th></tr></thead>
-    <tbody>
-      <tr><th scope="row"><code>url</code></th><td>The root URL of your Valhalla server. The default
-          is the public demo server,
-          <code>https://valhalla1.openstreetmap.de</code>. Use the demo server only for tests.</td></tr>
-      <tr><th scope="row"><code>baseUrl</code></th><td>Your proxy.</td></tr>
-      <tr><th scope="row"><code>fetch</code></th><td>A replacement for the global
-          <code>fetch</code>, for a test.</td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Option</t.Head><t.Head
+          scope="col"
+        >Function</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Head scope="row"><code>url</code></t.Head><t.Cell>The root URL of your Valhalla
+          server. The default is the public demo server,
+          <code>https://valhalla1.openstreetmap.de</code>. Use the demo server only for tests.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>baseUrl</code></t.Head><t.Cell>Your proxy.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>fetch</code></t.Head><t.Cell>A replacement for the global
+          <code>fetch</code>, for a test.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 
   <h2>Functions</h2>
   <Functions @provider={{PROVIDER}} />

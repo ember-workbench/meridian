@@ -8,6 +8,7 @@ import Errors from './examples/errors.gts'
 import errorsSource from './examples/errors.gts?raw'
 import Coordinates from './examples/coordinates.gts'
 import coordinatesSource from './examples/coordinates.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const CONFIG = `// app/meridian.ts
 import { defineMeridian } from '@meridian-ts/core'
@@ -122,35 +123,37 @@ const ErrorHandling = <template>
     is
     <code>staticMap.url</code>: it is synchronous, so it throws.
   </p>
-  <table>
-    <thead>
-      <tr><th scope="col">Error</th><th scope="col">Cause</th><th scope="col">Properties</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row"><code>MeridianConfigError</code></th>
-        <td>The configuration has no provider for the capability.</td>
-        <td><code>message</code></td>
-      </tr>
-      <tr>
-        <th scope="row"><code>UnsupportedCapabilityError</code></th>
-        <td>The configured provider does not have the function.</td>
-        <td><code>provider</code>, <code>capability</code></td>
-      </tr>
-      <tr>
-        <th scope="row"><code>ProviderError</code></th>
-        <td>The provider gave an HTTP error, or a body that is not the documented response.</td>
-        <td><code>provider</code>, <code>status</code>, <code>body</code></td>
-      </tr>
-      <tr>
-        <th scope="row"><code>MeridianError</code></th>
-        <td>An argument is not valid. A value is not a coordinate, or an id or a style can change
-          the path of the URL. Or the request failed before a response came. The message then has
-          the URL without its query.</td>
-        <td><code>message</code></td>
-      </tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header>
+      <t.Row><t.Head scope="col">Error</t.Head><t.Head scope="col">Cause</t.Head><t.Head
+          scope="col"
+        >Properties</t.Head></t.Row>
+    </t.Header>
+    <t.Body>
+      <t.Row>
+        <t.Head scope="row"><code>MeridianConfigError</code></t.Head>
+        <t.Cell>The configuration has no provider for the capability.</t.Cell>
+        <t.Cell><code>message</code></t.Cell>
+      </t.Row>
+      <t.Row>
+        <t.Head scope="row"><code>UnsupportedCapabilityError</code></t.Head>
+        <t.Cell>The configured provider does not have the function.</t.Cell>
+        <t.Cell><code>provider</code>, <code>capability</code></t.Cell>
+      </t.Row>
+      <t.Row>
+        <t.Head scope="row"><code>ProviderError</code></t.Head>
+        <t.Cell>The provider gave an HTTP error, or a body that is not the documented response.</t.Cell>
+        <t.Cell><code>provider</code>, <code>status</code>, <code>body</code></t.Cell>
+      </t.Row>
+      <t.Row>
+        <t.Head scope="row"><code>MeridianError</code></t.Head>
+        <t.Cell>An argument is not valid. A value is not a coordinate, or an id or a style can
+          change the path of the URL. Or the request failed before a response came. The message then
+          has the URL without its query.</t.Cell>
+        <t.Cell><code>message</code></t.Cell>
+      </t.Row>
+    </t.Body>
+  </Table>
   <Example @title="The errors" @source={{errorsSource}} @map={{false}}><Errors /></Example>
   <Code @code={{CATCH}} @lang="typescript" />
 </template>

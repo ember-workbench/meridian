@@ -11,6 +11,7 @@ import {
   query,
 } from '@meridian-ts/ember'
 import { valhalla } from '@meridian-ts/valhalla'
+import { Button } from '@ember-joinery/ember'
 import { htmlSafe } from '@ember/template'
 import { MAP_STYLE, OFFLINE } from 'docs-app/lib/demo'
 import { KEYLESS } from 'docs-app/pages/providers/recorded'
@@ -112,7 +113,9 @@ export default class DeliveryTracker extends Component {
           Loading…
         {{/if}}
       </span>
-      <button type="button" {{on "click" this.restart}}>Start again</button>
+      <Button @variant="outline" @size="sm" type="button" {{on "click" this.restart}}>
+        Start again
+      </Button>
     </div>
     <div class="split" style="--split: minmax(0, 1fr) 17rem">
       <MeridianMap

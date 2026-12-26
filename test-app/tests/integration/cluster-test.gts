@@ -1,7 +1,9 @@
 import { module, test } from 'qunit'
 import { render, settled } from '@ember/test-helpers'
 import { hash } from '@ember/helper'
+import { ember } from '@harnessed-ts/ember'
 import { MeridianMap } from '@meridian-ts/ember'
+import { Probe } from 'test-app/tests/helpers/probe.harness'
 import { capture, EMPTY_STYLE, idle, setupRenderingTest } from 'test-app/tests/helpers'
 
 const feature = (lng: number, lat: number, name: string) => ({
@@ -39,12 +41,12 @@ module('Integration | Cluster', function (hooks) {
             <cluster.Layer @id="cluster-dots" @type="circle" />
             {{#each cluster.clusters as |item|}}
               <map.Marker @lngLat={{item.location}}>
-                <span data-test-cluster>{{item.count}}</span>
+                <span data-testid="cluster">{{item.count}}</span>
               </map.Marker>
             {{/each}}
             {{#each cluster.points as |point|}}
               <map.Marker @lngLat={{point.location}}>
-                <span data-test-point>{{point.properties.name}}</span>
+                <span data-testid="point">{{point.properties.name}}</span>
               </map.Marker>
             {{/each}}
           </map.Cluster>
@@ -53,10 +55,12 @@ module('Integration | Cluster', function (hooks) {
     )
     await idle(c.map)
     await settled()
-    assert.dom('[data-test-cluster]').exists({ count: 1 })
-    assert.dom('[data-test-cluster]').hasText('3')
-    assert.dom('[data-test-point]').exists({ count: 1 })
-    assert.dom('[data-test-point]').hasText('far')
+    const cluster = Probe.at(ember(), 'cluster')
+    const point = Probe.at(ember(), 'point')
+    await cluster.count().should.equal(1)
+    await cluster.text().should.equal('3')
+    await point.count().should.equal(1)
+    await point.text().should.equal('far')
     assert.strictEqual(c.map.getLayer('cluster-dots')?.source, 'stops')
   })
 

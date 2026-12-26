@@ -9,6 +9,7 @@ import { valhalla } from '@meridian-ts/valhalla'
 import { htmlSafe } from '@ember/template'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 import { KEYLESS } from 'docs-app/pages/providers/recorded'
+import { Button } from '@ember-joinery/ember'
 
 // `KEYLESS.valhalla` is `{}` in the browser, so the example calls the public demo server.
 const meridian = defineMeridian({ routing: valhalla(KEYLESS.valhalla) })
@@ -38,7 +39,8 @@ export default class DirectionsClicks extends Component {
 
   <template>
     <div class="panel">
-      <button type="button" {{on "click" this.clear}}>Remove the waypoints</button>
+      <Button @variant="outline" @size="sm" type="button" {{on "click" this.clear}}>Remove the
+        waypoints</Button>
       <span role="status">
         {{this.waypoints.length}}
         waypoints. Click the map to add one.
@@ -66,7 +68,9 @@ export default class DirectionsClicks extends Component {
           {{#if d.route}}
             <div style={{BOX}}>
               {{#each d.routes as |route index|}}
-                <button
+                <Button
+                  @variant="outline"
+                  @size="sm"
                   type="button"
                   aria-pressed={{isSelected d.selectedIndex index}}
                   {{on "click" (fn d.select index)}}
@@ -75,7 +79,7 @@ export default class DirectionsClicks extends Component {
                   {{number index}}:
                   {{formatDistance route.distance}},
                   {{formatDuration route.duration}}
-                </button>
+                </Button>
               {{/each}}
               <DirectionsSteps @route={{d.route}} as |step|>
                 {{step.instruction}}

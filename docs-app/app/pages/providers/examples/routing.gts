@@ -8,6 +8,7 @@ import { formatDistance, formatDuration, MeridianMap, query } from '@meridian-ts
 import { valhalla } from '@meridian-ts/valhalla'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 import { KEYLESS } from 'docs-app/pages/providers/recorded'
+import { Label, NativeSelect } from '@ember-joinery/ember'
 
 // `KEYLESS.valhalla` is `{}` in the browser, so the example calls the public demo server.
 const meridian = defineMeridian({ routing: valhalla(KEYLESS.valhalla) })
@@ -43,13 +44,13 @@ export default class RoutingExample extends Component {
 
   <template>
     <div class="panel">
-      <label>Mode
-        <select {{on "change" this.setMode}}>
+      <Label>Mode
+        <NativeSelect @size="sm" {{on "change" this.setMode}} as |s|>
           {{#each MODES as |mode|}}
-            <option value={{mode}} selected={{this.isMode mode}}>{{mode}}</option>
+            <s.Option @value={{mode}} selected={{this.isMode mode}}>{{mode}}</s.Option>
           {{/each}}
-        </select>
-      </label>
+        </NativeSelect>
+      </Label>
       <span role="status">
         {{#if this.route}}
           {{formatDistance this.route.distance}},

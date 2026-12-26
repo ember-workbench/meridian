@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { on } from '@ember/modifier'
 import { fn, hash } from '@ember/helper'
 import type { Map as MapLibreMap } from 'maplibre-gl'
+import { Button } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 
@@ -17,11 +18,13 @@ export default class ControlsCustom extends Component {
       {{! The block is the control. The class gives it the look of a MapLibre button group. }}
       <map.Control @position="top-left">
         <div class="maplibregl-ctrl-group">
-          <button
+          <Button
+            @variant="ghost"
+            @size="sm"
             type="button"
             style="width: auto; padding: 0 10px"
             {{on "click" (fn this.home map.instance)}}
-          >Go to the start</button>
+          >Go to the start</Button>
         </div>
       </map.Control>
     </MeridianMap>

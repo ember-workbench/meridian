@@ -4,6 +4,7 @@ import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
 import { MeridianMap } from '@meridian-ts/ember'
 import { MAP_STYLE } from 'docs-app/lib/demo'
+import { Button, Input, Label } from '@ember-joinery/ember'
 
 const PARKS = {
   type: 'FeatureCollection' as const,
@@ -27,10 +28,10 @@ export default class TemplateIsState extends Component {
 
   <template>
     <div class="panel">
-      <button type="button" {{on "click" this.toggle}}>
+      <Button @variant="outline" @size="sm" type="button" {{on "click" this.toggle}}>
         {{if this.show "Remove the layer" "Add the layer"}}
-      </button>
-      <label>Color <input type="color" value={{this.color}} {{on "input" this.setColor}} /></label>
+      </Button>
+      <Label>Color <Input type="color" value={{this.color}} {{on "input" this.setColor}} /></Label>
     </div>
     <MeridianMap
       @mapStyle={{MAP_STYLE}}

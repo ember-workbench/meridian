@@ -13,6 +13,7 @@ import {
 import { valhalla } from '@meridian-ts/valhalla'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 import { KEYLESS } from 'docs-app/pages/providers/recorded'
+import { Label, NativeSelect } from '@ember-joinery/ember'
 
 // `KEYLESS.valhalla` is `{}` in the browser, so the example calls the public demo server.
 const meridian = defineMeridian({ routing: valhalla(KEYLESS.valhalla) })
@@ -44,13 +45,13 @@ export default class DirectionsEmbed extends Component {
       {{! A keyboard user can scroll the list, so it has a tab stop and a name. }}
       <section class="embed__side" tabindex="0" aria-label="Route">
         <p><strong>Robson Square to Science World</strong></p>
-        <label>Mode
-          <select {{on "change" this.setMode}}>
+        <Label>Mode
+          <NativeSelect @size="sm" {{on "change" this.setMode}} as |s|>
             {{#each MODES as |mode|}}
-              <option value={{mode}} selected={{this.isMode mode}}>{{mode}}</option>
+              <s.Option @value={{mode}} selected={{this.isMode mode}}>{{mode}}</s.Option>
             {{/each}}
-          </select>
-        </label>
+          </NativeSelect>
+        </Label>
         {{#if this.routes.error}}
           <p role="alert">The provider gave no route. Try again later.</p>
         {{else if this.route}}

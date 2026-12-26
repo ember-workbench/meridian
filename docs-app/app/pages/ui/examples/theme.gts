@@ -1,9 +1,11 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
+import { array } from '@ember/helper'
 import { htmlSafe } from '@ember/template'
 import type { Place, Route } from '@meridian-ts/core'
 import { DirectionsSteps, PlaceAutocomplete } from '@meridian-ts/ember'
+import { Checkbox, Input, Label, Slider } from '@ember-joinery/ember'
 
 // The dark values of `theme.css`, for a parent element.
 const DARK =
@@ -19,6 +21,9 @@ const PLACES: Place[] = ['Stanley Park', 'Stanley Park Seawall', 'Stanley Park P
     raw: null,
   }),
 )
+// The accessible name of the thumb of a slider.
+const thumbLabel = (name: string) => () => name
+
 const search = async (text: string) =>
   PLACES.filter(place => place.label.toLowerCase().includes(text.toLowerCase()))
 
@@ -48,8 +53,8 @@ export default class ThemeExample extends Component {
   @tracked dark = false
 
   setAccent = (event: Event) => (this.accent = (event.target as HTMLInputElement).value)
-  setRadius = (event: Event) => (this.radius = Number((event.target as HTMLInputElement).value))
-  setWidth = (event: Event) => (this.width = Number((event.target as HTMLInputElement).value))
+  setRadius = ([radius]: number[]) => (this.radius = radius ?? this.radius)
+  setWidth = ([width]: number[]) => (this.width = width ?? this.width)
   toggleDark = () => (this.dark = !this.dark)
   noop = () => {}
 
@@ -64,16 +69,30 @@ export default class ThemeExample extends Component {
 
   <template>
     <div class="panel">
-      <label>Accent
-        <input type="color" value={{this.accent}} {{on "input" this.setAccent}} /></label>
-      <label>Radius
-        <input type="range" min="0" max="20" value={{this.radius}} {{on "input" this.setRadius}} />
-      </label>
-      <label>Width
-        <input type="range" min="12" max="28" value={{this.width}} {{on "input" this.setWidth}} />
-      </label>
-      <label><input type="checkbox" checked={{this.dark}} {{on "change" this.toggleDark}} />
-        Dark values</label>
+      <Label>Accent
+        <Input type="color" value={{this.accent}} {{on "input" this.setAccent}} /></Label>
+      <Label>Radius
+        <Slider
+          @min={{0}}
+          @max={{20}}
+          @value={{array this.radius}}
+          @onValueChange={{this.setRadius}}
+          @getThumbLabel={{thumbLabel "Radius"}}
+          style="width: 8rem"
+        />
+      </Label>
+      <Label>Width
+        <Slider
+          @min={{12}}
+          @max={{28}}
+          @value={{array this.width}}
+          @onValueChange={{this.setWidth}}
+          @getThumbLabel={{thumbLabel "Width"}}
+          style="width: 8rem"
+        />
+      </Label>
+      <Label><Checkbox @checked={{this.dark}} @onCheckedChange={{this.toggleDark}} />
+        Dark values</Label>
     </div>
     <div style={{this.style}}>
       <PlaceAutocomplete

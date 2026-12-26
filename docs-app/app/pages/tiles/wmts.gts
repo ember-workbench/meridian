@@ -2,6 +2,7 @@ import Example from 'docs-app/components/example'
 import Code from 'docs-app/components/code'
 import WmtsExample from './examples/wmts.gts'
 import wmtsSource from './examples/wmts.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const REST = `<ResourceURL resourceType="tile" format="image/jpeg"
   template="https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/BlueMarble_ShadedRelief_Bathymetry/default/{TileMatrixSet}/{TileMatrix}/{TileRow}/{TileCol}.jpeg" />`
@@ -44,15 +45,19 @@ const ML = { z: '{z}', x: '{x}', y: '{y}' }
   </p>
   <Code @code={{REST}} @lang="xml" />
   <p>Replace each WMTS token to get the URL template for MapLibre:</p>
-  <table>
-    <thead><tr><th scope="col">WMTS token</th><th scope="col">Replace it with</th></tr></thead>
-    <tbody>
-      <tr><td><code>{{TOKENS.matrixSet}}</code></td><td>The name of the tile matrix set</td></tr>
-      <tr><td><code>{{TOKENS.matrix}}</code></td><td><code>{{ML.z}}</code></td></tr>
-      <tr><td><code>{{TOKENS.row}}</code></td><td><code>{{ML.y}}</code></td></tr>
-      <tr><td><code>{{TOKENS.col}}</code></td><td><code>{{ML.x}}</code></td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">WMTS token</t.Head><t.Head scope="col">Replace it with</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>{{TOKENS.matrixSet}}</code></t.Cell><t.Cell>The name of the tile matrix
+          set</t.Cell></t.Row>
+      <t.Row><t.Cell><code>{{TOKENS.matrix}}</code></t.Cell><t.Cell><code
+          >{{ML.z}}</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>{{TOKENS.row}}</code></t.Cell><t.Cell><code
+          >{{ML.y}}</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>{{TOKENS.col}}</code></t.Cell><t.Cell><code
+          >{{ML.x}}</code></t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <p>
     Many servers put the row before the column, as this one does. Thus the path has
     <code>{{ML.z}}/{{ML.y}}/{{ML.x}}</code>

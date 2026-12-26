@@ -25,6 +25,8 @@ const auditContext = () => ({
  * The first line of each code block of the page that has no colour. Shiki puts each line of a
  * block in a `span.line`, and each token of the line in a `span` with a colour. A `<pre>` in
  * the live part of an example shows the state of the demo, not code, so it stays plain.
+ * shortcut: a harness selector cannot find the colour of a token span, so this reads the DOM;
+ * move it to `GuideHarness` when the guide marks its highlighted blocks with a role or test id.
  */
 function plainCodeBlocks(): string[] {
   const app = document.querySelector('#ember-testing')
@@ -43,8 +45,8 @@ module('Acceptance | guide pages', function (hooks) {
     const count = SECTIONS.reduce((total, section) => total + section.pages.length, 0)
     assert.ok(count > 0, 'the guide has pages')
     const guide = new GuideHarness(ember())
-    assert.strictEqual(await guide.title(), 'Meridian guide')
-    assert.strictEqual((await guide.contents()).length, count)
+    await guide.title().should.equal('Meridian guide')
+    await guide.contents().should.have.length(count)
     await a11yAudit(auditContext())
   })
 
@@ -53,8 +55,8 @@ module('Acceptance | guide pages', function (hooks) {
       test(`${section.slug}/${page.slug} renders`, async function (assert) {
         await visit(`/${section.slug}/${page.slug}`)
         const guide = new GuideHarness(ember())
-        assert.strictEqual(await guide.title(), page.title)
-        assert.true(await guide.hasNavigation())
+        await guide.title().should.equal(page.title)
+        await guide.hasNavigation().should.be.true()
         assert.strictEqual(document.title, `${page.title} · Meridian guide`)
         assert.deepEqual(plainCodeBlocks(), [], 'each code block and example source has colour')
         await a11yAudit(auditContext())
