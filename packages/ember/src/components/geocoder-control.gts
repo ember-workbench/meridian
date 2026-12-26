@@ -3,6 +3,8 @@ import { tracked } from '@glimmer/tracking'
 import type { ControlPosition } from 'maplibre-gl'
 import type { GeocodeOptions, Geocoding, Place } from '@meridian-ts/core'
 import type { MapContext } from '../context.ts'
+import { t } from '../i18n.ts'
+import { messages } from '../messages.ts'
 import Control from './control.gts'
 import Marker from './marker.gts'
 import PlaceAutocomplete from './place-autocomplete.gts'
@@ -72,7 +74,7 @@ export default class GeocoderControl extends Component<GeocoderControlSignature>
           @debounce={{@debounce}}
           @minLength={{@minLength}}
           @onSelect={{this.select}}
-          aria-label="Search places"
+          aria-label={{t messages.geocoderControlLabel}}
           ...attributes
         >
           <:option as |place active|>

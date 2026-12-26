@@ -37,3 +37,5 @@ export type { DirectionsStepsSignature } from './components/directions-steps.gts
 export { query } from './query.ts'
 export type { QueryOptions, QueryState } from './query.ts'
 export { formatDistance, formatDuration } from './format.ts'
+export { messages } from './messages.ts'
+export type { Message, Translator } from './message-format.ts'

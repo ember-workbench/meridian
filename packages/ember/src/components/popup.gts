@@ -1,6 +1,8 @@
 import Component from '@glimmer/component'
 import { toLngLat, type LngLatLike } from '@meridian-ts/core'
 import type { Popup as MapLibrePopup, PopupOptions } from 'maplibre-gl'
+import { translate } from '../i18n.ts'
+import { messages } from '../messages.ts'
 import type { MapContext } from '../context.ts'
 
 export interface PopupSignature {
@@ -61,7 +63,9 @@ export default class Popup extends Component<PopupSignature> {
     popup.addTo(ctx.map)
     // A popup with content and a close button is a non-modal dialog.
     popup.getElement().setAttribute('role', 'dialog')
-    popup.getElement().setAttribute('aria-label', this.args.label ?? 'Map popup')
+    popup
+      .getElement()
+      .setAttribute('aria-label', this.args.label ?? translate(this, messages.popupLabel))
     return popup
   }
 
@@ -72,7 +76,9 @@ export default class Popup extends Component<PopupSignature> {
     if (current.lng !== lng || current.lat !== lat) popup.setLngLat([lng, lat])
     if (offset !== undefined) popup.setOffset(offset)
     if (maxWidth !== undefined) popup.setMaxWidth(maxWidth)
-    popup.getElement()?.setAttribute('aria-label', this.args.label ?? 'Map popup')
+    popup
+      .getElement()
+      ?.setAttribute('aria-label', this.args.label ?? translate(this, messages.popupLabel))
   }
 
   private removing = false

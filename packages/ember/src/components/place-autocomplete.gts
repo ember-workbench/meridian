@@ -4,6 +4,8 @@ import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
 import { guidFor } from '@ember/object/internals'
 import type { GeocodeOptions, Geocoding, Place } from '@meridian-ts/core'
+import { translate } from '../i18n.ts'
+import { messages } from '../messages.ts'
 import { query } from '../query.ts'
 
 export interface PlaceAutocompleteSignature {
@@ -85,7 +87,7 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
   }
 
   private get listLabel(): string {
-    return this.args.listLabel || 'Places'
+    return this.args.listLabel || translate(this, messages.placeAutocompleteListLabel)
   }
 
   private get listId(): string | undefined {

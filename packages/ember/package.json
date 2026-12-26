@@ -25,6 +25,10 @@
       "types": "./declarations/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./messages": {
+      "types": "./declarations/messages.d.ts",
+      "default": "./dist/messages.js"
+    },
     "./theme.css": "./dist/theme.css",
     "./addon-main.js": "./addon-main.cjs"
   },
@@ -77,6 +81,7 @@
     "babel-plugin-ember-template-compilation": "^4.0.1",
     "ember-source": "~7.3.0",
     "maplibre-gl": "^5.0.0",
+    "msgid": "^1.0.0",
     "rollup": "^4.64.6",
     "typescript": "~6.0.3"
   },

@@ -67,6 +67,12 @@ export class PlaceAutocompleteHarness extends ComponentHarness {
     return (await this.self.attribute('aria-expanded')) === 'true'
   }
 
+  /** The accessible name of the list of places, or `null` when the list is closed. */
+  async listLabel(): Promise<string | null> {
+    const list = this.#near(role('listbox'))
+    return (await list.count()) > 0 ? list.attribute('aria-label') : null
+  }
+
   /** The text of each place in the list, in order. Empty when the list is closed. */
   async options(): Promise<string[]> {
     if ((await this.#options.count()) === 0) return []
