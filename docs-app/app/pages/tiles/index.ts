@@ -18,7 +18,7 @@ const section: Section = {
     {
       slug: 'openfreemap',
       title: 'OpenFreeMap',
-      summary: 'The free default: three styles, no key, and the attribution that you must show.',
+      summary: 'The free default: four styles, no key, and the attribution that you must show.',
       component: OpenFreeMap,
     },
     {

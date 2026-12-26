@@ -115,7 +115,7 @@ export default class HexagonsExample extends Component {
           as |hex|
         >
           <map.Control @position="bottom-left">
-            <output style="padding: 0.2rem 0.5rem; color: #1f2933; background: #ffffff">
+            <output style="padding: 0.2rem 0.5rem; color: #ededee; background: #232427">
               Resolution
               {{hex.resolution}},
               {{hex.bins.length}}

@@ -1,11 +1,11 @@
 import Component from '@glimmer/component'
-import { on } from '@ember/modifier'
+import type Owner from '@ember/owner'
+import { registerDestructor } from '@ember/destroyable'
 import { service } from '@ember/service'
 import type RouterService from '@ember/routing/router-service'
-import { Button, Kbd } from '@ember-joinery/ember'
 import type { Doc, Hit, SearchProvider, SearchQuery } from '@scribe-ts/core'
 import { local } from '@scribe-ts/local'
-import { CommandPalette, PaletteMachine, keyLabels } from '@scribe-ts/palette'
+import { CommandPalette, PaletteMachine } from '@scribe-ts/palette'
 import { SECTIONS } from './pages.ts'
 
 /** One search entry: a page (its h1), or one h2 or h3 section of it. */
@@ -136,11 +136,18 @@ function scrollWhenThere(title: string) {
   setTimeout(() => observer.disconnect(), 10_000)
 }
 
-/** The Scribe palette over the guide: ⌘K / Ctrl+K, or the search button, opens it. */
+/** True on ember-workbench.dev: the Workbench adds its own palette to each page. */
+const hasWorkbenchPalette = () =>
+  document.querySelector('script[src*="command-palette/boot.js"]') !== null
+
+/**
+ * The Scribe palette over the guide: ⌘K / Ctrl+K, or a search control of the shared header and
+ * footer, opens it. On ember-workbench.dev the palette of the Workbench takes its place.
+ */
 export default class GuidePalette extends Component {
   @service declare router: RouterService
 
-  keys = keyLabels('Mod+K')
+  hasWorkbenchPalette = hasWorkbenchPalette()
 
   palette = new PaletteMachine({
     commands: [],
@@ -152,7 +159,21 @@ export default class GuidePalette extends Component {
     },
   })
 
-  open = () => this.palette.open()
+  constructor(owner: Owner, args: object) {
+    super(owner, args)
+    // The shared header and footer are generated, so the click comes from the document.
+    document.addEventListener('click', this.onClick)
+    registerDestructor(this, () => document.removeEventListener('click', this.onClick))
+  }
+
+  onClick = (event: MouseEvent) => {
+    const control =
+      event.target instanceof Element && event.target.closest('[data-workbench-search]')
+    if (!control || hasWorkbenchPalette()) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return
+    event.preventDefault()
+    this.palette.open()
+  }
 
   async go({ id, title }: GuideEntry) {
     const [path, anchor] = id.split('#')
@@ -161,12 +182,8 @@ export default class GuidePalette extends Component {
   }
 
   <template>
-    <Button @variant="outline" @size="sm" class="guide-search" {{on "click" this.open}}>
-      <span>Search<span class="guide-search-more"> the guide</span></span>
-      <span class="guide-search-keys" aria-hidden="true">
-        {{#each this.keys as |key|}}<Kbd>{{key}}</Kbd>{{/each}}
-      </span>
-    </Button>
-    <CommandPalette @palette={{this.palette}} @placeholder="Search the guide…" />
+    {{#unless this.hasWorkbenchPalette}}
+      <CommandPalette @palette={{this.palette}} @placeholder="Search the guide…" />
+    {{/unless}}
   </template>
 }

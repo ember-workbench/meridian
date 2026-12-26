@@ -4,7 +4,11 @@ import * as QUnit from 'qunit'
 import '@harnessed-ts/should/register'
 import { setApplication } from '@ember/test-helpers'
 import { setup } from 'qunit-dom'
+import { install } from '@harnessed-ts/qunit'
 import { start as qunitStart, setupEmberOnerrorValidation } from 'ember-qunit'
+
+// The harnessed matchers and the `should` assertions, once for all test files.
+install(QUnit)
 
 // shortcut: @harnessed-ts/should does not report to QUnit yet; remove when harnessed ships the QUnit reporter
 QUnit.hooks.afterEach(function (assert) {

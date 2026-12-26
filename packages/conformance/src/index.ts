@@ -150,56 +150,61 @@ function checkRoute(route: Route) {
   expect(route.raw).toBeDefined()
 }
 
-function checkShape(fn: CapabilityFunction, result: unknown, args: unknown[]) {
-  switch (fn) {
-    case 'geocoding.forward':
-    case 'geocoding.reverse':
-    case 'geocoding.autocomplete':
-    case 'places.search':
-    case 'places.nearby': {
-      expect(Array.isArray(result)).toBe(true)
-      expect((result as Place[]).length).toBeGreaterThan(0)
-      ;(result as Place[]).forEach(checkPlace)
-      break
-    }
-    case 'places.details':
-    case 'ipLocation.locate':
-      checkPlace(result as Place)
-      break
-    case 'routing.directions':
-      expect((result as Route[]).length).toBeGreaterThan(0)
-      ;(result as Route[]).forEach(checkRoute)
-      break
-    case 'routing.isochrone':
-      expect((result as Isochrone[]).length).toBeGreaterThan(0)
-      for (const feature of result as Isochrone[]) {
-        expect(feature.type).toBe('Feature')
-        expect(['Polygon', 'MultiPolygon']).toContain(feature.geometry.type)
-        expect(['time', 'distance']).toContain(feature.properties.metric)
-        expect(feature.properties.value).toBeGreaterThan(0)
-      }
-      break
-    case 'routing.matrix': {
-      const matrix = result as Matrix
-      const origins = (args[0] as unknown[]).length
-      const destinations = (args[1] as unknown[]).length
-      for (const table of [matrix.durations, matrix.distances]) {
-        expect(table.length).toBe(origins)
-        for (const row of table) expect(row.length).toBe(destinations)
-      }
-      break
-    }
-    case 'elevation.at':
-      expect((result as number[]).length).toBe((args[0] as unknown[]).length)
-      for (const metres of result as number[]) expect(Number.isFinite(metres)).toBe(true)
-      break
-    case 'timezone.at':
-      expect(result).toMatch(/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/)
-      break
-    case 'staticMap.url':
-      expect(() => new URL(result as string)).not.toThrow()
-      break
+type Check = (result: unknown, args: unknown[]) => void
+
+const checkPlaces: Check = result => {
+  expect(Array.isArray(result)).toBe(true)
+  expect((result as Place[]).length).toBeGreaterThan(0)
+  ;(result as Place[]).forEach(checkPlace)
+}
+
+const checkOnePlace: Check = result => checkPlace(result as Place)
+
+function checkIsochrone(feature: Isochrone) {
+  expect(feature.type).toBe('Feature')
+  expect(['Polygon', 'MultiPolygon']).toContain(feature.geometry.type)
+  expect(['time', 'distance']).toContain(feature.properties.metric)
+  expect(feature.properties.value).toBeGreaterThan(0)
+}
+
+const checkMatrix: Check = (result, args) => {
+  const matrix = result as Matrix
+  const origins = (args[0] as unknown[]).length
+  const destinations = (args[1] as unknown[]).length
+  for (const table of [matrix.durations, matrix.distances]) {
+    expect(table.length).toBe(origins)
+    for (const row of table) expect(row.length).toBe(destinations)
   }
+}
+
+/** The check of the result of each function. */
+const SHAPES: Record<CapabilityFunction, Check> = {
+  'geocoding.forward': checkPlaces,
+  'geocoding.reverse': checkPlaces,
+  'geocoding.autocomplete': checkPlaces,
+  'places.search': checkPlaces,
+  'places.nearby': checkPlaces,
+  'places.details': checkOnePlace,
+  'ipLocation.locate': checkOnePlace,
+  'routing.directions': result => {
+    expect((result as Route[]).length).toBeGreaterThan(0)
+    ;(result as Route[]).forEach(checkRoute)
+  },
+  'routing.isochrone': result => {
+    expect((result as Isochrone[]).length).toBeGreaterThan(0)
+    ;(result as Isochrone[]).forEach(checkIsochrone)
+  },
+  'routing.matrix': checkMatrix,
+  'elevation.at': (result, args) => {
+    expect((result as number[]).length).toBe((args[0] as unknown[]).length)
+    for (const metres of result as number[]) expect(Number.isFinite(metres)).toBe(true)
+  },
+  'timezone.at': result => {
+    expect(result).toMatch(/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)*$/)
+  },
+  'staticMap.url': result => {
+    expect(() => new URL(result as string)).not.toThrow()
+  },
 }
 
 const LISTS = new Set<string>([
@@ -236,7 +241,7 @@ export function conformance(options: ConformanceOptions) {
         it('gives a result of the Meridian shape from the recorded response', async () => {
           const { fetch, requests } = recordingFetch(c.response)
           const result = await call(create({ fetch }), c.fn, c.args)
-          checkShape(c.fn, result, c.args)
+          SHAPES[c.fn](result, c.args)
           ;(c.result as (result: unknown) => void)(result)
           if (sync) {
             expect(requests, 'staticMap.url makes no request').toEqual([])

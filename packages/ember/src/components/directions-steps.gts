@@ -1,5 +1,7 @@
 import type { TOC } from '@ember/component/template-only'
 import type { Route, RouteStep } from '@meridian-ts/core'
+import { t } from '../i18n.ts'
+import { messages } from '../messages.ts'
 import { formatDistance } from '../format.ts'
 
 export interface DirectionsStepsSignature {
@@ -15,7 +17,7 @@ const steps = (route: Route): RouteStep[] => route.legs.flatMap(leg => leg.steps
 
 /** The turn-by-turn steps of a route, as an ordered list. */
 const DirectionsSteps: TOC<DirectionsStepsSignature> = <template>
-  <ol class="meridian-steps" aria-label="Route steps" ...attributes>
+  <ol class="meridian-steps" aria-label={{t messages.directionsStepsLabel}} ...attributes>
     {{#each (steps @route) as |step index|}}
       <li class="meridian-steps__step" data-maneuver={{step.maneuver}}>
         {{#if (has-block)}}

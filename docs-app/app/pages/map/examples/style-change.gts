@@ -40,6 +40,7 @@ export default class StyleChange extends Component {
           <s.Option @value="liberty">Liberty</s.Option>
           <s.Option @value="bright">Bright</s.Option>
           <s.Option @value="positron">Positron</s.Option>
+          <s.Option @value="dark">Dark</s.Option>
         </NativeSelect>
       </Label>
     </div>

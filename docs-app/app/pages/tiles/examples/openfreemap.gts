@@ -10,6 +10,7 @@ const STYLES = [
   { name: 'Liberty', url: 'https://tiles.openfreemap.org/styles/liberty' },
   { name: 'Bright', url: 'https://tiles.openfreemap.org/styles/bright' },
   { name: 'Positron', url: 'https://tiles.openfreemap.org/styles/positron' },
+  { name: 'Dark', url: 'https://tiles.openfreemap.org/styles/dark' },
 ]
 
 export default class OpenFreeMap extends Component {

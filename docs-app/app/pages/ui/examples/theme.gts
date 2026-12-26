@@ -7,10 +7,13 @@ import type { Place, Route } from '@meridian-ts/core'
 import { DirectionsSteps, PlaceAutocomplete } from '@meridian-ts/ember'
 import { Checkbox, Input, Label, Slider } from '@ember-joinery/ember'
 
-// The dark values of `theme.css`, for a parent element.
+// The dark and the light values of `theme.css`, for a parent element.
 const DARK =
   '--meridian-surface: #1f2933; --meridian-text: #f5f7fa; --meridian-muted: #cbd2d9; ' +
   '--meridian-border: #52606d; --meridian-accent-surface: #2b3a55; background: #12171d; '
+const LIGHT =
+  '--meridian-surface: #ffffff; --meridian-text: #1f2933; --meridian-muted: #616e7c; ' +
+  '--meridian-border: #cbd2d9; --meridian-accent-surface: #e8f0fe; background: #ffffff; '
 
 const PLACES: Place[] = ['Stanley Park', 'Stanley Park Seawall', 'Stanley Park Pavilion'].map(
   name => ({
@@ -50,7 +53,7 @@ export default class ThemeExample extends Component {
   @tracked accent = '#0f766e'
   @tracked radius = 8
   @tracked width = 18
-  @tracked dark = false
+  @tracked dark = true
 
   setAccent = (event: Event) => (this.accent = (event.target as HTMLInputElement).value)
   setRadius = ([radius]: number[]) => (this.radius = radius ?? this.radius)
@@ -62,7 +65,7 @@ export default class ThemeExample extends Component {
   get style() {
     return htmlSafe(
       `--meridian-accent: ${this.accent}; --meridian-radius: ${this.radius}px; ` +
-        `--meridian-width: ${this.width}rem; ${this.dark ? DARK : ''}` +
+        `--meridian-width: ${this.width}rem; ${this.dark ? DARK : LIGHT}` +
         'min-height: 22rem; padding: 0.9rem',
     )
   }

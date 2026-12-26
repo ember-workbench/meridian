@@ -31,6 +31,7 @@ export default tseslint.config(
       'scripts/workbench-footer/**',
       'scripts/release-kit/**',
       'docs-app/app/components/workbench-footer.gts',
+      'docs-app/app/components/workbench-header.gts',
       // The registry of the CLI: copies of the package sources, written by its build.
       'packages/cli/registry/**',
     ],

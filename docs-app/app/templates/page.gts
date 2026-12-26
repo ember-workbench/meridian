@@ -6,8 +6,7 @@ const PageTemplate: TOC<{ Args: { model: { section: Section; page: Page } | unde
   <template>
     {{#if @model}}
       {{pageTitle @model.page.title}}
-      <article class="page" data-page="{{@model.section.slug}}/{{@model.page.slug}}">
-        <p class="page__section">{{@model.section.title}}</p>
+      <article class="page guide-prose" data-page="{{@model.section.slug}}/{{@model.page.slug}}">
         <h1>{{@model.page.title}}</h1>
         <p class="page__summary">{{@model.page.summary}}</p>
         <@model.page.component />

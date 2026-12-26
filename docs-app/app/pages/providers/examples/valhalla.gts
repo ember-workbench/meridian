@@ -15,7 +15,7 @@ const WAYPOINTS = [
   { lat: 49.2755, lng: -123.1005 },
 ]
 const BOX = htmlSafe(
-  'padding: 0.4rem 0.7rem; border-radius: 6px; background: #ffffff; color: #1f2933',
+  'padding: 0.4rem 0.7rem; border-radius: 6px; background: #232427; color: #ededee',
 )
 
 <template>
