@@ -1,8 +1,10 @@
 /** Metres as short text: `234 m`, `1.2 km`, `23 km`. */
 export function formatDistance(metres: number): string {
-  if (metres < 1000) return `${Math.round(metres)} m`
+  // Round first, so that 999.6 m is not `1000 m` and 9960 m is not `10.0 km`.
+  const whole = Math.round(metres)
+  if (whole < 1000) return `${whole} m`
   const km = metres / 1000
-  return `${km < 10 ? km.toFixed(1) : Math.round(km)} km`
+  return `${km < 9.95 ? km.toFixed(1) : Math.round(km)} km`
 }
 
 /** Seconds as short text: `1 min`, `10 min`, `1 h 30 min`. */

@@ -69,15 +69,22 @@ const close = (a: number, b: number) => Math.abs(a - b) < 1e-9
 const agrees = (wanted: number | undefined, actual: number) =>
   wanted === undefined || close(wanted, actual)
 
+/** As `agrees`, for degrees. MapLibre gives a bearing of 270 back as -90. */
+function agreesAngle(wanted: number | undefined, actual: number): boolean {
+  if (wanted === undefined) return true
+  const difference = Math.abs(wanted - actual) % 360
+  return close(difference, 0) || close(difference, 360)
+}
+
 /** `true` when the map camera has each value that `view` gives. */
 export function cameraMatches(map: MapLibreMap, view: ViewStateInput | undefined): boolean {
   const camera = toCamera(view)
   const center = map.getCenter()
   return (
-    agrees(camera.center?.[0], center.lng) &&
+    agreesAngle(camera.center?.[0], center.lng) &&
     agrees(camera.center?.[1], center.lat) &&
     agrees(camera.zoom, map.getZoom()) &&
-    agrees(camera.bearing, map.getBearing()) &&
+    agreesAngle(camera.bearing, map.getBearing()) &&
     agrees(camera.pitch, map.getPitch()) &&
     (camera.padding === undefined || samePadding(camera.padding, map.getPadding()))
   )

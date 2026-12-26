@@ -15,6 +15,12 @@ type Applied = Pick<
   'paint' | 'layout' | 'filter' | 'minzoom' | 'maxzoom' | 'beforeId'
 >
 
+/**
+ * The layers of each map with the pointer on them and a `@cursor`, in the order of the pointer.
+ * The map shows the cursor of the last one.
+ */
+const cursors = new WeakMap<MapContext, Map<object, string>>()
+
 export interface LayerSignature {
   Args: LayerEventArgs & {
     ctx: MapContext
@@ -110,17 +116,31 @@ export default class Layer extends Component<LayerSignature> {
     const { map } = this.args.ctx
     for (const [event, arg] of Object.entries(LAYER_EVENTS)) {
       const listener = (e: MapLayerMouseEvent) => {
-        if (this.args.cursor !== undefined && event === 'mouseenter') {
-          map.getCanvas().style.cursor = this.args.cursor
-        }
-        if (this.args.cursor !== undefined && event === 'mouseleave') {
-          map.getCanvas().style.cursor = this.args.ctx.cursor
-        }
+        if (event === 'mouseenter') this.showCursor(map)
+        if (event === 'mouseleave') this.hideCursor(map)
         this.args[arg]?.(e)
       }
       map.on(event as 'click', this.id, listener)
       this.off.push(() => map.off(event as 'click', this.id, listener))
     }
+  }
+
+  private showCursor(map: MapLibreMap) {
+    const { ctx, cursor } = this.args
+    if (cursor === undefined) return
+    const shown = cursors.get(ctx) ?? new Map<object, string>()
+    cursors.set(ctx, shown)
+    shown.delete(this)
+    shown.set(this, cursor)
+    map.getCanvas().style.cursor = cursor
+  }
+
+  /** Puts back the cursor of the layer below, else of the map. The layer can go away under the pointer. */
+  private hideCursor(map: MapLibreMap) {
+    const { ctx } = this.args
+    const shown = cursors.get(ctx)
+    if (!shown?.delete(this)) return
+    map.getCanvas().style.cursor = [...shown.values()].at(-1) ?? ctx.cursor
   }
 
   private off: (() => void)[] = []
@@ -130,6 +150,7 @@ export default class Layer extends Component<LayerSignature> {
     const { ctx } = this.args
     if (!ctx.alive || !ctx.map.style) return
     this.off.forEach(off => off())
+    this.hideCursor(ctx.map)
     if (ctx.map.getLayer(this.id)) ctx.map.removeLayer(this.id)
   }
 

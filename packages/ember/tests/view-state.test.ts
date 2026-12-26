@@ -89,6 +89,15 @@ describe('cameraMatches', () => {
     expect(cameraMatches(map, { zoom: 3 + 1e-10 })).toBe(true)
   })
 
+  it('matches an angle that is one full turn away', () => {
+    // MapLibre gives a bearing of 270 back as -90, and a longitude of 190 as -170.
+    const turned = fakeMap({ lng: -170, bearing: -90 })
+    expect(cameraMatches(turned, { lng: 190, lat: 2, bearing: 270 })).toBe(true)
+    expect(cameraMatches(turned, { lng: -530, lat: 2, bearing: -450 })).toBe(true)
+    expect(cameraMatches(turned, { bearing: 90 })).toBe(false)
+    expect(cameraMatches(turned, { lng: 10, lat: 2 })).toBe(false)
+  })
+
   it.each([
     ['longitude', { lng: 1.5, lat: 2 }],
     ['latitude', { lng: 1, lat: 2.5 }],

@@ -34,6 +34,11 @@ export interface PlaceAutocompleteSignature {
   }
 }
 
+/** An attribute that is `"true"` or absent. */
+const flag = (on: boolean) => (on ? 'true' : undefined)
+/** An ARIA attribute that is always present. */
+const ariaBoolean = (on: boolean) => (on ? 'true' : 'false')
+
 /**
  * A place search box: a combobox (the WAI-ARIA pattern with a listbox popup). It has no styles;
  * `@meridian-ts/ember/theme.css` gives a default look. Attributes go to the `<input>`. The
@@ -77,6 +82,10 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
     if (!this.open) return false
     if (this.error) return true
     return this.places.length > 0 || (hasEmptyBlock && this.results.value !== undefined)
+  }
+
+  private get listLabel(): string {
+    return this.args.listLabel || 'Places'
   }
 
   private get listId(): string | undefined {
@@ -143,8 +152,8 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
     {{#let (this.isExpanded (has-block "empty")) as |expanded|}}
       <div
         class="meridian-autocomplete"
-        data-open={{if expanded "true"}}
-        data-loading={{if this.results.isLoading "true"}}
+        data-open={{flag expanded}}
+        data-loading={{flag this.results.isLoading}}
       >
         <input
           class="meridian-autocomplete__input"
@@ -153,7 +162,7 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
           autocomplete="off"
           spellcheck="false"
           aria-autocomplete="list"
-          aria-expanded={{if expanded "true" "false"}}
+          aria-expanded={{ariaBoolean expanded}}
           aria-controls={{this.listId}}
           aria-activedescendant={{this.activeId}}
           value={{this.text}}
@@ -176,7 +185,7 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
               class="meridian-autocomplete__list"
               id={{this.listId}}
               role="listbox"
-              aria-label={{if @listLabel @listLabel "Places"}}
+              aria-label={{this.listLabel}}
             >
               {{#each this.places as |place index|}}
                 {{! The keyboard works on the input, which owns the list (the combobox pattern). }}
@@ -184,7 +193,7 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
                   class="meridian-autocomplete__option"
                   id={{this.optionId index}}
                   role="option"
-                  aria-selected={{if (this.isActive index) "true" "false"}}
+                  aria-selected={{ariaBoolean (this.isActive index)}}
                   {{on "mousedown" this.keepFocus}}
                   {{on "click" (fn this.select place)}}
                 >
