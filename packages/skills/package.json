@@ -1,6 +1,6 @@
 {
   "name": "@meridian-ts/skills",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Installs the Meridian agent skill into the .claude/ directory of a repo.",
   "keywords": [
     "maps",
