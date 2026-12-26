@@ -1,6 +1,6 @@
 {
   "name": "@meridian-ts/aws",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Meridian adapter for Amazon Location Service: places, routes and static maps.",
   "keywords": [
     "meridian",

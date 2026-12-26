@@ -1,5 +1,17 @@
 # @meridian-ts/draw
 
+## 1.5.0
+
+### Patch Changes
+
+- 9a9270d: The yielded `clear` and `remove` work while the map loads a new style. Before, they threw `Terra Draw is not enabled`, and the features came back after the load. `remove` uses the newest `@features`, also when they came during the load or when `<Draw>` rendered during the load. The removed features do not come back, with or without `@onChange`.
+- 9a9270d: `<Draw>` starts when the map loads a new style at the same time. Before, terra-draw loaded, tried to use the style too early and never started. `@onReady` runs after the start, as before.
+- Updated dependencies [0d7087c]
+- Updated dependencies [0d7087c]
+- Updated dependencies [0d7087c]
+- Updated dependencies [4de54b6]
+  - @meridian-ts/ember@1.5.0
+
 ## 1.4.0
 
 ### Minor Changes

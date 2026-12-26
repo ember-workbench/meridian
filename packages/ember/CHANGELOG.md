@@ -1,5 +1,20 @@
 # @meridian-ts/ember
 
+## 1.5.0
+
+### Minor Changes
+
+- 4de54b6: The built-in strings of `@meridian-ts/ember` go through msgid. The names "Route steps", "Search places", "Places" and "Map popup" are messages in `@meridian-ts/ember/messages` (`{ id, message }`). Register a `translator:main` in the app to translate them: `owner.register('translator:main', translator, { instantiate: false })`. Without a translator, the strings stay in English. An argument (`@label`, `@listLabel`, `aria-label`) still wins over the translator.
+
+  `PlaceAutocompleteHarness.listLabel()` reads the name of the list of places.
+
+### Patch Changes
+
+- 0d7087c: `formatDistance` rounds before it selects the unit: 999.6 m is `1.0 km` (before: `1000 m`), and 9960 m is `10 km` (before: `10.0 km`).
+- 0d7087c: A controlled `<MeridianMap>` accepts an angle that MapLibre gives back in a different form: a bearing of 270 (-90) or a longitude of 190 (-170). Before, such a `@viewState` stopped each camera animation at its first frame.
+- 0d7087c: The cursor of the map comes back when a `<map.Layer>` with `@cursor` goes away under the pointer, or when the pointer leaves a layer that lost its `@cursor`. Before, the cursor of the layer stayed. When the pointer is also on a different layer with `@cursor`, the cursor of that layer comes back.
+- @meridian-ts/core@1.5.0
+
 ## 1.4.0
 
 ### Patch Changes
