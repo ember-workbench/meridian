@@ -38,38 +38,44 @@ export default class Marker extends Component<MarkerSignature> {
 
   /** Makes the marker on first call. Gives the element that the block renders into. */
   private mount = (hasBlock: boolean): HTMLElement | undefined => {
+    if (!this.args.ctx.alive) return this.element
+    if (this.marker) this.update(this.marker)
+    else this.marker = this.create(hasBlock)
+    return this.element
+  }
+
+  private create(hasBlock: boolean): MapLibreMarker {
     const { ctx, lngLat, draggable, offset, rotation, opacity } = this.args
-    if (!ctx.alive) return this.element
-    if (!this.marker) {
-      const { anchor, color, scale, className, rotationAlignment, pitchAlignment } = this.args
-      if (hasBlock) this.element = document.createElement('div')
-      const options: MarkerOptions = { element: this.element, draggable, offset, rotation, opacity }
-      Object.assign(
-        options,
-        defined({ anchor, color, scale, className, rotationAlignment, pitchAlignment }),
-      )
-      const marker = new ctx.lib.Marker(options).setLngLat(toLngLat(lngLat)).addTo(ctx.map)
-      for (const [event, arg] of [
-        ['dragstart', 'onDragStart'],
-        ['drag', 'onDrag'],
-        ['dragend', 'onDragEnd'],
-      ] as const) {
-        marker.on(event, () => {
-          const { lat, lng } = marker.getLngLat()
-          this.args[arg]?.({ target: marker, lngLat: { lat, lng } })
-        })
-      }
-      marker.getElement().addEventListener('click', event => {
-        if (!this.args.onClick) return
-        // The marker is in the map element. Without this, the click is also a click on the
-        // map: `@onClick` of the map runs, and an open popup closes.
-        event.stopPropagation()
-        this.args.onClick(event)
+    const { anchor, color, scale, className, rotationAlignment, pitchAlignment } = this.args
+    if (hasBlock) this.element = document.createElement('div')
+    const options: MarkerOptions = { element: this.element, draggable, offset, rotation, opacity }
+    Object.assign(
+      options,
+      defined({ anchor, color, scale, className, rotationAlignment, pitchAlignment }),
+    )
+    const marker = new ctx.lib.Marker(options).setLngLat(toLngLat(lngLat)).addTo(ctx.map)
+    for (const [event, arg] of [
+      ['dragstart', 'onDragStart'],
+      ['drag', 'onDrag'],
+      ['dragend', 'onDragEnd'],
+    ] as const) {
+      marker.on(event, () => {
+        const { lat, lng } = marker.getLngLat()
+        this.args[arg]?.({ target: marker, lngLat: { lat, lng } })
       })
-      this.marker = marker
-      return this.element
     }
-    const marker = this.marker
+    marker.getElement().addEventListener('click', event => {
+      if (!this.args.onClick) return
+      // The marker is in the map element. Without this, the click is also a click on the
+      // map: `@onClick` of the map runs, and an open popup closes.
+      event.stopPropagation()
+      this.args.onClick(event)
+    })
+    return marker
+  }
+
+  private update(marker: MapLibreMarker) {
+    const { lngLat, draggable, offset, rotation, opacity } = this.args
     const [lng, lat] = toLngLat(lngLat)
     const current = marker.getLngLat()
     if (current.lng !== lng || current.lat !== lat) marker.setLngLat([lng, lat])
@@ -77,7 +83,6 @@ export default class Marker extends Component<MarkerSignature> {
     if (offset !== undefined) marker.setOffset(offset)
     if (rotation !== undefined && marker.getRotation() !== rotation) marker.setRotation(rotation)
     if (opacity !== undefined) marker.setOpacity(opacity)
-    return this.element
   }
 
   override willDestroy() {

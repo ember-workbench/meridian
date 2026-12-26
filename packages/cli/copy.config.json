@@ -1,0 +1,60 @@
+{
+  "command": "meridian",
+  "config": "meridian.json",
+  "path": "app/meridian",
+  "noun": "part",
+  "sources": [
+    {
+      "package": "packages/ember",
+      "as": "",
+      "include": ["components/*.gts"],
+      "items": { "theme": "theme.css" }
+    },
+    { "package": "packages/draw", "items": { "draw": "draw.gts" } },
+    {
+      "package": "packages/deck",
+      "items": { "deck": "deck.gts", "deck-layer": "layer.gts", "hex-cluster": "hex-cluster.gts" }
+    },
+    {
+      "package": "packages/wayback",
+      "items": {
+        "wayback": "wayback.gts",
+        "wayback-timeline": "timeline.gts",
+        "wayback-swipe": "swipe.gts",
+        "wayback-changes": "changes.gts",
+        "wayback-theme": "theme.css"
+      }
+    },
+    { "package": "packages/aws", "items": { "aws": "index.ts" } },
+    { "package": "packages/esri", "items": { "esri": "index.ts" } },
+    { "package": "packages/google", "items": { "google": "index.ts" } },
+    { "package": "packages/here", "items": { "here": "index.ts" } },
+    { "package": "packages/mapbox", "items": { "mapbox": "index.ts" } },
+    { "package": "packages/maptiler", "items": { "maptiler": "index.ts" } },
+    { "package": "packages/nominatim", "items": { "nominatim": "index.ts" } },
+    { "package": "packages/pelias", "items": { "pelias": "index.ts" } },
+    { "package": "packages/photon", "items": { "photon": "index.ts" } },
+    { "package": "packages/stadia", "items": { "stadia": "index.ts" } },
+    { "package": "packages/valhalla", "items": { "valhalla": "index.ts" } }
+  ],
+  "ignore": ["geojson"],
+  "notes": [
+    {
+      "unless": "@meridian-ts/ember",
+      "items": [
+        "directions-steps",
+        "geocoder-control",
+        "place-autocomplete",
+        "wayback-changes",
+        "wayback-swipe",
+        "wayback-timeline"
+      ],
+      "text": "The UI components have no styles. For the default look, run `npx @meridian-ts/cli add theme` and import the copy of theme.css in your app. The Wayback controls also need `wayback-theme`. See https://ember-workbench.dev/meridian/guide/#/ui/theme."
+    },
+    {
+      "unless": "@types/geojson",
+      "items": ["source", "cluster", "directions"],
+      "text": "A copy of `source`, `cluster` or `directions` imports types from `geojson`. If TypeScript does not find them, install @types/geojson as a dev dependency."
+    }
+  ]
+}

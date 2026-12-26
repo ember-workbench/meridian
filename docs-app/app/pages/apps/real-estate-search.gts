@@ -82,7 +82,7 @@ const [place] = await meridian.geocoding.reverse(listing.location)`
 
   <h2>The same listing as a WarpDrive record</h2>
   <p>
-    <a href="https://joegaudet.com/millwork/">Millwork</a>
+    <a href="https://ember-workbench.dev/millwork/">Millwork</a>
     (<code>@millwork-ts/*</code>) gives value objects to WarpDrive records. With its
     <code>latlng</code>
     codec, the

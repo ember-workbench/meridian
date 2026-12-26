@@ -94,4 +94,39 @@ module('Integration | Cluster', function (hooks) {
     await moved
     assert.ok(c.map.getZoom() > 1, `zoom is ${c.map.getZoom()}`)
   })
+
+  test('it yields each point one time, by its id or by its position and properties', async function (assert) {
+    const c = capture()
+    const data = {
+      type: 'FeatureCollection' as const,
+      features: [
+        { ...feature(0, 0, 'a'), id: 1 },
+        { ...feature(0, 0, 'a'), id: 2 },
+        feature(0, 0, 'b'),
+        feature(0, 0, 'c'),
+      ],
+    }
+    await render(
+      <template>
+        <MeridianMap
+          @mapStyle={{EMPTY_STYLE}}
+          @initialViewState={{hash lng=0 lat=0 zoom=3}}
+          @onLoad={{c.onLoad}}
+          style="width: 600px; height: 400px"
+          as |map|
+        >
+          <map.Cluster @data={{data}} @maxZoom={{1}} as |cluster|>
+            {{#each cluster.points as |point|}}
+              <span data-test-point>{{point.properties.name}}</span>
+            {{/each}}
+          </map.Cluster>
+        </MeridianMap>
+      </template>,
+    )
+    await idle(c.map)
+    await settled()
+    const names = [...document.querySelectorAll('[data-test-point]')].map(e => e.textContent)
+    // The point at 0, 0 is in four tiles.
+    assert.deepEqual(names.sort(), ['a', 'a', 'b', 'c'])
+  })
 })

@@ -10,6 +10,8 @@ import { Table } from '@ember-joinery/ember'
 
 const INSTALL = `pnpm add @meridian-ts/core @meridian-ts/esri`
 
+const COPY = `npx @meridian-ts/cli add esri`
+
 const CONFIG = `import { defineMeridian } from '@meridian-ts/core'
 import { esri } from '@meridian-ts/esri'
 
@@ -22,9 +24,16 @@ const places = await meridian.geocoding.forward('380 New York St, Redlands, CA')
 // The key is mandatory in the options type. No request uses this empty key.
 const PROVIDER = esri({ apiKey: '' })
 
-<template>
+const Setup = <template>
   <h2>Install</h2>
   <Code @code={{INSTALL}} @lang="bash" />
+  <p>
+    Or copy the source of the adapter into your app, so that you can change it (<LinkTo
+      @route="page"
+      @models={{array "start" "copy"}}
+    >Copy the source</LinkTo>):
+  </p>
+  <Code @code={{COPY}} @lang="bash" />
   <Code @code={{CONFIG}} @lang="typescript" />
 
   <h2>Options</h2>
@@ -41,7 +50,9 @@ const PROVIDER = esri({ apiKey: '' })
           <code>fetch</code>, for a test.</t.Cell></t.Row>
     </t.Body>
   </Table>
+</template>
 
+const Services = <template>
   <h2>Functions</h2>
   <Functions @provider={{PROVIDER}} />
   <Table as |t|>
@@ -70,7 +81,9 @@ const PROVIDER = esri({ apiKey: '' })
           <code>at-many-points</code>. The limit is 100 coordinates.</t.Cell></t.Row>
     </t.Body>
   </Table>
+</template>
 
+const Limits = <template>
   <h2>Limits and decisions</h2>
   <ul>
     <li>The adapter has no
@@ -144,7 +157,9 @@ const PROVIDER = esri({ apiKey: '' })
       <code>498</code>
       for an invalid token).</li>
   </ul>
+</template>
 
+const Key = <template>
   <h2>Key</h2>
   <p>
     The adapter sends the key as the
@@ -169,6 +184,16 @@ const PROVIDER = esri({ apiKey: '' })
     <code>%2F</code>
     in a path.
   </p>
+</template>
+
+<template>
+  <Setup />
+
+  <Services />
+
+  <Limits />
+
+  <Key />
 
   <h2>Example</h2>
   <Example @title="Forward and reverse geocoding with Esri" @source={{source}} @map={{false}}>

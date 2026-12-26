@@ -70,6 +70,7 @@
     "@meridian-ts/stadia": "workspace:*",
     "@meridian-ts/test-support": "workspace:*",
     "@meridian-ts/valhalla": "workspace:*",
+    "@meridian-ts/wayback": "workspace:*",
     "@rollup/plugin-babel": "^7.1.0",
     "@scribe-ts/core": "1.0.0",
     "@scribe-ts/local": "1.0.0",

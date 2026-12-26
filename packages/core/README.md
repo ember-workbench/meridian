@@ -1,6 +1,6 @@
 # @meridian-ts/core
 
-The framework-free core of [Meridian](https://joegaudet.com/meridian/): coordinate types, the
+The framework-free core of [Meridian](https://ember-workbench.dev/meridian/): coordinate types, the
 provider interfaces, and `defineMeridian`.
 
 ```ts
@@ -27,4 +27,4 @@ const [route] = await meridian.routing.directions([place.location, [-123.11, 49.
 - **Abort:** each function accepts `{ signal }`.
 
 To write an adapter, use `createHttp` and the types in this package. See the
-[guide](https://joegaudet.com/meridian/guide/#/providers/configuration).
+[guide](https://ember-workbench.dev/meridian/guide/#/providers/configuration).

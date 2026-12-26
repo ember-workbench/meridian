@@ -1,7 +1,7 @@
 # @meridian-ts/aws
 
 The Meridian adapter for Amazon Location Service. See the
-[guide](https://joegaudet.com/meridian/).
+[guide](https://ember-workbench.dev/meridian/).
 
 ```ts
 import { defineMeridian } from '@meridian-ts/core'

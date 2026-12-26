@@ -3,6 +3,7 @@ import Install from './install.gts'
 import FirstMap from './first-map.gts'
 import FromReact from './from-react.gts'
 import Testing from './testing.gts'
+import Copy from './copy.gts'
 
 const section: Section = {
   slug: 'start',
@@ -31,6 +32,12 @@ const section: Section = {
       title: 'Testing',
       summary: 'Test harnesses for markers, popups, controls, place search and route steps.',
       component: Testing,
+    },
+    {
+      slug: 'copy',
+      title: 'Copy the source',
+      summary: 'Copy a component or an adapter into your app, and change it.',
+      component: Copy,
     },
   ],
 }

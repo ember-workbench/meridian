@@ -56,6 +56,19 @@ export interface ClusterSignature {
   }
 }
 
+type ClusterPlace = Pick<ClusterPoint, 'location' | 'properties'>
+
+const toCluster = ({ location, properties }: ClusterPlace): ClusterItem => ({
+  id: properties.cluster_id as number,
+  location,
+  count: properties.point_count as number,
+  properties,
+})
+
+/** The id of the feature, else its position and its properties. */
+const pointKey = (feature: GeoJSON.Feature, { location, properties }: ClusterPlace) =>
+  String(feature.id ?? `${location.lng},${location.lat},${JSON.stringify(properties)}`)
+
 /**
  * Point clusters. A `geojson` source with `cluster: true`. Render the clusters with layers
  * (`cluster.Layer`), or with markers (`cluster.clusters` and `cluster.points`).
@@ -85,19 +98,13 @@ export default class Cluster extends Component<ClusterSignature> {
     for (const feature of ctx.map.querySourceFeatures(this.id)) {
       if (feature.geometry.type !== 'Point') continue
       const [lng, lat] = feature.geometry.coordinates as [number, number]
-      const properties = feature.properties ?? {}
-      if (properties.cluster) {
-        const id = properties.cluster_id as number
-        clusters.set(id, {
-          id,
-          location: { lat, lng },
-          count: properties.point_count as number,
-          properties,
-        })
+      const place = { location: { lat, lng }, properties: feature.properties ?? {} }
+      if (place.properties.cluster) {
+        const cluster = toCluster(place)
+        clusters.set(cluster.id, cluster)
       } else {
-        points.set(String(feature.id ?? `${lng},${lat},${JSON.stringify(properties)}`), {
-          location: { lat, lng },
-          properties,
+        points.set(pointKey(feature, place), {
+          ...place,
           feature: feature.toJSON() as GeoJSON.Feature,
         })
       }

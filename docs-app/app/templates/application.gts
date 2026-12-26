@@ -25,7 +25,7 @@ export default class ApplicationTemplate extends Component {
           <a class="guide__brand" href="../"><img src="../logo.svg" alt="" width="28" height="28" />
             Meridian</a>
           <LinkTo @route="index">Guide</LinkTo>
-          <a href="https://github.com/joegaudet/meridian">GitHub</a>
+          <a href="https://github.com/ember-workbench/meridian">GitHub</a>
           <GuidePalette />
         </header>
         <nav class="guide__nav" aria-label="Guide pages">

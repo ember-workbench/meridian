@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { conformance, recordingFetch } from '@meridian-ts/conformance'
 import type { Place } from '@meridian-ts/core'
-import { pelias, toPlace } from '../src/index'
+import { pelias, toPlace, type PeliasFeature } from '../src/index'
 import search from './fixtures/search.json'
 import empty from './fixtures/empty.json'
 
@@ -154,6 +154,43 @@ describe('pelias', () => {
     await expect(pelias({ fetch }).places!.details!('whosonfirst:locality:0')).rejects.toThrow(
       /whosonfirst:locality:0/,
     )
+  })
+
+  describe('toPlace', () => {
+    const feature = (properties: Partial<PeliasFeature['properties']>, bbox?: number[]) =>
+      toPlace({
+        geometry: { coordinates: [-0.1, 51.5] },
+        properties: { gid: 'a:b:1', ...properties },
+        ...(bbox && { bbox }),
+      })
+
+    it('uses the name for a missing label, and the label for a missing name', () => {
+      expect(feature({ name: 'London' })).toMatchObject({ name: 'London', label: 'London' })
+      expect(feature({ label: 'London, UK' })).toMatchObject({
+        name: 'London, UK',
+        label: 'London, UK',
+      })
+      expect(feature({ name: 'London', label: 'London, UK' })).toMatchObject({
+        name: 'London',
+        label: 'London, UK',
+      })
+      expect(feature({})).toMatchObject({ name: '', label: '' })
+    })
+
+    it('uses the borough only when there is no neighbourhood', () => {
+      expect(feature({ borough: 'Camden' }).address?.district).toBe('Camden')
+      expect(feature({ borough: 'Camden', neighbourhood: 'Soho' }).address?.district).toBe('Soho')
+    })
+
+    it('has a bbox and a distance only when the feature has them', () => {
+      expect(feature({})).not.toHaveProperty('bbox')
+      expect(feature({}, [1, 2])).not.toHaveProperty('bbox')
+      expect(feature({})).not.toHaveProperty('distance')
+      expect(feature({ distance: 0 }, [1, 2, 3, 4])).toMatchObject({
+        bbox: [1, 2, 3, 4],
+        distance: 0,
+      })
+    })
   })
 
   // The documentation has no example with `distance`. It says that `/v1/reverse` gives the

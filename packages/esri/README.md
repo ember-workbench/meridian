@@ -1,7 +1,7 @@
 # @meridian-ts/esri
 
 The Meridian adapter for the Esri ArcGIS location services. See the
-[guide](https://joegaudet.com/meridian/).
+[guide](https://ember-workbench.dev/meridian/).
 
 ```ts
 import { defineMeridian } from '@meridian-ts/core'
@@ -47,6 +47,33 @@ const places = await meridian.geocoding.forward('380 New York St, Redlands, CA')
 - An ArcGIS service can give HTTP 200 with an `error` object in the body. The adapter changes
   it into a `ProviderError`, and `status` is the `code` of the error (for example `498` for an
   invalid token).
+
+## World Imagery Wayback
+
+`esriWayback(options?)` is an `ImageryTimeline` for the
+[World Imagery Wayback](https://livingatlas.arcgis.com/wayback/) archive. It needs no key.
+`@meridian-ts/wayback` shows its releases on the map.
+
+```ts
+import { esriWayback } from '@meridian-ts/esri'
+
+const timeline = esriWayback()
+const releases = await timeline.releases() // the newest first
+const changes = await timeline.changesAt({ lat: 34.056, lng: -117.196 }, 16)
+const capture = await timeline.captureAt(releases[0], { lat: 34.056, lng: -117.196 }, 16)
+```
+
+- `releases()` makes one request to the Wayback config file for each adapter. The adapter keeps
+  the list. It takes the date from the title of each release, because the release numbers are
+  not in date order.
+- `changesAt()` makes one `tilemap` request for each change, and 60 requests or fewer. When two
+  neighbour releases have the same tile size, it keeps the older release. It does not compare
+  the tile images. At zoom 11 and less, it keeps all releases.
+- `captureAt()` queries the metadata layer of the release. It gives `undefined` when the layer
+  has no data at the point.
+- The options are `fetch`, `configUrl`, `tileUrl` (it replaces
+  `https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery`), `metadataUrl` (it
+  replaces `https://metadata.maptiles.arcgis.com/arcgis/rest/services`) and `attribution`.
 
 ## The key
 

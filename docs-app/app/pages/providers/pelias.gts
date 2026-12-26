@@ -1,3 +1,5 @@
+import { LinkTo } from '@ember/routing'
+import { array } from '@ember/helper'
 import { pelias } from '@meridian-ts/pelias'
 import Code from 'docs-app/components/code'
 import Example from 'docs-app/components/example'
@@ -7,6 +9,8 @@ import source from './examples/pelias.gts?raw'
 import { Table } from '@ember-joinery/ember'
 
 const INSTALL = `pnpm add @meridian-ts/core @meridian-ts/pelias`
+
+const COPY = `npx @meridian-ts/cli add pelias`
 
 const CONFIG = `import { defineMeridian } from '@meridian-ts/core'
 import { pelias } from '@meridian-ts/pelias'
@@ -24,6 +28,13 @@ const PROVIDER = pelias()
 <template>
   <h2>Install</h2>
   <Code @code={{INSTALL}} @lang="bash" />
+  <p>
+    Or copy the source of the adapter into your app, so that you can change it (<LinkTo
+      @route="page"
+      @models={{array "start" "copy"}}
+    >Copy the source</LinkTo>):
+  </p>
+  <Code @code={{COPY}} @lang="bash" />
   <Code @code={{CONFIG}} @lang="typescript" />
 
   <h2>Options</h2>

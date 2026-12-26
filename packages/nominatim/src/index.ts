@@ -29,38 +29,42 @@ interface NominatimResult {
   error?: string
 }
 
+function toId(result: NominatimResult): string {
+  return result.osm_type
+    ? `${result.osm_type[0]!.toUpperCase()}${result.osm_id}`
+    : String(result.place_id)
+}
+
+function toAddress(a: Record<string, string>): Place['address'] {
+  return {
+    houseNumber: a.house_number,
+    street: a.road,
+    district: a.suburb ?? a.neighbourhood,
+    city: a.city ?? a.town ?? a.village ?? a.municipality,
+    county: a.county,
+    region: a.state,
+    regionCode: a['ISO3166-2-lvl4'],
+    postcode: a.postcode,
+    country: a.country,
+    countryCode: a.country_code?.toUpperCase(),
+  }
+}
+
+function toBbox(boundingbox: [string, string, string, string]): [number, number, number, number] {
+  const [south, north, west, east] = boundingbox.map(Number) as [number, number, number, number]
+  return [west, south, east, north]
+}
+
 function toPlace(result: NominatimResult): Place {
-  const a = result.address ?? {}
   const place: Place = {
-    id: result.osm_type
-      ? `${result.osm_type[0]!.toUpperCase()}${result.osm_id}`
-      : String(result.place_id),
+    id: toId(result),
     name: result.name || result.display_name.split(',')[0]!,
     label: result.display_name,
     location: { lat: Number(result.lat), lng: Number(result.lon) },
-    address: {
-      houseNumber: a.house_number,
-      street: a.road,
-      district: a.suburb ?? a.neighbourhood,
-      city: a.city ?? a.town ?? a.village ?? a.municipality,
-      county: a.county,
-      region: a.state,
-      regionCode: a['ISO3166-2-lvl4'],
-      postcode: a.postcode,
-      country: a.country,
-      countryCode: a.country_code?.toUpperCase(),
-    },
+    address: toAddress(result.address ?? {}),
     raw: result,
   }
-  if (result.boundingbox) {
-    const [south, north, west, east] = result.boundingbox.map(Number) as [
-      number,
-      number,
-      number,
-      number,
-    ]
-    place.bbox = [west, south, east, north]
-  }
+  if (result.boundingbox) place.bbox = toBbox(result.boundingbox)
   if (result.category) place.categories = [`${result.category}:${result.type}`]
   return place
 }

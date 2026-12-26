@@ -124,3 +124,66 @@ describe('createHttp with a body that is not JSON', () => {
     expect(error.message).toMatch(/not JSON/)
   })
 })
+
+describe('createHttp edge cases', () => {
+  it('adds the prefix to a key in a header', async () => {
+    const { fetch, calls } = fakeFetch(200, {})
+    const http = createHttp({
+      provider: 'demo',
+      defaultBaseUrl: 'https://x.test',
+      key: { header: 'Authorization', value: 'K', prefix: 'Bearer ' },
+      options: { fetch },
+    })
+    await http.get('/a')
+    expect(new Headers(calls[0]!.init!.headers).get('Authorization')).toBe('Bearer K')
+  })
+
+  it('gives null for an empty body', async () => {
+    const { fetch } = fakeFetch(200, '')
+    const http = createHttp({
+      provider: 'demo',
+      defaultBaseUrl: 'https://x.test',
+      options: { fetch },
+    })
+    expect(await http.get('/a')).toBeNull()
+  })
+
+  it('keeps the text of a body that is not JSON in an HTTP error', async () => {
+    const { fetch } = fakeFetch(502, 'bad gateway')
+    const http = createHttp({
+      provider: 'demo',
+      defaultBaseUrl: 'https://x.test',
+      options: { fetch },
+    })
+    const error = (await http.get('/a').catch((e: unknown) => e)) as ProviderError
+    expect(error.status).toBe(502)
+    expect(error.body).toBe('bad gateway')
+    expect(error.message).toBe('demo responded with HTTP 502')
+  })
+
+  it('throws an AbortError again, as it is', async () => {
+    const abort = new DOMException('stop', 'AbortError')
+    const fetch = (async () => {
+      throw abort
+    }) as unknown as typeof globalThis.fetch
+    const http = createHttp({
+      provider: 'demo',
+      defaultBaseUrl: 'https://x.test',
+      options: { fetch },
+    })
+    expect(await http.get('/a').catch((e: unknown) => e)).toBe(abort)
+  })
+
+  it('names a thing that is not an Error in the message', async () => {
+    const fetch = (async () => {
+      throw 'boom'
+    }) as unknown as typeof globalThis.fetch
+    const http = createHttp({
+      provider: 'demo',
+      defaultBaseUrl: 'https://x.test',
+      options: { fetch },
+    })
+    const error = (await http.get('/a', { q: 1 }).catch((e: unknown) => e)) as Error
+    expect(error.message).toBe('demo: the request to https://x.test/a failed (Error)')
+  })
+})
