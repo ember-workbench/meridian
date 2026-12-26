@@ -108,7 +108,7 @@ const OwnProxy = <template>
   <Code @code={{HANDLER}} @lang="typescript" />
   <p>
     The sample reads the key with
-    <a href="https://joegaudet.com/till/">Till</a>. The manifest
+    <a href="https://ember-workbench.dev/till/">Till</a>. The manifest
     <code>till.yml</code>
     has a reference to the store of the key. The key is not in the code or in a file.
   </p>
