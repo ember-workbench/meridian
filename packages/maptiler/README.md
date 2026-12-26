@@ -1,6 +1,6 @@
 # @meridian-ts/maptiler
 
-The Meridian adapter for MapTiler. See the [guide](https://joegaudet.com/meridian/).
+The Meridian adapter for MapTiler. See the [guide](https://ember-workbench.dev/meridian/).
 
 ```ts
 import { defineMeridian } from '@meridian-ts/core'

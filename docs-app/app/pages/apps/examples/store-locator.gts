@@ -158,7 +158,7 @@ export default class StoreLocator extends Component {
           <map.Marker @lngLat={{this.origin.location}} @color="#b42318" />
         {{/if}}
         {{#if this.selected}}
-          {{! The click on a marker is also a click on the map, so the popup stays open on a click. }}
+          {{! A click on the map does not close the popup: the store stays selected in the list. }}
           <map.Popup
             @lngLat={{this.selected.location}}
             @offset={{30}}

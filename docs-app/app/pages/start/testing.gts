@@ -69,8 +69,8 @@ const geocoding = {
   <h2>A test with harnesses</h2>
   <p>
     The harnesses use
-    <a href="https://joegaudet.com/harnessed/">harnessed</a>. In an Ember test, give each harness
-    the
+    <a href="https://ember-workbench.dev/harnessed/">harnessed</a>. In an Ember test, give each
+    harness the
     <code>ember()</code>
     driver. The same harness also runs in a Playwright test and in a Jig story.
   </p>

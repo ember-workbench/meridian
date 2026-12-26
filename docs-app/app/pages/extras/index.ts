@@ -2,6 +2,7 @@ import type { Section } from '../../pages.ts'
 import Draw from './draw.gts'
 import Deck from './deck.gts'
 import Hexagons from './hexagons.gts'
+import Wayback from './wayback.gts'
 
 const section: Section = {
   slug: 'extras',
@@ -24,6 +25,12 @@ const section: Section = {
       title: 'Hexagon clusters',
       summary: 'Thousands of points in H3 hexagon cells, with a colour and a height for the count.',
       component: Hexagons,
+    },
+    {
+      slug: 'wayback',
+      title: 'Wayback imagery',
+      summary: 'Satellite imagery of past dates, with a timeline, a swipe and a change finder.',
+      component: Wayback,
     },
   ],
 }

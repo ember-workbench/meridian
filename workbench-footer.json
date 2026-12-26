@@ -3,7 +3,7 @@
   "links": [
     ["Guide", "guide/"],
     ["Stories", "stories/"],
-    ["GitHub", "https://github.com/joegaudet/meridian"],
+    ["GitHub", "https://github.com/ember-workbench/meridian"],
     ["llms.txt", "llms.txt"]
   ],
   "targets": [
@@ -11,7 +11,7 @@
     {
       "type": "gts",
       "file": "docs-app/app/components/workbench-footer.gts",
-      "base": "https://joegaudet.com/meridian/",
+      "base": "https://ember-workbench.dev/meridian/",
       "css": "docs-app/app/styles/workbench-footer.css"
     }
   ]

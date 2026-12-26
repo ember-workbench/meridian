@@ -4,6 +4,7 @@ import Resolver from 'ember-resolver'
 import loadInitializers from 'ember-load-initializers'
 import config from 'docs-app/config/environment'
 import '@meridian-ts/ember/theme.css'
+import '@meridian-ts/wayback/theme.css'
 import './styles/guide.css'
 import './styles/workbench-footer.css'
 

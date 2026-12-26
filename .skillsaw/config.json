@@ -6,6 +6,16 @@
     "accentDark": "#fb7185"
   },
   "tracker": {
-    "pagesUrl": "https://joegaudet.com/meridian"
+    "pagesUrl": "https://ember-workbench.dev/meridian"
+  },
+  "design": {
+    "system": "Joinery",
+    "components": "https://ember-workbench.dev/joinery/",
+    "chrome": "docs/one-pagers/_assets/chrome.html",
+    "tokens": [
+      "docs/one-pagers/_assets/joinery-tokens.css",
+      "docs/one-pagers/_assets/joinery.css",
+      "packages/ember/src/theme.css"
+    ]
   }
 }

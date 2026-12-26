@@ -1,6 +1,6 @@
 # @meridian-ts/deck
 
-[deck.gl](https://deck.gl/) layers on a [Meridian](https://joegaudet.com/meridian/) map,
+[deck.gl](https://deck.gl/) layers on a [Meridian](https://ember-workbench.dev/meridian/) map,
 declarative, with H3 hexagon clusters.
 
 ```sh
@@ -26,4 +26,4 @@ import { ScatterplotLayer } from '@deck.gl/layers'
 
 Each `<deck.Layer>` in the block is a layer of the overlay. `<deck.HexCluster>` puts points in
 H3 cells; the resolution follows the zoom of the map. See the
-[guide](https://joegaudet.com/meridian/guide/#/extras/hexagons).
+[guide](https://ember-workbench.dev/meridian/guide/#/extras/hexagons).

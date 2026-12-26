@@ -2,7 +2,7 @@
 
 Declarative [MapLibre](https://maplibre.org/) maps for Ember. A port of
 [`@vis.gl/react-maplibre`](https://visgl.github.io/react-maplibre/). The guide, with live
-examples: <https://joegaudet.com/meridian/guide/>.
+examples: <https://ember-workbench.dev/meridian/guide/>.
 
 ```sh
 pnpm add @meridian-ts/ember maplibre-gl

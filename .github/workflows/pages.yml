@@ -1,6 +1,6 @@
 name: pages
 
-# Publishes docs/site to GitHub Pages at joegaudet.com/meridian/: the marketing page, plus the
+# Publishes docs/site to GitHub Pages at ember-workbench.dev/meridian/: the marketing page, plus the
 # guide (built from docs-app into docs/site/guide), the Jig stories (built from test-app into
 # docs/site/stories) and the skillsaw knowledge base of the plan and the ADRs (one bundle in
 # docs/site/docs, from `pnpm site:docs`). The guide uses hash URLs, so it needs no 404 page for

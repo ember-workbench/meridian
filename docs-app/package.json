@@ -64,6 +64,7 @@
     "@meridian-ts/stadia": "workspace:*",
     "@meridian-ts/test-support": "workspace:*",
     "@meridian-ts/valhalla": "workspace:*",
+    "@meridian-ts/wayback": "workspace:*",
     "@rollup/plugin-babel": "^7.1.0",
     "@testing-library/dom": "^10.4.0",
     "@types/geojson": "^7946.0.16",

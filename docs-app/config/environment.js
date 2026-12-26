@@ -4,7 +4,7 @@ module.exports = function (environment) {
   const ENV = {
     modulePrefix: 'docs-app',
     environment,
-    // `pnpm guide:build` builds the guide for joegaudet.com/meridian/guide/.
+    // `pnpm guide:build` builds the guide for ember-workbench.dev/meridian/guide/.
     rootURL: process.env.MERIDIAN_GUIDE ? '/meridian/guide/' : '/',
     // GitHub Pages has no fallback for deep links, so the guide uses hash URLs.
     locationType: 'hash',

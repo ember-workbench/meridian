@@ -1,9 +1,13 @@
+import { LinkTo } from '@ember/routing'
+import { array } from '@ember/helper'
 import Example from 'docs-app/components/example'
 import Code from 'docs-app/components/code'
 import DrawExample from './examples/draw.gts'
 import drawSource from './examples/draw.gts?raw'
 
 const INSTALL = `pnpm add @meridian-ts/draw terra-draw terra-draw-maplibre-gl-adapter`
+
+const COPY = `npx @meridian-ts/cli add draw`
 
 const MODES = `import { Draw } from '@meridian-ts/draw'
 import type * as TerraDrawLib from 'terra-draw'
@@ -36,6 +40,13 @@ const INSTANCE = `<Draw @map={{map}} @onReady={{this.keepDraw}} as |draw|>
     renders.
   </p>
   <Code @code={{INSTALL}} @lang="bash" />
+  <p>
+    Or copy the source of the component into your app, so that you can change it (<LinkTo
+      @route="page"
+      @models={{array "start" "copy"}}
+    >Copy the source</LinkTo>):
+  </p>
+  <Code @code={{COPY}} @lang="bash" />
 
   <h2>The component</h2>
   <p>
@@ -71,7 +82,13 @@ const INSTANCE = `<Draw @map={{map}} @onReady={{this.keepDraw}} as |draw|>
   <h2>Features in, features out</h2>
   <p>
     <code>@features</code>
-    is the array of GeoJSON features to show. A new array replaces all the features on the map.
+    is the array of GeoJSON features to show. When a new array comes, the component compares the
+    features by
+    <code>id</code>. It adds the new features, draws the changed features again and removes the
+    features that are not in the array. A feature that did not change keeps its selection. The shape
+    that the user draws now stays, so a change from a peer does not stop it. A feature with no
+    <code>id</code>
+    is added again each time.
     <code>@onChange</code>
     gets all the features after the user or the code changes them. Store that array. Give it back as
     <code>@features</code>. The component knows the array, and does not draw it again.

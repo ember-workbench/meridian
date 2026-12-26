@@ -1,6 +1,115 @@
 {
   "issues": {},
-  "items": {},
+  "items": {
+    "prd/2026-12-07-wayback-mode#WI-1": {
+      "adrs": [
+        "adr/0014-wayback-imagery-timeline"
+      ],
+      "decisions": [
+        "DEC-2"
+      ],
+      "depends": [],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "FR-5",
+        "FR-6",
+        "NFR-1",
+        "NFR-4"
+      ],
+      "title": "ImageryTimeline contract and esriWayback adapter"
+    },
+    "prd/2026-12-07-wayback-mode#WI-2": {
+      "adrs": [
+        "adr/0014-wayback-imagery-timeline"
+      ],
+      "decisions": [
+        "DEC-2"
+      ],
+      "depends": [
+        "WI-1"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "NFR-2",
+        "NFR-4"
+      ],
+      "title": "The Wayback component and the package"
+    },
+    "prd/2026-12-07-wayback-mode#WI-3": {
+      "adrs": [],
+      "decisions": [
+        "DEC-1",
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-2"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-2",
+        "FR-3",
+        "NFR-3"
+      ],
+      "title": "WaybackTimeline with both layouts and playback"
+    },
+    "prd/2026-12-07-wayback-mode#WI-4": {
+      "adrs": [],
+      "decisions": [
+        "DEC-3",
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-2"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-4",
+        "NFR-3"
+      ],
+      "title": "WaybackSwipe"
+    },
+    "prd/2026-12-07-wayback-mode#WI-5": {
+      "adrs": [
+        "adr/0014-wayback-imagery-timeline"
+      ],
+      "decisions": [
+        "DEC-2",
+        "DEC-4"
+      ],
+      "depends": [
+        "WI-2"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-5",
+        "FR-6",
+        "NFR-1",
+        "NFR-3"
+      ],
+      "title": "WaybackChanges and capture details"
+    },
+    "prd/2026-12-07-wayback-mode#WI-6": {
+      "adrs": [
+        "adr/0014-wayback-imagery-timeline"
+      ],
+      "decisions": [
+        "DEC-2"
+      ],
+      "depends": [
+        "WI-3",
+        "WI-4",
+        "WI-5"
+      ],
+      "issue": null,
+      "reqs": [
+        "FR-1",
+        "NFR-4"
+      ],
+      "title": "Guide page, Jig story, site section and changesets"
+    }
+  },
   "pages": {
     "adr/0001-source-and-parity": {
       "kind": "adr",
@@ -93,11 +202,32 @@
       "title": "Test harnesses in @meridian-ts/test-support",
       "tracker": null
     },
+    "adr/0014-wayback-imagery-timeline": {
+      "kind": "adr",
+      "onePager": null,
+      "path": "docs/adr/0014-wayback-imagery-timeline/index.html",
+      "title": "An imagery timeline contract with a fetch client for Esri Wayback",
+      "tracker": null
+    },
+    "one-pager/2026-12-07-wayback": {
+      "kind": "one-pager",
+      "onePager": null,
+      "path": "docs/one-pagers/2026-12-07-wayback/index.html",
+      "title": "Wayback mode: historical imagery on the map",
+      "tracker": null
+    },
     "prd/2026-12-02-meridian-plan": {
       "kind": "prd",
       "onePager": null,
       "path": "docs/prd/2026-12-02-meridian-plan/index.html",
       "title": "Meridian: plan",
+      "tracker": null
+    },
+    "prd/2026-12-07-wayback-mode": {
+      "kind": "prd",
+      "onePager": "one-pager/2026-12-07-wayback",
+      "path": "docs/prd/2026-12-07-wayback-mode/index.html",
+      "title": "Wayback Mode",
       "tracker": null
     }
   },

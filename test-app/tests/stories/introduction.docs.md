@@ -23,4 +23,4 @@ sidebar, then change its controls. The Actions panel logs each callback.
 - An adapter that needs a key shows a **recorded response**: the fixtures of its tests. Those
   stories send no request.
 
-The [guide](https://joegaudet.com/meridian/guide/) shows how to install and use each package.
+The [guide](https://ember-workbench.dev/meridian/guide/) shows how to install and use each package.
