@@ -1,0 +1,97 @@
+{
+  "name": "@meridian-ts/wayback",
+  "version": "1.4.0",
+  "description": "Historical satellite imagery on a Meridian map: a timeline with playback, a swipe compare and a change finder.",
+  "keywords": [
+    "ember-addon",
+    "ember",
+    "maplibre",
+    "meridian",
+    "wayback",
+    "imagery",
+    "satellite"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ember-workbench/meridian.git",
+    "directory": "packages/wayback"
+  },
+  "homepage": "https://ember-workbench.dev/meridian/",
+  "bugs": "https://github.com/ember-workbench/meridian/issues",
+  "exports": {
+    ".": {
+      "types": "./declarations/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./theme.css": "./dist/theme.css",
+    "./addon-main.js": "./addon-main.cjs"
+  },
+  "typesVersions": {
+    "*": {
+      "*": [
+        "declarations/*"
+      ]
+    }
+  },
+  "files": [
+    "addon-main.cjs",
+    "declarations",
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "rm -rf declarations && rollup --config && cp src/theme.css dist/theme.css",
+    "start": "rm -rf declarations && rollup --config --watch",
+    "typecheck": "ember-tsc --noEmit",
+    "prepack": "node ../../scripts/legal-files.mjs . && pnpm run build"
+  },
+  "dependencies": {
+    "@ember/test-waiters": "^4.1.2",
+    "@embroider/addon-shim": "^1.10.3",
+    "@meridian-ts/core": "workspace:^",
+    "decorator-transforms": "^2.4.0"
+  },
+  "peerDependencies": {
+    "@glimmer/component": ">= 2.0.0",
+    "@meridian-ts/ember": "workspace:^",
+    "ember-source": ">= 5.12.0",
+    "maplibre-gl": ">= 5.0.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.7",
+    "@babel/plugin-transform-typescript": "^7.29.7",
+    "@babel/runtime": "^7.29.7",
+    "@ember/library-tsconfig": "^3.0.0",
+    "@embroider/addon-dev": "^8.4.2",
+    "@glimmer/component": "^2.2.1",
+    "@glimmer/tracking": "^1.1.2",
+    "@glint/ember-tsc": "^1.14.2",
+    "@glint/template": "^1.9.0",
+    "@meridian-ts/ember": "workspace:^",
+    "@rollup/plugin-babel": "^7.1.0",
+    "babel-plugin-ember-template-compilation": "^4.0.1",
+    "ember-source": "~7.3.0",
+    "maplibre-gl": "^5.0.0",
+    "rollup": "^4.64.6",
+    "typescript": "~6.0.3"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "ember": {
+    "edition": "octane"
+  },
+  "ember-addon": {
+    "version": 2,
+    "type": "addon",
+    "main": "addon-main.cjs"
+  }
+}

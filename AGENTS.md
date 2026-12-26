@@ -4,6 +4,10 @@ The plan and the decisions: the PRD page `docs/prd/2026-12-02-meridian-plan/inde
 ADR pages in `docs/adr/` (see "Plans and decisions"). Change a decision only with the
 maintainer's agreement, and record the change in an ADR.
 
+## Skillsaw
+
+When working in this repository, use the Skillsaw skills that apply to your task.
+
 ## The gate
 
 Run the gate; do not assume it. Use Node 24: prefix each command with
@@ -37,7 +41,7 @@ Run the gate; do not assume it. Use Node 24: prefix each command with
 
 The plan and the ADRs are skillsaw pages: one HTML file for each, and the HTML is the source.
 `docs/index.html` is their knowledge base. The site has it at
-https://joegaudet.com/meridian/docs/index.html. Do not write a new plan or ADR in Markdown.
+https://ember-workbench.dev/meridian/docs/index.html. Do not write a new plan or ADR in Markdown.
 
 - A new decision: `npx @skillsaw/cli adr new <slug> --title "<Decision>" --owner "<Deciders>" --prd docs/prd/2026-12-02-meridian-plan`.
 - After you edit a page: `npx @skillsaw/cli adr build <file>` (or `prd build`), then

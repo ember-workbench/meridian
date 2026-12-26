@@ -1,7 +1,7 @@
 # @meridian-ts/test-support
 
-Test harnesses for [Meridian](https://joegaudet.com/meridian/) maps, on
-[harnessed](https://joegaudet.com/harnessed/). A harness drives a component as a person does,
+Test harnesses for [Meridian](https://ember-workbench.dev/meridian/) maps, on
+[harnessed](https://ember-workbench.dev/harnessed/). A harness drives a component as a person does,
 through methods named for what the component does. The test does not know the markup.
 
 ```sh

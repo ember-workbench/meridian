@@ -6,7 +6,10 @@ import {
   type AdapterOptions,
   type CapabilityFunction,
   type CapabilityName,
+  type ImageryRelease,
+  type ImageryTimeline,
   type Isochrone,
+  type LngLatLike,
   type Matrix,
   type Place,
   type Provider,
@@ -290,6 +293,125 @@ export function conformance(options: ConformanceOptions) {
             expect(await call(create({ fetch }), c.fn, c.args)).toEqual([])
           })
         }
+      })
+    }
+  })
+}
+
+/**
+ * A `fetch` that gives the body that `route` returns for each URL, and records each request. It
+ * obeys the abort signal. Use it for an adapter that calls more than one URL.
+ */
+export function routingFetch(route: (url: string) => unknown, status = 200) {
+  const urls: string[] = []
+  const signals: (AbortSignal | undefined)[] = []
+  const fetch = (async (input: string | URL | Request, init: RequestInit = {}) => {
+    signals.push(init.signal ?? undefined)
+    init.signal?.throwIfAborted()
+    const url = String(input)
+    urls.push(url)
+    return new Response(JSON.stringify(route(url)), { status })
+  }) as typeof globalThis.fetch
+  return { fetch, urls, signals }
+}
+
+export interface ImageryConformanceOptions {
+  name: string
+  /** Makes the timeline. The suite passes `fetch`. */
+  create: (options: { fetch: typeof globalThis.fetch }) => ImageryTimeline
+  /** Gives the recorded response body for each request URL. */
+  route: (url: string) => unknown
+  /** A point and a zoom for `changesAt` and `captureAt`, inside the recorded responses. */
+  at: LngLatLike
+  zoom: number
+}
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/
+
+/** Runs the contract that each `ImageryTimeline` adapter obeys. Call it at the top level. */
+export function imageryConformance(options: ImageryConformanceOptions) {
+  const { name, create, route, at, zoom } = options
+  const timeline = () => create({ fetch: routingFetch(route).fetch })
+  const aborted = () => {
+    const controller = new AbortController()
+    controller.abort()
+    return { signal: controller.signal }
+  }
+
+  describe(`${name}: imagery conformance`, () => {
+    it('has the name', () => {
+      expect(timeline().name).toBe(name)
+    })
+
+    it('gives the releases, the newest first', async () => {
+      const releases = await timeline().releases()
+      expect(releases.length).toBeGreaterThan(0)
+      expect(new Set(releases.map(r => r.id)).size, 'unique ids').toBe(releases.length)
+      for (const release of releases) {
+        expect(release.date).toMatch(DATE)
+        // The order of the placeholders is the order of the provider, for example `{z}/{y}/{x}`.
+        for (const part of ['{z}', '{x}', '{y}']) expect(release.tiles).toContain(part)
+        expect(() => new URL(release.tiles.replace(/[{}]/g, ''))).not.toThrow()
+        expect(release.tileSize).toBeGreaterThan(0)
+        expect(release.maxzoom).toBeGreaterThan(0)
+        expect(release.attribution).not.toBe('')
+      }
+      const dates = releases.map(r => r.date)
+      expect(dates).toEqual([...dates].sort().reverse())
+    })
+
+    it('rejects with ProviderError for an HTTP error', async () => {
+      const failing = create({ fetch: routingFetch(() => ({ error: 'boom' }), 500).fetch })
+      const error = await failing.releases().catch((e: unknown) => e)
+      expect(error).toBeInstanceOf(ProviderError)
+      expect((error as ProviderError).status).toBe(500)
+      expect((error as ProviderError).provider).toBe(name)
+    })
+
+    it('rejects with AbortError for an aborted signal', async () => {
+      await expect(timeline().releases(aborted())).rejects.toThrow(/abort/i)
+    })
+
+    const subject = timeline()
+    if (subject.changesAt) {
+      describe('changesAt', () => {
+        it('gives releases of the list, the newest first', async () => {
+          const t = timeline()
+          const releases = await t.releases()
+          const changes = await t.changesAt!(at, zoom)
+          const index = changes.map(c => releases.findIndex(r => r.id === c.id))
+          expect(index, 'each change is a release').not.toContain(-1)
+          expect(index).toEqual([...index].sort((a, b) => a - b))
+          for (const change of changes) {
+            expect(change).toEqual(releases.find(r => r.id === change.id))
+          }
+        })
+
+        it('rejects with AbortError for an aborted signal', async () => {
+          await expect(timeline().changesAt!(at, zoom, aborted())).rejects.toThrow(/abort/i)
+        })
+      })
+    }
+
+    if (subject.captureAt) {
+      describe('captureAt', () => {
+        it('gives the capture details or undefined', async () => {
+          const t = timeline()
+          const [release] = await t.releases()
+          const capture = await t.captureAt!(release as ImageryRelease, at, zoom)
+          if (capture?.date !== undefined) expect(capture.date).toMatch(DATE)
+          for (const metres of [capture?.resolution, capture?.accuracy]) {
+            if (metres !== undefined) expect(Number.isFinite(metres)).toBe(true)
+          }
+        })
+
+        it('rejects with AbortError for an aborted signal', async () => {
+          const t = timeline()
+          const [release] = await t.releases()
+          await expect(
+            t.captureAt!(release as ImageryRelease, at, zoom, aborted()),
+          ).rejects.toThrow(/abort/i)
+        })
       })
     }
   })

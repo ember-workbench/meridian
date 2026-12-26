@@ -33,49 +33,52 @@ export default class Popup extends Component<PopupSignature> {
   private element = document.createElement('div')
 
   private mount = (): HTMLElement => {
+    if (!this.args.ctx.alive) return this.element
+    if (this.popup) this.update(this.popup)
+    else this.popup = this.create()
+    return this.element
+  }
+
+  private create(): MapLibrePopup {
     const { ctx, lngLat, offset, maxWidth } = this.args
-    if (!ctx.alive) return this.element
-    if (!this.popup) {
-      const { anchor, className, closeButton, closeOnClick, closeOnMove, focusAfterOpen } =
-        this.args
-      const options: PopupOptions = { offset, maxWidth }
-      for (const [name, value] of Object.entries({
-        anchor,
-        className,
-        closeButton,
-        closeOnClick,
-        closeOnMove,
-        focusAfterOpen,
-      })) {
-        if (value !== undefined) (options as Record<string, unknown>)[name] = value
-      }
-      const popup = new ctx.lib.Popup(options)
-        .setLngLat(toLngLat(lngLat))
-        .setDOMContent(this.element)
-      // `addTo` sends `open` at once, in the render. The consumer can set state in its handler,
-      // so call it after the render.
-      popup.on('open', () => queueMicrotask(() => this.args.onOpen?.()))
-      popup.on('close', () => {
-        if (!this.removing) this.args.onClose?.()
-      })
-      popup.addTo(ctx.map)
-      // A popup with content and a close button is a non-modal dialog.
-      popup.getElement().setAttribute('role', 'dialog')
-      popup
-        .getElement()
-        .setAttribute('aria-label', this.args.label ?? translate(this, messages.popupLabel))
-      this.popup = popup
-      return this.element
+    const { anchor, className, closeButton, closeOnClick, closeOnMove, focusAfterOpen } = this.args
+    const options: PopupOptions = { offset, maxWidth }
+    for (const [name, value] of Object.entries({
+      anchor,
+      className,
+      closeButton,
+      closeOnClick,
+      closeOnMove,
+      focusAfterOpen,
+    })) {
+      if (value !== undefined) (options as Record<string, unknown>)[name] = value
     }
+    const popup = new ctx.lib.Popup(options).setLngLat(toLngLat(lngLat)).setDOMContent(this.element)
+    // `addTo` sends `open` at once, in the render. The consumer can set state in its handler,
+    // so call it after the render.
+    popup.on('open', () => queueMicrotask(() => this.args.onOpen?.()))
+    popup.on('close', () => {
+      if (!this.removing) this.args.onClose?.()
+    })
+    popup.addTo(ctx.map)
+    // A popup with content and a close button is a non-modal dialog.
+    popup.getElement().setAttribute('role', 'dialog')
+    popup
+      .getElement()
+      .setAttribute('aria-label', this.args.label ?? translate(this, messages.popupLabel))
+    return popup
+  }
+
+  private update(popup: MapLibrePopup) {
+    const { lngLat, offset, maxWidth } = this.args
     const [lng, lat] = toLngLat(lngLat)
-    const current = this.popup.getLngLat()
-    if (current.lng !== lng || current.lat !== lat) this.popup.setLngLat([lng, lat])
-    if (offset !== undefined) this.popup.setOffset(offset)
-    if (maxWidth !== undefined) this.popup.setMaxWidth(maxWidth)
-    this.popup
+    const current = popup.getLngLat()
+    if (current.lng !== lng || current.lat !== lat) popup.setLngLat([lng, lat])
+    if (offset !== undefined) popup.setOffset(offset)
+    if (maxWidth !== undefined) popup.setMaxWidth(maxWidth)
+    popup
       .getElement()
       ?.setAttribute('aria-label', this.args.label ?? translate(this, messages.popupLabel))
-    return this.element
   }
 
   private removing = false

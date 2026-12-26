@@ -13,3 +13,8 @@ export {
 export { GeocoderControlHarness, PlaceAutocompleteHarness } from './place-autocomplete.harness'
 export { DirectionsStepsHarness } from './directions-steps.harness'
 export { withName } from './named'
+export {
+  WaybackChangesHarness,
+  WaybackSwipeHarness,
+  WaybackTimelineHarness,
+} from './wayback.harness'

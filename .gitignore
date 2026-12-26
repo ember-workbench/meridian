@@ -19,3 +19,5 @@ docs/site/stories/
 # The skillsaw knowledge base as one bundle, written by `pnpm site:docs`.
 docs/site/docs/
 test-app/dist-jig/
+# Built by packages/cli/lib/build-registry.mjs (the build and prepack scripts of @meridian-ts/cli).
+packages/cli/registry/

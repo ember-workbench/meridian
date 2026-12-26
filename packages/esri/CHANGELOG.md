@@ -1,5 +1,24 @@
 # @meridian-ts/esri
 
+## 1.4.0
+
+### Patch Changes
+
+- @meridian-ts/core@1.4.0
+
+## 1.3.0
+
+### Minor Changes
+
+- 854ce00: `esriWayback()` in `@meridian-ts/esri` is an `ImageryTimeline` for Esri World Imagery Wayback. It gives the releases, the releases that changed the imagery at a point (`changesAt`), and the capture details of a release at a point (`captureAt`). It needs no key. `@meridian-ts/core` has the new `ImageryTimeline`, `ImageryRelease` and `ImageryCapture` types.
+
+### Patch Changes
+
+- d619cc3: The homepage and the docs links are now on https://ember-workbench.dev/.
+- Updated dependencies [d619cc3]
+- Updated dependencies [854ce00]
+  - @meridian-ts/core@1.3.0
+
 ## 1.2.0
 
 ### Patch Changes

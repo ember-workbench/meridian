@@ -19,6 +19,7 @@ docs-app/app/components/workbench-footer.gts
 # The skillsaw pages and the files that the skillsaw CLI writes. The CLI checks the bytes.
 docs/adr/
 docs/prd/
+docs/one-pagers/
 docs/index.html
 docs/tree.json
 docs/links.json

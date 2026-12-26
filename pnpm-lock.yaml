@@ -206,6 +206,9 @@ importers:
       '@meridian-ts/valhalla':
         specifier: workspace:*
         version: link:../packages/valhalla
+      '@meridian-ts/wayback':
+        specifier: workspace:*
+        version: link:../packages/wayback
       '@rollup/plugin-babel':
         specifier: ^7.1.0
         version: 7.2.0(@babel/core@7.29.16(supports-color@7.2.0))(rollup@4.69.2)(supports-color@7.2.0)
@@ -294,6 +297,8 @@ importers:
       '@meridian-ts/conformance':
         specifier: workspace:*
         version: link:../conformance
+
+  packages/cli: {}
 
   packages/conformance:
     dependencies:
@@ -658,6 +663,70 @@ importers:
         specifier: workspace:*
         version: link:../conformance
 
+  packages/wayback:
+    dependencies:
+      '@ember/test-waiters':
+        specifier: ^4.1.2
+        version: 4.1.2
+      '@embroider/addon-shim':
+        specifier: ^1.10.3
+        version: 1.11.0
+      '@meridian-ts/core':
+        specifier: workspace:^
+        version: link:../core
+      decorator-transforms:
+        specifier: ^2.4.0
+        version: 2.4.0(@babel/core@7.29.16(supports-color@7.2.0))
+    devDependencies:
+      '@babel/core':
+        specifier: ^7.29.7
+        version: 7.29.16(supports-color@7.2.0)
+      '@babel/plugin-transform-typescript':
+        specifier: ^7.29.7
+        version: 7.29.16(@babel/core@7.29.16(supports-color@7.2.0))(supports-color@7.2.0)
+      '@babel/runtime':
+        specifier: ^7.29.7
+        version: 7.29.16
+      '@ember/library-tsconfig':
+        specifier: ^3.0.0
+        version: 3.0.0
+      '@embroider/addon-dev':
+        specifier: ^8.4.2
+        version: 8.6.0(@glint/template@1.11.1)(rollup@4.69.2)(supports-color@7.2.0)
+      '@glimmer/component':
+        specifier: ^2.2.1
+        version: 2.2.1
+      '@glimmer/tracking':
+        specifier: ^1.1.2
+        version: 1.1.2
+      '@glint/ember-tsc':
+        specifier: ^1.14.2
+        version: 1.14.4(ember-source@7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      '@glint/template':
+        specifier: ^1.9.0
+        version: 1.11.1
+      '@meridian-ts/ember':
+        specifier: workspace:^
+        version: link:../ember
+      '@rollup/plugin-babel':
+        specifier: ^7.1.0
+        version: 7.2.0(@babel/core@7.29.16(supports-color@7.2.0))(rollup@4.69.2)(supports-color@7.2.0)
+      babel-plugin-ember-template-compilation:
+        specifier: ^4.0.1
+        version: 4.0.2
+      ember-source:
+        specifier: ~7.3.0
+        version: 7.3.1(@glimmer/component@2.2.1)(supports-color@7.2.0)
+      maplibre-gl:
+        specifier: ^5.0.0
+        version: 5.24.1
+      rollup:
+        specifier: ^4.64.6
+        version: 4.69.2
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+
   test-app:
     devDependencies:
       '@babel/core':
@@ -819,6 +888,9 @@ importers:
       '@meridian-ts/valhalla':
         specifier: workspace:*
         version: link:../packages/valhalla
+      '@meridian-ts/wayback':
+        specifier: workspace:*
+        version: link:../packages/wayback
       '@rollup/plugin-babel':
         specifier: ^7.1.0
         version: 7.2.0(@babel/core@7.29.16(supports-color@7.2.0))(rollup@4.69.2)(supports-color@7.2.0)

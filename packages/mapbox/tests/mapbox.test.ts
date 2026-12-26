@@ -405,4 +405,82 @@ describe('mapbox: the limits of the provider', () => {
     ).rejects.toThrow(MeridianError)
     expect(requests).toEqual([])
   })
+
+  it('ignores an empty list of minutes or metres for routing.isochrone', async () => {
+    const { fetch, requests } = recordingFetch(isochrone)
+    const { routing } = mapbox({ accessToken: 'TEST_KEY', fetch })
+    await routing!.isochrone!([0, 0], { minutes: [], meters: [300] })
+    await routing!.isochrone!([0, 0], { minutes: [5], meters: [] })
+    const contours = requests.map(r => {
+      const { searchParams } = new URL(r.url)
+      return [searchParams.get('contours_minutes'), searchParams.get('contours_meters')]
+    })
+    expect(contours).toEqual([
+      [null, '300'],
+      ['5', null],
+    ])
+  })
+
+  it('rejects routing.isochrone with no minutes and no metres, and makes no request', async () => {
+    const { fetch, requests } = recordingFetch(isochrone)
+    const { routing } = mapbox({ accessToken: 'TEST_KEY', fetch })
+    for (const options of [undefined, {}, { minutes: [] }, { minutes: [], meters: [] }]) {
+      await expect(routing!.isochrone!([0, 0], options)).rejects.toThrow(MeridianError)
+    }
+    expect(requests).toEqual([])
+  })
+})
+
+describe('mapbox: the place of a feature', () => {
+  const place = async (properties: object) => {
+    const feature = {
+      geometry: { coordinates: [-111.8, 40.7] },
+      properties: { mapbox_id: 'a', name: 'A', ...properties },
+    }
+    const { fetch } = recordingFetch({ features: [feature] })
+    const places = await mapbox({ accessToken: 'TEST_KEY', fetch }).geocoding!.forward!('a')
+    return places[0]!
+  }
+
+  it('makes a place from a feature with only a name', async () => {
+    const plain = await place({})
+    expect(plain).toMatchObject({ id: 'a', name: 'A', label: 'A', location: { lat: 40.7 } })
+    expect(Object.values(plain.address!).filter(value => value !== undefined)).toEqual([])
+    for (const key of ['bbox', 'categories', 'distance']) expect(plain).not.toHaveProperty(key)
+  })
+
+  it('makes the label from the name and the place, with no full address', async () => {
+    expect((await place({ place_formatted: 'Utah' })).label).toBe('A, Utah')
+    expect((await place({ place_formatted: 'Utah', full_address: 'F' })).label).toBe('F')
+  })
+
+  it('uses the street and the locality when the feature has no address and no neighborhood', async () => {
+    const street = { name: 'Main St' }
+    const locality = { name: 'L' }
+    const country = { name: 'Canada', country_code: 'ca' }
+    expect((await place({ context: { street, locality, country } })).address).toMatchObject({
+      street: 'Main St',
+      district: 'L',
+      countryCode: 'CA',
+    })
+    const address = { street_name: 'Side St' }
+    const neighborhood = { name: 'N' }
+    expect(
+      (await place({ context: { address, street, neighborhood, locality } })).address,
+    ).toMatchObject({ street: 'Side St', district: 'N' })
+  })
+
+  it('uses the categories of the place of interest, else the feature type', async () => {
+    expect((await place({ feature_type: 'poi', poi_category_ids: ['cafe'] })).categories).toEqual([
+      'cafe',
+    ])
+    expect((await place({ feature_type: 'street' })).categories).toEqual(['street'])
+  })
+
+  it('keeps the bbox and a distance of zero', async () => {
+    expect(await place({ bbox: [1, 2, 3, 4], distance: 0 })).toMatchObject({
+      bbox: [1, 2, 3, 4],
+      distance: 0,
+    })
+  })
 })

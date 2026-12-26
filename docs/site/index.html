@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      if (location.hostname === 'joegaudet.com')
+        location.replace(
+          'https://ember-workbench.dev/meridian' +
+            location.pathname.slice(9) +
+            location.search +
+            location.hash,
+        )
+    </script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Meridian: maps, places and routes for Ember</title>
@@ -8,7 +17,7 @@
       name="description"
       content="Meridian is a declarative MapLibre map for Ember, with a provider layer for geocoding, places and routing. One template, any tile server, any provider."
     />
-    <link rel="canonical" href="https://joegaudet.com/meridian/" />
+    <link rel="canonical" href="https://ember-workbench.dev/meridian/" />
     <!-- Link previews (Slack, X, LinkedIn, iMessage). The source of the card is docs/social-card.html. -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Meridian" />
@@ -17,8 +26,8 @@
       property="og:description"
       content="A declarative MapLibre map for Ember, with a provider layer for geocoding, places and routing. One template, any tile server, any provider."
     />
-    <meta property="og:url" content="https://joegaudet.com/meridian/" />
-    <meta property="og:image" content="https://joegaudet.com/meridian/social-card.png" />
+    <meta property="og:url" content="https://ember-workbench.dev/meridian/" />
+    <meta property="og:image" content="https://ember-workbench.dev/meridian/social-card.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta
@@ -63,7 +72,7 @@
           <li class="wide-only"><a href="#packages">Packages</a></li>
           <li><a href="guide/">Guide</a></li>
           <li class="wide-only"><a href="stories/">Stories</a></li>
-          <li><a href="https://github.com/joegaudet/meridian">GitHub</a></li>
+          <li><a href="https://github.com/ember-workbench/meridian">GitHub</a></li>
         </ul>
       </div>
     </nav>
@@ -95,7 +104,7 @@
           </p>
           <div class="hero-actions">
             <a href="guide/#/start/first-map" role="button">Read the guide</a>
-            <a href="https://github.com/joegaudet/meridian" role="button" class="ghost">
+            <a href="https://github.com/ember-workbench/meridian" role="button" class="ghost">
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
                 <path
                   fill="currentColor"
@@ -109,7 +118,14 @@
             <span class="prompt" aria-hidden="true">$</span>
             <code>pnpm add @meridian-ts/ember maplibre-gl</code>
           </div>
-          <p class="install-note">Ember 5.12 or later, Vite and Embroider, maplibre-gl 5.</p>
+          <div class="install" role="group" aria-label="Copy command" tabindex="0">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code>npx @meridian-ts/cli add marker</code>
+          </div>
+          <p class="install-note">
+            Install the packages, or copy the source in and own it. Ember 5.12 or later, Vite and
+            Embroider, maplibre-gl 5.
+          </p>
         </div>
 
         <figure class="hero-art">
@@ -253,7 +269,14 @@
     <main class="container">
       <section id="map">
         <p class="eyebrow">A declarative map</p>
-        <h2>Components add and remove map layers</h2>
+        <h2>
+          Components add and remove map layers<a
+            class="section-link"
+            href="#map"
+            aria-label="Link to “Components add and remove map layers”"
+            >#</a
+          >
+        </h2>
         <p>
           A source, layer, marker, popup or control is on the map while its component is in the
           template. When you change an argument, Meridian makes the smallest MapLibre call. You do
@@ -325,6 +348,31 @@
           uncontrolled (<code>@initialViewState</code>). On the server, the component renders an
           empty element.
         </p>
+        <p>
+          As with shadcn/ui, you can own the code.
+          <code>npx @meridian-ts/cli add marker</code> copies the source of
+          <code>&lt;Marker&gt;</code> into your app, so that you can change it. It also copies
+          <code>context.ts</code>, the map context that the marker uses. The copy still uses
+          <code>maplibre-gl</code> and <code>@meridian-ts/core</code> from npm, and the
+          <code>MapHarness</code> of <code>@meridian-ts/test-support</code> still tests it.
+        </p>
+        <div class="grid">
+          <article>
+            <header>Copy it in</header>
+            <pre><code class="language-bash">$ npx @meridian-ts/cli add marker
+Created app/meridian/components/marker.gts
+Created app/meridian/context.ts</code></pre>
+          </article>
+          <article>
+            <header>Your copy, tested by the same harness</header>
+            <pre><code class="language-ts">import Marker from 'my-app/meridian/components/marker.gts'
+import { MapHarness } from '@meridian-ts/test-support'
+
+// In the map: &lt;Marker @ctx={{map.context}} /&gt;
+const map = new MapHarness(ember())
+await map.markers().count().should.equal(1)</code></pre>
+          </article>
+        </div>
         <p class="more">
           Guide: <a href="guide/#/start/first-map">your first map</a>,
           <a href="guide/#/map/sources-and-layers">sources and layers</a>,
@@ -334,7 +382,14 @@
 
       <section id="tiles">
         <p class="eyebrow">Tiles</p>
-        <h2>Vector, raster and GeoJSON sources</h2>
+        <h2>
+          Vector, raster and GeoJSON sources<a
+            class="section-link"
+            href="#tiles"
+            aria-label="Link to “Vector, raster and GeoJSON sources”"
+            >#</a
+          >
+        </h2>
         <p>
           <code>@mapStyle</code> accepts a style URL or a style object. A source accepts vector
           tiles, raster tiles, TileJSON and GeoJSON. Thus the map works with a hosted service and
@@ -401,7 +456,14 @@
 
       <section id="providers">
         <p class="eyebrow">Location services</p>
-        <h2>Eleven location providers</h2>
+        <h2>
+          Eleven location providers<a
+            class="section-link"
+            href="#providers"
+            aria-label="Link to “Eleven location providers”"
+            >#</a
+          >
+        </h2>
         <p>
           Geocoding, places, routing, elevation, time zone, static maps and IP location are small
           interfaces. One configuration selects a provider for each. To change a provider, change
@@ -677,7 +739,7 @@ meridian.supports('routing.isochrone') // true</code></pre>
         <p class="note">
           The Google terms limit the use of Google content with a map that is not a Google map. Read
           the warning in the
-          <a href="https://github.com/joegaudet/meridian/tree/main/packages/google#readme"
+          <a href="https://github.com/ember-workbench/meridian/tree/main/packages/google#readme"
             >README of the Google adapter</a
           >
           before you use the adapter.
@@ -687,7 +749,14 @@ meridian.supports('routing.isochrone') // true</code></pre>
 
       <section id="ui">
         <p class="eyebrow">Components</p>
-        <h2>Autocomplete, geocoder and directions components</h2>
+        <h2>
+          Autocomplete, geocoder and directions components<a
+            class="section-link"
+            href="#ui"
+            aria-label="Link to “Autocomplete, geocoder and directions components”"
+            >#</a
+          >
+        </h2>
         <p>
           The UI components are a place autocomplete, a geocoder control for the map, and
           directions. The components are headless: they ship no styles by default. An optional theme
@@ -745,7 +814,14 @@ import '@meridian-ts/ember/theme.css'</code></pre>
 
       <section id="extras">
         <p class="eyebrow">Optional</p>
-        <h2>Clusters, draw tools and deck.gl layers</h2>
+        <h2>
+          Clusters, draw tools and deck.gl layers<a
+            class="section-link"
+            href="#extras"
+            aria-label="Link to “Clusters, draw tools and deck.gl layers”"
+            >#</a
+          >
+        </h2>
         <p>
           Clusters are in <code>@meridian-ts/ember</code>. Draw tools and deck.gl layers are
           optional packages. Each component loads its library with a dynamic import, so the library
@@ -822,9 +898,93 @@ import '@meridian-ts/ember/theme.css'</code></pre>
         </p>
       </section>
 
+      <section id="wayback">
+        <p class="eyebrow">Optional</p>
+        <h2>
+          Satellite imagery of past dates<a
+            class="section-link"
+            href="#wayback"
+            aria-label="Link to “Satellite imagery of past dates”"
+            >#</a
+          >
+        </h2>
+        <p>
+          <code>@meridian-ts/wayback</code> shows the imagery of a past date under the labels of the
+          map. The first source is Esri World Imagery Wayback: about 200 releases since 2014, with
+          no key. Any set of dated tiles can be a source.
+        </p>
+        <div class="features">
+          <article>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 17h18M6 14v6M12 14v6M18 14v6M9 8l3-3 3 3M12 5v7" />
+            </svg>
+            <h3>Timeline and playback</h3>
+            <p>
+              <code>&lt;wb.Timeline&gt;</code> steps through the dates and plays them. Each step
+              waits until the tiles load. A bar or a compact control.
+            </p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4h16v16H4zM12 4v16M9 12l-2 0M15 12l2 0" />
+            </svg>
+            <h3>Swipe compare</h3>
+            <p>
+              <code>&lt;WaybackSwipe&gt;</code> puts two dates side by side, with one camera and a
+              divider that the keyboard can move.
+            </p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6" />
+              <path d="M20 20l-4.5-4.5M11 8v3l2 2" />
+            </svg>
+            <h3>Change finder</h3>
+            <p>
+              <code>&lt;wb.Changes&gt;</code> lists the dates when the imagery at the map centre
+              changed. A click gives the capture date and resolution.
+            </p>
+          </article>
+          <article>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16M4 12h16M4 17h10" />
+            </svg>
+            <h3>Your own imagery</h3>
+            <p>
+              The components take an <code>ImageryTimeline</code>. Write one for the dated aerials
+              of a city or a project.
+            </p>
+          </article>
+        </div>
+        <pre><code class="language-handlebars">{{!-- esriWayback is from '@meridian-ts/esri'. Wayback is from '@meridian-ts/wayback'. --}}
+&lt;MeridianMap @mapStyle={{this.style}} as |map|&gt;
+  &lt;Wayback
+    @map={{map}}
+    @timeline={{this.wayback}}
+    @release={{this.release}}
+    @onReleaseChange={{this.setRelease}}
+    as |wb|
+  &gt;
+    &lt;wb.Changes /&gt;
+    &lt;wb.Timeline @variant="bar" /&gt;
+  &lt;/Wayback&gt;
+&lt;/MeridianMap&gt;</code></pre>
+        <p class="more">
+          Read the Esri terms of use before you use Wayback imagery. Guide:
+          <a href="guide/#/extras/wayback">Wayback imagery</a>.
+        </p>
+      </section>
+
       <section id="react">
         <p class="eyebrow">A port</p>
-        <h2>Coming from React</h2>
+        <h2>
+          Coming from React<a
+            class="section-link"
+            href="#react"
+            aria-label="Link to “Coming from React”"
+            >#</a
+          >
+        </h2>
         <p>
           Meridian is a port of
           <a href="https://visgl.github.io/react-maplibre/">@vis.gl/react-maplibre</a>. The names
@@ -889,7 +1049,9 @@ import '@meridian-ts/ember/theme.css'</code></pre>
 
       <section id="packages">
         <p class="eyebrow">Packages</p>
-        <h2>Packages</h2>
+        <h2>
+          Packages<a class="section-link" href="#packages" aria-label="Link to “Packages”">#</a>
+        </h2>
         <p>
           All packages are in the <code>@meridian-ts</code> scope. Core and the adapters are plain
           TypeScript with no dependency on Ember, so they also work on the server.
@@ -936,12 +1098,29 @@ import '@meridian-ts/ember/theme.css'</code></pre>
                 </td>
               </tr>
               <tr>
+                <th scope="row"><code>@meridian-ts/wayback</code></th>
+                <td>
+                  <code>&lt;Wayback&gt;</code>, <code>&lt;WaybackTimeline&gt;</code>,
+                  <code>&lt;WaybackSwipe&gt;</code> and <code>&lt;WaybackChanges&gt;</code>.
+                </td>
+                <td>none</td>
+              </tr>
+              <tr>
                 <th scope="row"><code>@meridian-ts/test-support</code></th>
                 <td>
                   Test harnesses for markers, popups, controls, place search and route steps, on
-                  <a href="https://joegaudet.com/harnessed/">harnessed</a>.
+                  <a href="https://ember-workbench.dev/harnessed/">harnessed</a>.
                 </td>
                 <td><code>@harnessed-ts/core</code>, and a harnessed driver in your tests</td>
+              </tr>
+              <tr>
+                <th scope="row"><code>@meridian-ts/cli</code></th>
+                <td>
+                  A CLI that copies the source of the components, the themes and the adapters into
+                  your app, as shadcn/ui does: <code>npx @meridian-ts/cli add marker</code>. You own
+                  the copies, and <code>add</code> again updates them.
+                </td>
+                <td>none</td>
               </tr>
               <tr>
                 <th scope="row"><code>@meridian-ts/nominatim</code></th>
@@ -1016,7 +1195,7 @@ import '@meridian-ts/ember/theme.css'</code></pre>
 
       <section id="install">
         <p class="eyebrow">Get started</p>
-        <h2>Install</h2>
+        <h2>Install<a class="section-link" href="#install" aria-label="Link to “Install”">#</a></h2>
         <p>
           Meridian needs Ember 5.12 or later, Vite with Embroider, and
           <code>maplibre-gl</code> 5 or later. The map loads <code>maplibre-gl</code> with a dynamic
@@ -1039,26 +1218,60 @@ import { hash } from '@ember/helper'
 &lt;/template&gt;</code></pre>
         <p>The map element needs a height. Then add a provider:</p>
         <pre><code class="language-bash">pnpm add @meridian-ts/core @meridian-ts/photon</code></pre>
-        <p class="more"><a href="guide/#/start/install">Guide: install</a></p>
+        <h3>Or copy the source in</h3>
+        <p>
+          To change the markup or the behavior of a component, or the requests of an adapter, copy
+          its source into your app with the <code>@meridian-ts/cli</code> CLI. The CLI is the
+          <code>add</code> command of shadcn/ui for Ember, with its options. It copies 32 parts: 19
+          components, the two themes and the eleven provider adapters. It installs the npm packages
+          that a copy imports, for example <code>@meridian-ts/core</code>. To update a copy, run
+          <code>add</code> again. The CLI shows what changed, and updates the copies that you did
+          not change. It does not overwrite your changes without a question.
+        </p>
+        <div class="grid">
+          <pre><code class="language-bash"># copy it in
+npx @meridian-ts/cli add photon
+# later: what changed
+npx @meridian-ts/cli add photon --diff
+# take the new version
+npx @meridian-ts/cli add photon --overwrite</code></pre>
+          <pre><code class="language-ts">// meridian.json: the copies, and a hash of each
+{
+  "path": "app/meridian",
+  "files": { "photon/index.ts": "37c7…" }
+}</code></pre>
+        </div>
+        <p class="more">
+          <a href="guide/#/start/install">Guide: install</a>,
+          <a href="guide/#/start/copy">copy the source</a>.
+        </p>
       </section>
 
       <section id="more">
         <p class="eyebrow">More</p>
-        <h2>Other Workbench tools</h2>
+        <h2>
+          Other Workbench tools<a
+            class="section-link"
+            href="#more"
+            aria-label="Link to “Other Workbench tools”"
+            >#</a
+          >
+        </h2>
         <p>
           Meridian is the library for maps and locations on the
-          <a href="https://joegaudet.com/ember-workbench/">Ember Workbench</a>. Coordinates are
-          structural: each object with <code>lat</code> and <code>lng</code> works. Thus a
-          <a href="https://joegaudet.com/millwork/">Millwork</a> <code>LatLng</code> value fits.
+          <a href="https://ember-workbench.dev/">Ember Workbench</a>. Coordinates are structural:
+          each object with <code>lat</code> and <code>lng</code> works. Thus a
+          <a href="https://ember-workbench.dev/millwork/">Millwork</a> <code>LatLng</code> value
+          fits.
         </p>
         <ul>
           <li><a href="guide/">Guide</a>: each page has live examples with their source code.</li>
           <li>
             <a href="stories/">Stories</a>: each component and each adapter has a story, made with
-            <a href="https://joegaudet.com/jig/">Jig</a>. Change the controls of a story to see the
-            result with live data.
+            <a href="https://ember-workbench.dev/jig/">Jig</a>. Change the controls of a story to
+            see the result with live data.
           </li>
-          <li><a href="https://github.com/joegaudet/meridian">Source on GitHub</a>.</li>
+          <li><a href="https://github.com/ember-workbench/meridian">Source on GitHub</a>.</li>
           <li>
             <a href="https://www.npmjs.com/org/meridian-ts">Packages on npm</a>, under
             <code>@meridian-ts</code>.
@@ -1073,30 +1286,49 @@ import { hash } from '@ember/helper'
     <footer class="wb-footer">
 <div class="wb-inner">
 <div class="wb-row">
-<p class="wb-brand"><a class="wb-name" href="./"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="24" height="24">Meridian</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://joegaudet.com/ember-workbench/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
+<p class="wb-brand"><a class="wb-name" href="./"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="24" height="24">Meridian</a> <span>MIT © <a class="wb-holder" href="https://joegaudet.com/"><img src="https://ember-workbench.dev/images/joe.webp" alt="" width="22" height="22">Joe Gaudet</a></span></p>
 <ul class="wb-links">
 <li><a href="guide/">Guide</a></li>
 <li><a href="stories/">Stories</a></li>
-<li><a href="https://github.com/joegaudet/meridian">GitHub</a></li>
+<li><a href="https://github.com/ember-workbench/meridian">GitHub</a></li>
 <li><a href="llms.txt">llms.txt</a></li>
 </ul>
 </div>
 <div class="wb-family">
-<a href="https://joegaudet.com/ember-workbench/"><img src="https://joegaudet.com/ember-workbench/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
-<ul class="wb-tools">
-<li><a href="https://joegaudet.com/ember-joinery/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
-<li><a href="https://joegaudet.com/ember-formwright/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
-<li><a href="https://joegaudet.com/ember-lattice/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
-<li><a href="https://joegaudet.com/switchyard/"><img src="https://joegaudet.com/ember-workbench/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
-<li><a href="https://joegaudet.com/real-enums/"><img src="https://joegaudet.com/ember-workbench/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
-<li><a href="https://joegaudet.com/millwork/"><img src="https://joegaudet.com/ember-workbench/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
-<li><a href="https://joegaudet.com/ember-marquetry/"><img src="https://joegaudet.com/ember-workbench/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
-<li><a href="https://joegaudet.com/meridian/" aria-current="page"><img src="https://joegaudet.com/ember-workbench/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
-<li><a href="https://joegaudet.com/harnessed/"><img src="https://joegaudet.com/ember-workbench/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
-<li><a href="https://joegaudet.com/jig/"><img src="https://joegaudet.com/ember-workbench/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
-<li><a href="https://joegaudet.com/benchdog/"><img src="https://joegaudet.com/ember-workbench/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
-<li><a href="https://joegaudet.com/skillsaw/"><img src="https://joegaudet.com/ember-workbench/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+<a href="https://ember-workbench.dev/"><img src="https://ember-workbench.dev/images/logo.svg" alt="" width="16" height="16"> Part of Ember Workbench</a>
+<div class="wb-kinds">
+<div class="wb-kind"><span>Libraries</span>
+<ul class="wb-tools" data-kind="library">
+<li><a href="https://ember-workbench.dev/joinery/"><img src="https://ember-workbench.dev/images/logos/ember-joinery.svg" alt="" width="16" height="16">Joinery</a></li>
+<li><a href="https://ember-workbench.dev/formwright/"><img src="https://ember-workbench.dev/images/logos/ember-formwright.svg" alt="" width="16" height="16">Formwright</a></li>
+<li><a href="https://ember-workbench.dev/lattice/"><img src="https://ember-workbench.dev/images/logos/ember-lattice.svg" alt="" width="16" height="16">Lattice</a></li>
+<li><a href="https://ember-workbench.dev/switchyard/"><img src="https://ember-workbench.dev/images/logos/switchyard.svg" alt="" width="16" height="16">Switchyard</a></li>
+<li><a href="https://ember-workbench.dev/truss/"><img src="https://ember-workbench.dev/images/logos/truss.svg" alt="" width="16" height="16">Truss</a></li>
+<li><a href="https://ember-workbench.dev/dovetail/"><img src="https://ember-workbench.dev/images/logos/dovetail.svg" alt="" width="16" height="16">Dovetail</a></li>
+<li><a href="https://ember-workbench.dev/real-enums/"><img src="https://ember-workbench.dev/images/logos/real-enums.svg" alt="" width="16" height="16">Real Enums</a></li>
+<li><a href="https://ember-workbench.dev/millwork/"><img src="https://ember-workbench.dev/images/logos/millwork.svg" alt="" width="16" height="16">Millwork</a></li>
+<li><a href="https://ember-workbench.dev/veneer/"><img src="https://ember-workbench.dev/images/logos/veneer.svg" alt="" width="16" height="16">Veneer</a></li>
+<li><a href="https://ember-workbench.dev/marquetry/"><img src="https://ember-workbench.dev/images/logos/ember-marquetry.svg" alt="" width="16" height="16">Marquetry</a></li>
+<li><a href="https://ember-workbench.dev/meridian/" aria-current="page"><img src="https://ember-workbench.dev/images/logos/meridian.svg" alt="" width="16" height="16">Meridian</a></li>
+<li><a href="https://ember-workbench.dev/spline/"><img src="https://ember-workbench.dev/images/logos/spline.svg" alt="" width="16" height="16">Spline</a></li>
+<li><a href="https://ember-workbench.dev/scribe/"><img src="https://ember-workbench.dev/images/logos/scribe.svg" alt="" width="16" height="16">Scribe</a></li>
+<li><a href="https://ember-workbench.dev/harnessed/"><img src="https://ember-workbench.dev/images/logos/harnessed.svg" alt="" width="16" height="16">Harnessed</a></li>
 </ul>
+</div>
+<div class="wb-kind"><span>Apps</span>
+<ul class="wb-tools" data-kind="app">
+<li><a href="https://ember-workbench.dev/benchdog/"><img src="https://ember-workbench.dev/images/logos/benchdog.svg" alt="" width="16" height="16">Benchdog</a></li>
+<li><a href="https://ember-workbench.dev/kiln/"><img src="https://ember-workbench.dev/images/logos/kiln.svg" alt="" width="16" height="16">Kiln</a></li>
+<li><a href="https://ember-workbench.dev/lumberyard/"><img src="https://ember-workbench.dev/images/logos/lumberyard.svg" alt="" width="16" height="16">Lumberyard</a></li>
+</ul>
+</div>
+<div class="wb-kind"><span>Tooling</span>
+<ul class="wb-tools" data-kind="tooling">
+<li><a href="https://ember-workbench.dev/jig/"><img src="https://ember-workbench.dev/images/logos/jig.svg" alt="" width="16" height="16">Jig</a></li>
+<li><a href="https://ember-workbench.dev/skillsaw/"><img src="https://ember-workbench.dev/images/logos/skillsaw.svg" alt="" width="16" height="16">Skillsaw</a></li>
+</ul>
+</div>
+</div>
 </div>
 </div>
 </footer>

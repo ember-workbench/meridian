@@ -1,3 +1,4 @@
+import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
 import { MeridianMap } from '@meridian-ts/ember'
@@ -5,9 +6,10 @@ import { Draw, type DrawFeature } from '@meridian-ts/draw'
 import { createStoryActions, createStoryProps } from '@jig-ts/ember'
 import { MAP_STYLE } from 'test-app/tests/stories/support/demo'
 
-// `properties.mode` is the mode that owns the feature.
+// `properties.mode` is the mode that owns the feature. terra-draw ids are UUID v4.
 const START: DrawFeature[] = [
   {
+    id: '0b6f1c2e-4a3d-4c8e-9f21-7d5a6b8c9e01',
     type: 'Feature',
     properties: { mode: 'polygon' },
     geometry: {
@@ -54,6 +56,29 @@ export const story = {
   }),
 }
 
+// A remote change, as from another user of a shared document: a new point, by id.
+let east = 0
+const remotePoint = (): DrawFeature => ({
+  id: crypto.randomUUID(),
+  type: 'Feature',
+  properties: { mode: 'point' },
+  geometry: { type: 'Point', coordinates: [-123.17 + (east += 0.005), 49.285] },
+})
+
+// The story keeps the features, as a co-edited document does. Start a line or a polygon, then
+// press "Send a remote change": the new point comes in by id, and the shape in progress stays.
+class SharedDocument {
+  @tracked features = START
+  change = (features: DrawFeature[]) => {
+    this.features = features
+    story.actions.onChange(features)
+  }
+  remoteChange = () => {
+    this.features = [...this.features, remotePoint()]
+  }
+}
+const doc = new SharedDocument()
+
 export const template = <template>
   <MeridianMap
     style="height: 420px"
@@ -64,8 +89,8 @@ export const template = <template>
     <Draw
       @map={{map}}
       @mode={{story.props.mode}}
-      @features={{START}}
-      @onChange={{story.actions.onChange}}
+      @features={{doc.features}}
+      @onChange={{doc.change}}
       @onFinish={{story.actions.onFinish}}
       @onSelect={{story.actions.onSelect}}
       @onDeselect={{story.actions.onDeselect}}
@@ -75,6 +100,13 @@ export const template = <template>
         <div class="maplibregl-ctrl-group">
           <button type="button" style="width: auto; padding: 0 10px" {{on "click" draw.clear}}>
             Remove all features
+          </button>
+          <button
+            type="button"
+            style="width: auto; padding: 0 10px"
+            {{on "click" doc.remoteChange}}
+          >
+            Send a remote change
           </button>
         </div>
       </map.Control>

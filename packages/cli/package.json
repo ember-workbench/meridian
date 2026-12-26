@@ -1,0 +1,48 @@
+{
+  "name": "@meridian-ts/cli",
+  "version": "1.4.0",
+  "description": "Copy the source of the Meridian components and provider adapters into your Ember app, and update it: shadcn's `add`, for Ember.",
+  "keywords": [
+    "meridian",
+    "ember",
+    "maplibre",
+    "shadcn",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet <joe@joegaudet.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ember-workbench/meridian.git",
+    "directory": "packages/cli"
+  },
+  "homepage": "https://ember-workbench.dev/meridian/guide/#/start/copy",
+  "bugs": "https://github.com/ember-workbench/meridian/issues",
+  "type": "module",
+  "bin": {
+    "meridian": "./bin/meridian.mjs"
+  },
+  "exports": {
+    ".": "./lib/copy.mjs"
+  },
+  "files": [
+    "bin",
+    "lib",
+    "registry",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE.md",
+    "NOTICE"
+  ],
+  "scripts": {
+    "build": "node lib/build-registry.mjs",
+    "prepack": "node ../../scripts/legal-files.mjs . && node lib/build-registry.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}

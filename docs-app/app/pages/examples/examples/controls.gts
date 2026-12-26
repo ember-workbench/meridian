@@ -30,12 +30,8 @@ const wikipedia = (city: City) =>
 export default class Controls extends Component {
   @tracked popupInfo: City | null = null
 
-  onMarkerClick = (city: City, event: MouseEvent) => {
-    // If the click event goes to the map, the map closes the popup immediately, because of
-    // `closeOnClick: true`.
-    event.stopPropagation()
-    this.popupInfo = city
-  }
+  // A click on a marker with `@onClick` is not a click on the map, so the new popup stays open.
+  onMarkerClick = (city: City) => (this.popupInfo = city)
 
   onClose = () => (this.popupInfo = null)
 

@@ -1,5 +1,21 @@
 # @meridian-ts/test-support
 
+## 1.4.0
+
+No changes in this release.
+
+## 1.3.0
+
+### Minor Changes
+
+- 854ce00: New package `@meridian-ts/wayback`: historical satellite imagery on a Meridian map. `<Wayback>` shows one release of an `ImageryTimeline` below the labels of the style. `<WaybackTimeline>` (a bar or a compact list) steps through the releases and plays them. `<WaybackSwipe>` compares two releases on two synced maps. `<WaybackChanges>` lists the releases in which the imagery at the map centre changed, and shows the capture details of a clicked point. The optional look is in `@meridian-ts/wayback/theme.css`.
+
+  `@meridian-ts/test-support` has `WaybackTimelineHarness`, `WaybackSwipeHarness` and `WaybackChangesHarness`.
+
+### Patch Changes
+
+- d619cc3: The homepage and the docs links are now on https://ember-workbench.dev/.
+
 ## 1.2.0
 
 ### Minor Changes

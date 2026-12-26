@@ -21,13 +21,21 @@ import {
   type CallOptions,
   type Http,
   type Isochrone,
+  type IsochroneOptions,
   type LngLatLike,
-  type Place,
   type Provider,
   type Query,
   type Route,
   type TravelMode,
 } from '@meridian-ts/core'
+import {
+  fromGeocode,
+  fromPlace,
+  type EsriAttributes,
+  type EsriCandidate,
+  type EsriPlace,
+  type EsriPoint,
+} from './place'
 import { WALKING_TIME } from './travel-mode'
 
 export interface EsriOptions extends AdapterOptions {
@@ -35,149 +43,38 @@ export interface EsriOptions extends AdapterOptions {
   apiKey: string
 }
 
-/** The fields of a geocode result. `findAddressCandidates` and `reverseGeocode` use them. */
-interface EsriAttributes {
-  MatchID?: string
-  LongLabel?: string
-  ShortLabel?: string
-  Match_addr?: string
-  PlaceName?: string
-  Type?: string
-  AddNum?: string
-  /** `findAddressCandidates`: the street address, with the number. */
-  StAddr?: string
-  /** `reverseGeocode`: the street address, with the number. */
-  Address?: string
-  Nbrhd?: string
-  Neighborhood?: string
-  District?: string
-  City?: string
-  Subregion?: string
-  Region?: string
-  RegionAbbr?: string
-  Postal?: string
-  CntryName?: string
+interface EsriRoute {
+  attributes: { Total_Kilometers?: number }
+  geometry: { paths: [number, number][][] }
 }
 
-interface EsriPoint {
-  x: number
-  y: number
-}
-
-interface EsriCandidate {
-  address: string
-  location: EsriPoint
-  attributes: EsriAttributes
-  extent?: { xmin: number; ymin: number; xmax: number; ymax: number }
-}
-
-interface EsriPlace {
-  placeId: string
-  name?: string
-  location?: EsriPoint
-  categories?: { label: string }[]
-  /** Metres. Only `near-point` gives it. */
-  distance?: number
-  /** Only `/places/{placeId}` gives it. A part with no data is `null` or `{}`. */
-  address?: Record<string, unknown>
-}
-
-interface EsriRouteResponse {
-  routes?: {
-    features: {
-      attributes: { Total_Kilometers?: number }
-      geometry: { paths: [number, number][][] }
-    }[]
-  }
-  directions?: {
-    /** `totalLength` uses `directionsLengthUnits`. `totalTime` is minutes. */
-    summary: { totalLength: number; totalTime: number }
-    features: {
-      attributes: { length: number; time: number; text: string; maneuverType?: string }
-    }[]
+interface EsriDirections {
+  /** `totalLength` uses `directionsLengthUnits`. `totalTime` is minutes. */
+  summary: { totalLength: number; totalTime: number }
+  features: {
+    attributes: { length: number; time: number; text: string; maneuverType?: string }
   }[]
 }
 
+interface EsriRouteResponse {
+  routes?: { features: EsriRoute[] }
+  directions?: EsriDirections[]
+}
+
+interface EsriServiceArea {
+  attributes: { ToBreak: number }
+  geometry: { rings: number[][][] }
+}
+
 interface EsriServiceAreaResponse {
-  saPolygons?: {
-    features: { attributes: { ToBreak: number }; geometry: { rings: number[][][] } }[]
-  }
+  saPolygons?: { features: EsriServiceArea[] }
 }
 
 interface EsriMatrixResponse {
   odCostMatrix: { costAttributeNames: string[] } & Record<string, unknown>
 }
 
-/** ArcGIS gives `""`, `null` or `{}` for a field with no data. */
-const text = (value: unknown) =>
-  typeof value === 'number' ? String(value) : typeof value === 'string' && value ? value : undefined
-
 const lngLat = (value: LngLatLike) => toLngLat(value).join(',')
-
-function fromGeocode(
-  a: EsriAttributes,
-  point: EsriPoint,
-  raw: unknown,
-  matched?: string,
-  extent?: EsriCandidate['extent'],
-): Place {
-  const label = text(a.LongLabel) ?? matched ?? text(a.Match_addr) ?? `${point.x},${point.y}`
-  const number = text(a.AddNum)
-  const street = text(a.StAddr) ?? text(a.Address)
-  const place: Place = {
-    id: text(a.MatchID) ?? `${point.x},${point.y}`,
-    name: text(a.PlaceName) ?? text(a.ShortLabel) ?? label,
-    label,
-    location: { lat: point.y, lng: point.x },
-    address: {
-      houseNumber: number,
-      street: text(number ? street?.replace(number, '').trim() : street),
-      district: text(a.Nbrhd) ?? text(a.Neighborhood) ?? text(a.District),
-      city: text(a.City),
-      county: text(a.Subregion),
-      region: text(a.Region),
-      regionCode: text(a.RegionAbbr),
-      postcode: text(a.Postal),
-      // The service gives an alpha-3 country code, so `countryCode` has no value.
-      country: text(a.CntryName),
-    },
-    raw,
-  }
-  if (extent) place.bbox = [extent.xmin, extent.ymin, extent.xmax, extent.ymax]
-  if (text(a.Type)) place.categories = [a.Type!]
-  return place
-}
-
-function fromPlace(item: EsriPlace, raw: unknown): Place {
-  if (!item.location)
-    throw new ProviderError('esri', 200, raw, 'esri gave a place with no location')
-  const a = item.address ?? {}
-  const name = item.name ?? ''
-  const country = text(a.country)
-  const place: Place = {
-    id: item.placeId,
-    name,
-    label:
-      [name, a.streetAddress, a.locality, a.region, a.postcode]
-        .map(text)
-        .filter(Boolean)
-        .join(', ') || item.placeId,
-    location: { lat: item.location.y, lng: item.location.x },
-    raw,
-  }
-  if (item.address) {
-    place.address = {
-      street: text(a.streetAddress),
-      city: text(a.locality),
-      region: text(a.region),
-      postcode: text(a.postcode),
-      countryCode: country && /^[A-Za-z]{2}$/.test(country) ? country.toUpperCase() : undefined,
-    }
-  }
-  if (item.categories) place.categories = item.categories.map(category => category.label)
-  if (item.distance !== undefined) place.distance = item.distance
-  return place
-}
 
 // A ring is clockwise when its signed area is negative.
 const isClockwise = (ring: number[][]) =>
@@ -203,6 +100,46 @@ function travelMode(mode: TravelMode = 'drive'): string | undefined {
   if (mode === 'bike') throw new MeridianError('esri has no travel mode for "bike"')
   return mode === 'walk' ? JSON.stringify(WALKING_TIME) : undefined
 }
+
+function toRoute(feature: EsriRoute, directions: EsriDirections | undefined): Route {
+  const steps = (directions?.features ?? []).map(({ attributes }) => ({
+    instruction: attributes.text,
+    distance: attributes.length,
+    duration: attributes.time * 60,
+    maneuver: attributes.maneuverType,
+  }))
+  const kilometres = feature.attributes.Total_Kilometers
+  const distance =
+    kilometres !== undefined ? kilometres * 1000 : (directions?.summary.totalLength ?? 0)
+  const duration = (directions?.summary.totalTime ?? 0) * 60
+  return {
+    geometry: { type: 'LineString', coordinates: feature.geometry.paths.flat() },
+    distance,
+    duration,
+    // The directions are one list for the full route, so the route has one leg.
+    legs: [{ distance, duration, steps }],
+    raw: { route: feature, directions },
+  }
+}
+
+/** `true` for an isochrone by minutes, which have priority, and `false` for one by metres. */
+function isByTime({ minutes, meters }: IsochroneOptions, mode: string | undefined): boolean {
+  if (minutes?.length) return true
+  if (!meters?.length) {
+    throw new MeridianError('esri routing.isochrone needs `minutes` or `meters`')
+  }
+  // The walking travel mode of this adapter has a time impedance only.
+  if (mode) throw new MeridianError('esri routing.isochrone has no `meters` for the mode "walk"')
+  return false
+}
+
+const toIsochrone = ({ attributes, geometry }: EsriServiceArea, byTime: boolean): Isochrone => ({
+  type: 'Feature',
+  geometry: toGeometry(geometry.rings),
+  properties: byTime
+    ? { value: attributes.ToBreak, metric: 'time' }
+    : { value: attributes.ToBreak * 1000, metric: 'distance' },
+})
 
 /**
  * The ArcGIS location services adapter: geocoding, places, routing and elevation.
@@ -279,13 +216,13 @@ export function esri(options: EsriOptions): Provider {
           o,
         )
         return (body.candidates ?? []).map(candidate =>
-          fromGeocode(
-            candidate.attributes,
-            candidate.location,
-            candidate,
-            candidate.address,
-            candidate.extent,
-          ),
+          fromGeocode({
+            attributes: candidate.attributes,
+            point: candidate.location,
+            raw: candidate,
+            matched: candidate.address,
+            extent: candidate.extent,
+          }),
         )
       },
       // The service gives one address for a point, so `limit` has no effect.
@@ -296,7 +233,9 @@ export function esri(options: EsriOptions): Provider {
           { location: lngLat(point), langCode: o.language },
           o,
         )
-        return body.address && body.location ? [fromGeocode(body.address, body.location, body)] : []
+        return body.address && body.location
+          ? [fromGeocode({ attributes: body.address, point: body.location, raw: body })]
+          : []
       },
     },
     places: {
@@ -346,38 +285,13 @@ export function esri(options: EsriOptions): Provider {
           },
           o,
         )
-        return (body.routes?.features ?? []).map((feature, index): Route => {
-          const directions = body.directions?.[index]
-          const steps = (directions?.features ?? []).map(({ attributes }) => ({
-            instruction: attributes.text,
-            distance: attributes.length,
-            duration: attributes.time * 60,
-            maneuver: attributes.maneuverType,
-          }))
-          const kilometres = feature.attributes.Total_Kilometers
-          const distance =
-            kilometres !== undefined ? kilometres * 1000 : (directions?.summary.totalLength ?? 0)
-          const duration = (directions?.summary.totalTime ?? 0) * 60
-          return {
-            geometry: { type: 'LineString', coordinates: feature.geometry.paths.flat() },
-            distance,
-            duration,
-            // The directions are one list for the full route, so the route has one leg.
-            legs: [{ distance, duration, steps }],
-            raw: { route: feature, directions },
-          }
-        })
+        return (body.routes?.features ?? []).map((feature, index) =>
+          toRoute(feature, body.directions?.[index]),
+        )
       },
       isochrone: async (point, o = {}) => {
         const mode = travelMode(o.mode)
-        const byTime = Boolean(o.minutes?.length)
-        if (!byTime && !o.meters?.length) {
-          throw new MeridianError('esri routing.isochrone needs `minutes` or `meters`')
-        }
-        // The walking travel mode of this adapter has a time impedance only.
-        if (!byTime && mode) {
-          throw new MeridianError('esri routing.isochrone has no `meters` for the mode "walk"')
-        }
+        const byTime = isByTime(o, mode)
         const body = await get<EsriServiceAreaResponse>(
           route,
           '/ServiceAreas/NAServer/ServiceArea_World/solveServiceArea',
@@ -392,13 +306,7 @@ export function esri(options: EsriOptions): Provider {
           },
           o,
         )
-        return (body.saPolygons?.features ?? []).map((feature): Isochrone => ({
-          type: 'Feature',
-          geometry: toGeometry(feature.geometry.rings),
-          properties: byTime
-            ? { value: feature.attributes.ToBreak, metric: 'time' }
-            : { value: feature.attributes.ToBreak * 1000, metric: 'distance' },
-        }))
+        return (body.saPolygons?.features ?? []).map(feature => toIsochrone(feature, byTime))
       },
       matrix: async (origins, destinations, o = {}) => {
         const features = (points: LngLatLike[]) =>
@@ -450,3 +358,5 @@ export function esri(options: EsriOptions): Provider {
     },
   }
 }
+
+export { esriWayback, type EsriWaybackOptions } from './wayback'

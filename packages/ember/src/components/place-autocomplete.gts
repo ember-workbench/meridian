@@ -4,7 +4,7 @@ import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
 import { guidFor } from '@ember/object/internals'
 import type { GeocodeOptions, Geocoding, Place } from '@meridian-ts/core'
-import { t } from '../i18n.ts'
+import { translate } from '../i18n.ts'
 import { messages } from '../messages.ts'
 import { query } from '../query.ts'
 
@@ -35,6 +35,11 @@ export interface PlaceAutocompleteSignature {
     error: [error: Error]
   }
 }
+
+/** An attribute that is `"true"` or absent. */
+const flag = (on: boolean) => (on ? 'true' : undefined)
+/** An ARIA attribute that is always present. */
+const ariaBoolean = (on: boolean) => (on ? 'true' : 'false')
 
 /**
  * A place search box: a combobox (the WAI-ARIA pattern with a listbox popup). It has no styles;
@@ -81,6 +86,10 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
     return this.places.length > 0 || (hasEmptyBlock && this.results.value !== undefined)
   }
 
+  private get listLabel(): string {
+    return this.args.listLabel || translate(this, messages.placeAutocompleteListLabel)
+  }
+
   private get listId(): string | undefined {
     return this.open && !this.error && this.places.length > 0 ? `${this.id}-list` : undefined
   }
@@ -101,25 +110,28 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
   }
 
   private keydown = (event: KeyboardEvent) => {
-    const count = this.places.length
     if (event.key === 'Escape') {
-      this.open = false
-      this.active = -1
+      this.close()
     } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
-      if (!this.open) {
-        this.open = true
-        return
-      }
-      if (count === 0) return
-      const step = event.key === 'ArrowDown' ? 1 : -1
-      // From "no option" (-1), ArrowUp goes to the last option.
-      this.active =
-        this.active === -1 && step === -1 ? count - 1 : (this.active + step + count) % count
+      this.move(event.key === 'ArrowDown' ? 1 : -1)
     } else if (event.key === 'Enter' && this.activeId) {
       event.preventDefault()
       this.select(this.places[this.active]!)
     }
+  }
+
+  /** An arrow key opens the list when it is closed, then moves the active option. */
+  private move(step: 1 | -1) {
+    const count = this.places.length
+    if (!this.open) {
+      this.open = true
+      return
+    }
+    if (count === 0) return
+    // From "no option" (-1), ArrowUp goes to the last option.
+    this.active =
+      this.active === -1 && step === -1 ? count - 1 : (this.active + step + count) % count
   }
 
   private select = (place: Place) => {
@@ -142,8 +154,8 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
     {{#let (this.isExpanded (has-block "empty")) as |expanded|}}
       <div
         class="meridian-autocomplete"
-        data-open={{if expanded "true"}}
-        data-loading={{if this.results.isLoading "true"}}
+        data-open={{flag expanded}}
+        data-loading={{flag this.results.isLoading}}
       >
         <input
           class="meridian-autocomplete__input"
@@ -152,7 +164,7 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
           autocomplete="off"
           spellcheck="false"
           aria-autocomplete="list"
-          aria-expanded={{if expanded "true" "false"}}
+          aria-expanded={{ariaBoolean expanded}}
           aria-controls={{this.listId}}
           aria-activedescendant={{this.activeId}}
           value={{this.text}}
@@ -175,7 +187,7 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
               class="meridian-autocomplete__list"
               id={{this.listId}}
               role="listbox"
-              aria-label={{if @listLabel @listLabel (t messages.placeAutocompleteListLabel)}}
+              aria-label={{this.listLabel}}
             >
               {{#each this.places as |place index|}}
                 {{! The keyboard works on the input, which owns the list (the combobox pattern). }}
@@ -183,7 +195,7 @@ export default class PlaceAutocomplete extends Component<PlaceAutocompleteSignat
                   class="meridian-autocomplete__option"
                   id={{this.optionId index}}
                   role="option"
-                  aria-selected={{if (this.isActive index) "true" "false"}}
+                  aria-selected={{ariaBoolean (this.isActive index)}}
                   {{on "mousedown" this.keepFocus}}
                   {{on "click" (fn this.select place)}}
                 >

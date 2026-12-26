@@ -255,5 +255,11 @@ conformance({
             `?size=300x200&center=59.438484%2C24.742595&zoom=3&api_key=${KEY}`,
         ),
     },
+    {
+      fn: 'staticMap.url',
+      name: 'scale 1',
+      args: [{ center: [24.742595, 59.438484], zoom: 3, width: 300, height: 200, scale: 1 }],
+      result: (url: string) => expect(new URL(url).searchParams.get('size')).toBe('300x200'),
+    },
   ],
 })

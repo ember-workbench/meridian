@@ -63,6 +63,12 @@ export const LIVE_ORIGINS = [
   'https://nominatim.openstreetmap.org',
   'https://valhalla1.openstreetmap.de',
   'https://demotiles.maplibre.org',
+  // Esri World Imagery Wayback: the release list, the tiles, the tilemap and the metadata.
+  'https://s3-us-west-2.amazonaws.com',
+  'https://wayback.maptiles.arcgis.com',
+  'https://wayback-a.maptiles.arcgis.com',
+  'https://wayback-b.maptiles.arcgis.com',
+  'https://metadata.maptiles.arcgis.com',
 ]
 
 /**
