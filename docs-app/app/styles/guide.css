@@ -368,6 +368,42 @@ a {
   --wb-gutter: 1.5rem;
 }
 
+/* ---- the Scribe palette (guide-palette.gts) ---- */
+
+/* Joinery's tokens take the guide's colours, so the palette follows the light and dark guide. */
+:root {
+  --background: var(--guide-bg);
+  --foreground: var(--guide-text);
+  --popover: var(--guide-bg);
+  --popover-foreground: var(--guide-text);
+  --muted: var(--guide-surface);
+  --muted-foreground: var(--guide-muted);
+  --accent: var(--guide-surface);
+  --accent-foreground: var(--guide-text);
+  --primary: var(--guide-link);
+  --border: var(--guide-border);
+  --input: var(--guide-border);
+  --ring: var(--guide-link);
+}
+
+.guide-search {
+  gap: 0.75rem;
+  color: var(--guide-muted);
+}
+
+.guide-search-keys {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+
+/* A phone has no keyboard shortcut to show. */
+@media (max-width: 48rem) {
+  .guide-search-keys,
+  .guide-search-more {
+    display: none;
+  }
+}
+
 /* A Joinery input of the type `color` shows a swatch, not text. */
 input[type='color'][data-slot='input'] {
   inline-size: 3rem;

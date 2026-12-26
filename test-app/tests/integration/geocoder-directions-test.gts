@@ -1,9 +1,11 @@
 import { module, test } from 'qunit'
-import { click, render, settled } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
 import { ember } from '@harnessed-ts/ember'
+import { role } from '@harnessed-ts/core'
 import {
   DirectionsStepsHarness,
   GeocoderControlHarness,
+  MapHarness,
   MarkerHarness,
 } from '@meridian-ts/test-support'
 import { tracked } from '@glimmer/tracking'
@@ -13,6 +15,7 @@ import type * as GeoJSON from 'geojson'
 import type { GeoJSONSource } from 'maplibre-gl'
 import { DirectionsSteps, formatDistance, formatDuration, MeridianMap } from '@meridian-ts/ember'
 import { capture, EMPTY_STYLE, setupRenderingTest } from 'test-app/tests/helpers'
+import { Probe } from 'test-app/tests/helpers/probe.harness'
 import { fakeGeocoding, fakeRouting, place, route } from 'test-app/tests/helpers/providers'
 
 module('Integration | GeocoderControl and Directions', function (hooks) {
@@ -45,8 +48,8 @@ module('Integration | GeocoderControl and Directions', function (hooks) {
         </MeridianMap>
       </template>,
     )
-    assert.dom('.maplibregl-ctrl-top-left .maplibregl-ctrl input[role="combobox"]').exists()
     const geocoder = new GeocoderControlHarness(ember())
+    await new MapHarness(ember()).corner(geocoder).should.equal('top-left')
     await geocoder.type('stanley')
     await geocoder.select('Stanley Park, Testland')
     assert.deepEqual(selected, ['Stanley Park'])
@@ -87,17 +90,21 @@ module('Integration | GeocoderControl and Directions', function (hooks) {
             @paint={{hash line-color="#0000ff" line-width=4}}
             as |d|
           >
-            <p data-test-count>{{d.routes.length}}</p>
-            <p data-test-selected>{{d.selectedIndex}}</p>
-            <button type="button" data-test-second {{on "click" (fn d.select 1)}}>second</button>
+            <p data-testid="count">{{d.routes.length}}</p>
+            <p data-testid="selected">{{d.selectedIndex}}</p>
+            <button
+              type="button"
+              data-testid="second"
+              {{on "click" (fn d.select 1)}}
+            >second</button>
             {{#if d.route}}
-              <DirectionsSteps @route={{d.route}} data-test-steps />
+              <DirectionsSteps @route={{d.route}} />
             {{/if}}
           </map.Directions>
         </MeridianMap>
       </template>,
     )
-    assert.dom('[data-test-count]').hasText('2')
+    await Probe.at(ember(), 'count').text().should.equal('2')
     const source = c.map.getSource<GeoJSONSource>('trip')!
     const data = (await source.getData()) as GeoJSON.FeatureCollection<GeoJSON.LineString>
     assert.deepEqual(data.features[0]!.geometry.coordinates, [
@@ -111,8 +118,8 @@ module('Integration | GeocoderControl and Directions', function (hooks) {
     assert.ok(steps[0]!.includes('Head north'))
     assert.ok(steps[0]!.includes('1.0 km'))
 
-    await click('[data-test-second]')
-    assert.dom('[data-test-selected]').hasText('1')
+    await Probe.at(ember(), 'second').click()
+    await Probe.at(ember(), 'selected').text().should.equal('1')
     const second = (await source.getData()) as GeoJSON.FeatureCollection<GeoJSON.LineString>
     assert.deepEqual(second.features[0]!.geometry.coordinates[0], [1, 1])
 
@@ -122,7 +129,8 @@ module('Integration | GeocoderControl and Directions', function (hooks) {
       calls.map(call => call.mode),
       ['drive', 'walk'],
     )
-    assert.dom('[data-test-selected]').hasText('0', 'new routes select the first one')
+    // New routes select the first one.
+    await Probe.at(ember(), 'selected').text().should.equal('0')
   })
 
   test('directions wait for two waypoints', async function (assert) {
@@ -132,16 +140,16 @@ module('Integration | GeocoderControl and Directions', function (hooks) {
       <template>
         <MeridianMap @mapStyle={{EMPTY_STYLE}} style="width: 600px; height: 400px" as |map|>
           <map.Directions @provider={{provider}} @waypoints={{one}} as |d|>
-            <p data-test-count>{{d.routes.length}}</p>
+            <p data-testid="count">{{d.routes.length}}</p>
           </map.Directions>
         </MeridianMap>
       </template>,
     )
     assert.strictEqual(calls.length, 0)
-    assert.dom('[data-test-count]').hasText('0')
+    await Probe.at(ember(), 'count').text().should.equal('0')
   })
 
-  test('DirectionsSteps yields each step to a block', async function (assert) {
+  test('DirectionsSteps yields each step to a block', async function () {
     const r = route([
       [0, 0],
       [1, 1],
@@ -149,11 +157,14 @@ module('Integration | GeocoderControl and Directions', function (hooks) {
     await render(
       <template>
         <DirectionsSteps @route={{r}} as |step|><b
-            data-test-step
+            data-testid="step"
           >{{step.maneuver}}</b></DirectionsSteps>
       </template>,
     )
-    assert.dom('ol li [data-test-step]').exists({ count: 2 })
+    await new DirectionsStepsHarness(ember()).stepCount().should.equal(2)
+    await Probe.at(ember(), 'step', [role('list', { name: 'Route steps' })])
+      .count()
+      .should.equal(2)
   })
 
   test('the formatters give short text', function (assert) {

@@ -5,6 +5,7 @@ import { array } from '@ember/helper'
 import type RouterService from '@ember/routing/router-service'
 import { SECTIONS } from '../pages.ts'
 import WorkbenchFooter from '../components/workbench-footer.gts'
+import GuidePalette from '../guide-palette.gts'
 
 export default class ApplicationTemplate extends Component {
   @service declare router: RouterService
@@ -25,6 +26,7 @@ export default class ApplicationTemplate extends Component {
             Meridian</a>
           <LinkTo @route="index">Guide</LinkTo>
           <a href="https://github.com/ember-workbench/meridian">GitHub</a>
+          <GuidePalette />
         </header>
         <nav class="guide__nav" aria-label="Guide pages">
           {{#each SECTIONS as |section|}}

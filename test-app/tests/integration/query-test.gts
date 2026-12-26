@@ -2,8 +2,10 @@ import { module, test } from 'qunit'
 import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { destroy } from '@ember/destroyable'
+import { ember } from '@harnessed-ts/ember'
 import { query } from '@meridian-ts/ember'
 import { setupRenderingTest } from 'test-app/tests/helpers'
+import { Probe } from 'test-app/tests/helpers/probe.harness'
 
 module('Integration | query', function (hooks) {
   setupRenderingTest(hooks)
@@ -23,15 +25,15 @@ module('Integration | query', function (hooks) {
     const state = new State()
     await render(
       <template>
-        <p data-test-value>{{state.result.value}}</p>
-        <p data-test-loading>{{if state.result.isLoading "loading" "idle"}}</p>
+        <p data-testid="value">{{state.result.value}}</p>
+        <p data-testid="loading">{{if state.result.isLoading "loading" "idle"}}</p>
       </template>,
     )
-    assert.dom('[data-test-value]').hasText('A')
-    assert.dom('[data-test-loading]').hasText('idle')
+    await Probe.at(ember(), 'value').text().should.equal('A')
+    await Probe.at(ember(), 'loading').text().should.equal('idle')
     state.text = 'b'
     await settled()
-    assert.dom('[data-test-value]').hasText('B')
+    await Probe.at(ember(), 'value').text().should.equal('B')
     assert.strictEqual(state.signals.length, 2)
     destroy(state)
   })
@@ -52,7 +54,7 @@ module('Integration | query', function (hooks) {
     const state = new State()
     void render(
       <template>
-        <p data-test-value>{{state.result.value}}</p>
+        <p data-testid="value">{{state.result.value}}</p>
       </template>,
     )
     await new Promise(resolve => setTimeout(resolve, 20))
@@ -62,7 +64,7 @@ module('Integration | query', function (hooks) {
     release.fast!('FAST')
     release.slow!('SLOW')
     await settled()
-    assert.dom('[data-test-value]').hasText('FAST')
+    await Probe.at(ember(), 'value').text().should.equal('FAST')
     destroy(state)
   })
 
@@ -82,7 +84,7 @@ module('Integration | query', function (hooks) {
     const state = new State()
     void render(
       <template>
-        <p data-test-value>{{state.result.value}}</p>
+        <p data-testid="value">{{state.result.value}}</p>
       </template>,
     )
     await new Promise(resolve => setTimeout(resolve, 5))
@@ -91,7 +93,7 @@ module('Integration | query', function (hooks) {
     state.text = 'abc'
     await settled()
     assert.deepEqual(state.runs, ['abc'])
-    assert.dom('[data-test-value]').hasText('abc')
+    await Probe.at(ember(), 'value').text().should.equal('abc')
     destroy(state)
   })
 
@@ -114,18 +116,18 @@ module('Integration | query', function (hooks) {
     const state = new State()
     await render(
       <template>
-        <p data-test-error>{{state.message}}</p>
-        <p data-test-value>{{state.result.value}}</p>
+        <p data-testid="error">{{state.message}}</p>
+        <p data-testid="value">{{state.result.value}}</p>
       </template>,
     )
-    assert.dom('[data-test-error]').hasText('no')
+    await Probe.at(ember(), 'error').text().should.equal('no')
     state.text = 'good'
     await settled()
-    assert.dom('[data-test-error]').hasText('')
-    assert.dom('[data-test-value]').hasText('good')
+    await Probe.at(ember(), 'error').text().should.equal('')
+    await Probe.at(ember(), 'value').text().should.equal('good')
     state.text = undefined
     await settled()
-    assert.dom('[data-test-value]').hasText('')
+    await Probe.at(ember(), 'value').text().should.equal('')
     assert.strictEqual(state.runs, 2)
     destroy(state)
   })
