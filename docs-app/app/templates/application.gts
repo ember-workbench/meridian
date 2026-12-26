@@ -6,6 +6,7 @@ import type RouterService from '@ember/routing/router-service'
 import { SECTIONS } from '../pages.ts'
 import WorkbenchHeader from '../components/workbench-header.gts'
 import WorkbenchFooter from '../components/workbench-footer.gts'
+import GuidePalette from '../guide-palette.gts'
 
 /** On a phone the contents start closed, so the page comes first. */
 const WIDE = window.matchMedia('(min-width: 861px)').matches
@@ -24,6 +25,7 @@ export default class ApplicationTemplate extends Component {
     {{else}}
       <a class="skip" href="#main">Skip to the content</a>
       <WorkbenchHeader />
+      <GuidePalette />
       <div class="guide-layout">
         <details class="guide-sidebar" open={{WIDE}}>
           <summary>Contents</summary>
