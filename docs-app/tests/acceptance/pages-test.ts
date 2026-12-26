@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { visit } from '@ember/test-helpers'
+import { click, findAll, visit } from '@ember/test-helpers'
 import { setupApplicationTest } from 'ember-qunit'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import { ember } from '@harnessed-ts/ember'
@@ -63,4 +63,13 @@ module('Acceptance | guide pages', function (hooks) {
       })
     }
   }
+
+  test('map/escape-hatch: the count of the features shows, also when it is zero', async function (assert) {
+    await visit('/map/escape-hatch')
+    const count = findAll('button').find(button => button.textContent?.startsWith('Count'))!
+    assert.strictEqual(count.textContent, 'Count the features')
+    // The style of the test suite is empty, so the map has no features.
+    await click(count)
+    assert.strictEqual(count.textContent, 'Count the features: 0')
+  })
 })

@@ -11,6 +11,7 @@ const LANGS = {
   handlebars: () => import('shiki/langs/handlebars.mjs'),
   bash: () => import('shiki/langs/bash.mjs'),
   css: () => import('shiki/langs/css.mjs'),
+  json: () => import('shiki/langs/json.mjs'),
   jsx: () => import('shiki/langs/jsx.mjs'),
   xml: () => import('shiki/langs/xml.mjs'),
 }

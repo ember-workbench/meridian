@@ -1,0 +1,66 @@
+{
+  "3692": {
+    "itemID": "83b1b21c156f4c62a6dc0d90b088879c",
+    "itemTitle": "World Imagery (Wayback 2026-11-18)",
+    "itemURL": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/3692/{level}/{row}/{col}",
+    "metadataLayerUrl": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r11/MapServer",
+    "metadataLayerItemID": "6cbd69039c4c4e5fab824e96ff99a29b",
+    "layerIdentifier": "WB_2026_R11"
+  },
+  "43291": {
+    "itemID": "089e60f6167847f8a14726009c16db66",
+    "itemTitle": "World Imagery (Wayback 2026-10-29)",
+    "itemURL": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/43291/{level}/{row}/{col}",
+    "metadataLayerUrl": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r10/MapServer",
+    "metadataLayerItemID": "d73e475ac4d942a0bf4c6303ebcf5842",
+    "layerIdentifier": "WB_2026_R10"
+  },
+  "63116": {
+    "itemID": "ab83ada1bd3145978eecfb115aaa10c3",
+    "itemTitle": "World Imagery (Wayback 2026-09-24)",
+    "itemURL": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/63116/{level}/{row}/{col}",
+    "metadataLayerUrl": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r09/MapServer",
+    "metadataLayerItemID": "f2696faf5a3643fe9f9ee097b09caa55",
+    "layerIdentifier": "WB_2026_R09"
+  },
+  "26334": {
+    "itemID": "106760699ba242daab4885c9b062a133",
+    "itemTitle": "World Imagery (Wayback 2026-08-05)",
+    "itemURL": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/26334/{level}/{row}/{col}",
+    "metadataLayerUrl": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r07/MapServer",
+    "metadataLayerItemID": "b90fd4a2f39046bca2d6c04d884439e4",
+    "layerIdentifier": "WB_2026_R07"
+  },
+  "32246": {
+    "itemID": "ad62e5488ac441cbaf487ac9268c0590",
+    "itemTitle": "World Imagery (Wayback 2026-06-30)",
+    "itemURL": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/32246/{level}/{row}/{col}",
+    "metadataLayerUrl": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r06/MapServer",
+    "metadataLayerItemID": "91d6bfe372d043e69d99b3f478872e96",
+    "layerIdentifier": "WB_2026_R06"
+  },
+  "10842": {
+    "itemID": "884a4c12802246fcbe4c0ca5c73e096f",
+    "itemTitle": "World Imagery (Wayback 2026-05-28)",
+    "itemURL": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/10842/{level}/{row}/{col}",
+    "metadataLayerUrl": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r05/MapServer",
+    "metadataLayerItemID": "104e0bfb9cad45188792e421bb7120d3",
+    "layerIdentifier": "WB_2026_R05"
+  },
+  "22869": {
+    "itemID": "b4c5c1b59c4141c5b503335b5baa2df4",
+    "itemTitle": "World Imagery (Wayback 2026-03-26)",
+    "itemURL": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/22869/{level}/{row}/{col}",
+    "metadataLayerUrl": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r03/MapServer",
+    "metadataLayerItemID": "eafaa19cb03a4bcba592ef12fb6e14e5",
+    "layerIdentifier": "WB_2026_R03"
+  },
+  "64001": {
+    "itemID": "146c020d3baa4e67ae0198bbb4f4dee8",
+    "itemTitle": "World Imagery (Wayback 2026-02-26)",
+    "itemURL": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/64001/{level}/{row}/{col}",
+    "metadataLayerUrl": "https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r02/MapServer",
+    "metadataLayerItemID": "d0081a5b81234eabb38da5aa1e84bf78",
+    "layerIdentifier": "WB_2026_R02"
+  }
+}

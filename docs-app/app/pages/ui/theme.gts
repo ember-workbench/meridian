@@ -1,3 +1,5 @@
+import { LinkTo } from '@ember/routing'
+import { array } from '@ember/helper'
 import Code from 'docs-app/components/code'
 import Example from 'docs-app/components/example'
 import Theme from './examples/theme.gts'
@@ -5,6 +7,11 @@ import source from './examples/theme.gts?raw'
 
 const IMPORT = `// app/app.ts
 import '@meridian-ts/ember/theme.css'`
+
+const COPY = `npx @meridian-ts/cli add theme`
+
+const IMPORT_COPY = `// app/app.ts
+import './meridian/theme.css'`
 
 const CHANGE = `/* For the whole application. */
 :root {
@@ -52,6 +59,16 @@ const PROPERTIES = [
     default look. Import it one time.
   </p>
   <Code @code={{IMPORT}} @lang="typescript" />
+  <p>
+    Or copy
+    <code>theme.css</code>
+    into your app, so that you can change it (<LinkTo
+      @route="page"
+      @models={{array "start" "copy"}}
+    >Copy the source</LinkTo>). Then import your copy:
+  </p>
+  <Code @code={{COPY}} @lang="bash" />
+  <Code @code={{IMPORT_COPY}} @lang="typescript" />
   <p>
     Without the theme, style the class names of the components. The class names are
     <code>.meridian-autocomplete</code>,

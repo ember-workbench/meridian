@@ -18,6 +18,8 @@ describe('toLngLat', () => {
     expect(() => toLngLat({ lat: 'a', lng: 2 } as never)).toThrow(MeridianError)
     expect(() => toLngLat([1] as never)).toThrow(MeridianError)
     expect(() => toLngLat(null as never)).toThrow(MeridianError)
+    expect(() => toLngLat(5 as never)).toThrow('not a coordinate: 5')
+    expect(() => toLngLat({ lat: 1, lng: Infinity })).toThrow(MeridianError)
   })
 
   it('rejects a latitude that is out of range', () => {

@@ -12,7 +12,7 @@ const LABEL = `{{! 1. A name with no visible label. }}
 <label for="store">Search a store</label>
 <PlaceAutocomplete id="store" @provider={{meridian.geocoding}} @onSelect={{this.select}} />`
 
-<template>
+const ProviderForm = <template>
   <h2>The provider form</h2>
   <p>
     <code>&lt;PlaceAutocomplete&gt;</code>
@@ -33,7 +33,9 @@ const LABEL = `{{! 1. A name with no visible label. }}
     <code>@meridian-ts/ember/theme.css</code>
     for the default look.
   </p>
+</template>
 
+const Arguments = <template>
   <h2>Arguments</h2>
   <table>
     <thead>
@@ -75,7 +77,9 @@ const LABEL = `{{! 1. A name with no visible label. }}
     and
     <code>aria-label</code>.
   </p>
+</template>
 
+const SearchForm = <template>
   <h2>The search function form and the blocks</h2>
   <p>
     Use
@@ -101,7 +105,9 @@ const LABEL = `{{! 1. A name with no visible label. }}
   <Example @title="A search function and the three blocks" @source={{blocksSource}} @map={{false}}>
     <Blocks />
   </Example>
+</template>
 
+const Keyboard = <template>
   <h2>Keyboard</h2>
   <table>
     <thead><tr><th scope="col">Key</th><th scope="col">Effect</th></tr></thead>
@@ -120,7 +126,9 @@ const LABEL = `{{! 1. A name with no visible label. }}
     The focus stays in the input. A click on an option selects it. The list closes when the input
     loses the focus.
   </p>
+</template>
 
+const AriaPattern = <template>
   <h2>The ARIA pattern</h2>
   <p>
     The component is the WAI-ARIA combobox pattern with a listbox popup.
@@ -156,7 +164,9 @@ const LABEL = `{{! 1. A name with no visible label. }}
       <code>data-loading</code>
       attributes for your CSS.</li>
   </ul>
+</template>
 
+const InputLabel = <template>
   <h2>Label the input</h2>
   <p>
     The input has no accessible name of its own. Give each search box a name that tells the user
@@ -169,4 +179,18 @@ const LABEL = `{{! 1. A name with no visible label. }}
     element.
   </p>
   <Code @code={{LABEL}} @lang="handlebars" />
+</template>
+
+<template>
+  <ProviderForm />
+
+  <Arguments />
+
+  <SearchForm />
+
+  <Keyboard />
+
+  <AriaPattern />
+
+  <InputLabel />
 </template>

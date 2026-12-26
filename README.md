@@ -9,9 +9,12 @@ Maps and locations for Ember.
   raster, WMS and WMTS.
 - **Any provider.** Geocoding, places, routing, elevation, time zone, static maps and IP
   location, behind small interfaces. One configuration selects the providers.
+- **Your own copy.** `npx @meridian-ts/cli add marker` copies the source of a component or a
+  provider adapter into your app, as shadcn/ui does. You own the copy, and `add` again updates
+  it. See [`@meridian-ts/cli`](packages/cli).
 
-The guide: <https://joegaudet.com/meridian/>. The plan and the decisions: the
-[knowledge base](https://joegaudet.com/meridian/docs/index.html).
+The guide: <https://ember-workbench.dev/meridian/>. The plan and the decisions: the
+[knowledge base](https://ember-workbench.dev/meridian/docs/index.html).
 
 ```gts
 import { MeridianMap } from '@meridian-ts/ember'

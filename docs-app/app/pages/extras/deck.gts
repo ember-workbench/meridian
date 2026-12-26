@@ -1,9 +1,13 @@
+import { LinkTo } from '@ember/routing'
+import { array } from '@ember/helper'
 import Example from 'docs-app/components/example'
 import Code from 'docs-app/components/code'
 import DeckExample from './examples/deck.gts'
 import deckSource from './examples/deck.gts?raw'
 
 const INSTALL = `pnpm add @meridian-ts/deck @deck.gl/core @deck.gl/mapbox @deck.gl/layers`
+
+const COPY = `npx @meridian-ts/cli add deck`
 
 const TRIGGERS = `const radius = (city: City) => Math.sqrt(city.population) * this.scale
 
@@ -33,6 +37,13 @@ const PICK = `<deck.Layer
     with a dynamic import. You import the layer classes that you use.
   </p>
   <Code @code={{INSTALL}} @lang="bash" />
+  <p>
+    Or copy the source of the components into your app, so that you can change it (<LinkTo
+      @route="page"
+      @models={{array "start" "copy"}}
+    >Copy the source</LinkTo>):
+  </p>
+  <Code @code={{COPY}} @lang="bash" />
 
   <h2>The overlay and its layers</h2>
   <p>
