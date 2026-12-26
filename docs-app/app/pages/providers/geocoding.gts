@@ -4,6 +4,7 @@ import Code from 'docs-app/components/code'
 import Example from 'docs-app/components/example'
 import Geocoding from './examples/geocoding.gts'
 import geocodingSource from './examples/geocoding.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const CALLS = `// Text to places.
 const places = await meridian.geocoding.forward('Stanley Park, Vancouver', {
@@ -42,33 +43,35 @@ const PLACE = `interface Place {
     objects. An empty list means that the provider found no place.
   </p>
   <Code @code={{CALLS}} @lang="typescript" />
-  <table>
-    <thead>
-      <tr><th scope="col">Function</th><th scope="col">Input</th><th scope="col">Options</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th scope="row"><code>forward(query, options)</code></th>
-        <td>Complete text, for example an address.</td>
-        <td><code>limit</code>,
+  <Table as |t|>
+    <t.Header>
+      <t.Row><t.Head scope="col">Function</t.Head><t.Head scope="col">Input</t.Head><t.Head
+          scope="col"
+        >Options</t.Head></t.Row>
+    </t.Header>
+    <t.Body>
+      <t.Row>
+        <t.Head scope="row"><code>forward(query, options)</code></t.Head>
+        <t.Cell>Complete text, for example an address.</t.Cell>
+        <t.Cell><code>limit</code>,
           <code>language</code>,
           <code>proximity</code>,
           <code>bbox</code>,
           <code>countries</code>,
-          <code>signal</code></td>
-      </tr>
-      <tr>
-        <th scope="row"><code>reverse(lngLat, options)</code></th>
-        <td>A coordinate in a <code>LngLatLike</code> form.</td>
-        <td><code>limit</code>, <code>language</code>, <code>signal</code></td>
-      </tr>
-      <tr>
-        <th scope="row"><code>autocomplete(text, options)</code></th>
-        <td>Incomplete text that the user types.</td>
-        <td>The options of <code>forward</code>.</td>
-      </tr>
-    </tbody>
-  </table>
+          <code>signal</code></t.Cell>
+      </t.Row>
+      <t.Row>
+        <t.Head scope="row"><code>reverse(lngLat, options)</code></t.Head>
+        <t.Cell>A coordinate in a <code>LngLatLike</code> form.</t.Cell>
+        <t.Cell><code>limit</code>, <code>language</code>, <code>signal</code></t.Cell>
+      </t.Row>
+      <t.Row>
+        <t.Head scope="row"><code>autocomplete(text, options)</code></t.Head>
+        <t.Cell>Incomplete text that the user types.</t.Cell>
+        <t.Cell>The options of <code>forward</code>.</t.Cell>
+      </t.Row>
+    </t.Body>
+  </Table>
 
   <h2>The options</h2>
   <ul>

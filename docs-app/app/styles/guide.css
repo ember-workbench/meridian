@@ -207,17 +207,23 @@ a {
   border-radius: 0;
 }
 
-.page table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.925rem;
+/* A Lattice grid needs a height: the header row and `--rows` rows, with no scroll bar. */
+.lattice-frame {
+  --lt-row-height: 36px;
+  block-size: calc((var(--rows) + 1) * var(--lt-row-height) + 2px);
+  margin-block: 1rem;
 }
 
-.page th,
-.page td {
-  padding: 0.4rem 0.6rem;
-  text-align: left;
-  border-bottom: 1px solid var(--guide-border);
+/* The Formwright fields take the colours of the Joinery theme. */
+.fw-form {
+  --fw-bg: var(--background);
+  --fw-fg: var(--foreground);
+  --fw-border: var(--input);
+  --fw-border-focus: var(--ring);
+  --fw-muted: var(--muted-foreground);
+  --fw-accent: var(--primary);
+  --fw-accent-fg: var(--primary-foreground);
+  --fw-radius: var(--radius-md);
 }
 
 .page :not(pre) > code {
@@ -360,4 +366,10 @@ a {
   --wb-accent: var(--guide-link);
   --wb-max: none;
   --wb-gutter: 1.5rem;
+}
+
+/* A Joinery input of the type `color` shows a swatch, not text. */
+input[type='color'][data-slot='input'] {
+  inline-size: 3rem;
+  padding: 0.2rem;
 }

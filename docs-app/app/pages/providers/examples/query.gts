@@ -5,6 +5,7 @@ import { defineMeridian } from '@meridian-ts/core'
 import { query } from '@meridian-ts/ember'
 import { photon } from '@meridian-ts/photon'
 import { KEYLESS } from 'docs-app/pages/providers/recorded'
+import { Input, Label } from '@ember-joinery/ember'
 
 // `KEYLESS.photon` is `{}` in the browser, so the example calls the public Photon server.
 const meridian = defineMeridian({ geocoding: photon(KEYLESS.photon) })
@@ -23,7 +24,7 @@ export default class QueryExample extends Component {
 
   <template>
     <div class="panel">
-      <label>Place <input type="text" value={{this.text}} {{on "input" this.setText}} /></label>
+      <Label>Place <Input type="text" value={{this.text}} {{on "input" this.setText}} /></Label>
       <span role="status">{{if this.suggestions.isLoading "Loading…"}}</span>
     </div>
     {{#if this.suggestions.error}}

@@ -7,6 +7,7 @@ import { MeridianMap } from '@meridian-ts/ember'
 import { photon } from '@meridian-ts/photon'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 import { KEYLESS } from 'docs-app/pages/providers/recorded'
+import { Checkbox, Input, Label } from '@ember-joinery/ember'
 
 // `KEYLESS.photon` is `{}` in the browser, so the example calls the public Photon server.
 const meridian = defineMeridian({ geocoding: photon(KEYLESS.photon) })
@@ -24,13 +25,13 @@ export default class GeocoderControlExample extends Component {
 
   <template>
     <div class="panel">
-      <label><input type="checkbox" checked={{this.marker}} {{on "change" this.toggleMarker}} />
-        Marker</label>
-      <label><input type="checkbox" checked={{this.animate}} {{on "change" this.toggleAnimate}} />
-        Animate</label>
-      <label>Zoom
-        <input type="number" min="1" max="18" value={{this.zoom}} {{on "change" this.setZoom}} />
-      </label>
+      <Label><Checkbox @checked={{this.marker}} @onCheckedChange={{this.toggleMarker}} />
+        Marker</Label>
+      <Label><Checkbox @checked={{this.animate}} @onCheckedChange={{this.toggleAnimate}} />
+        Animate</Label>
+      <Label>Zoom
+        <Input type="number" min="1" max="18" value={{this.zoom}} {{on "change" this.setZoom}} />
+      </Label>
       <span role="status">{{if this.selected this.selected.label}}</span>
     </div>
     <MeridianMap

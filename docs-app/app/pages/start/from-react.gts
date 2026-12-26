@@ -1,4 +1,5 @@
 import Code from 'docs-app/components/code'
+import { Table } from '@ember-joinery/ember'
 
 const REACT = `<Map
   initialViewState={{ longitude: -123.12, latitude: 49.28, zoom: 11 }}
@@ -36,63 +37,68 @@ const EMBER = `<MeridianMap
   <Code @code={{EMBER}} @lang="handlebars" />
 
   <h2>API table</h2>
-  <table>
-    <thead><tr><th scope="col">React</th><th scope="col">Meridian</th><th
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">React</t.Head><t.Head scope="col">Meridian</t.Head><t.Head
           scope="col"
-        >Note</th></tr></thead>
-    <tbody>
-      <tr><td><code>&lt;Map&gt;</code></td><td><code>&lt;MeridianMap as |map|&gt;</code></td><td>The
-          name
+        >Note</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>&lt;Map&gt;</code></t.Cell><t.Cell><code>&lt;MeridianMap as |map|&gt;</code></t.Cell><t.Cell
+        >The name
           <code>Map</code>
           hides the JavaScript global in a
           <code>.gts</code>
-          file.</td></tr>
-      <tr><td><code>&lt;Source&gt;</code></td><td><code>&lt;map.Source as |source|&gt;</code></td><td
-        >The id is optional.</td></tr>
-      <tr><td><code>&lt;Layer&gt;</code></td><td><code>&lt;source.Layer&gt;</code>,
-          <code>&lt;map.Layer @source=…&gt;</code></td><td><code>source.Layer</code>
-          has the source already.</td></tr>
-      <tr><td><code>interactiveLayerIds</code> and <code>onClick</code></td><td><code
+          file.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>&lt;Source&gt;</code></t.Cell><t.Cell><code>&lt;map.Source as
+            |source|&gt;</code></t.Cell><t.Cell>The id is optional.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>&lt;Layer&gt;</code></t.Cell><t.Cell><code>&lt;source.Layer&gt;</code>,
+          <code>&lt;map.Layer @source=…&gt;</code></t.Cell><t.Cell><code>source.Layer</code>
+          has the source already.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>interactiveLayerIds</code> and <code>onClick</code></t.Cell><t.Cell><code
           >@onClick</code>
-          on the layer</td><td>The event has <code>features</code>.</td></tr>
-      <tr><td><code>&lt;Marker&gt;</code></td><td><code>&lt;map.Marker @lngLat=…&gt;</code></td><td
-        >The block is the marker.</td></tr>
-      <tr><td><code>&lt;Popup&gt;</code></td><td><code>&lt;map.Popup @lngLat=…&gt;</code></td><td
-        >The block is the content.</td></tr>
-      <tr><td><code>&lt;NavigationControl&gt;</code> and the other controls</td><td><code
-          >&lt;map.NavigationControl&gt;</code>,
+          on the layer</t.Cell><t.Cell>The event has <code>features</code>.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>&lt;Marker&gt;</code></t.Cell><t.Cell><code>&lt;map.Marker @lngLat=…&gt;</code></t.Cell><t.Cell
+        >The block is the marker.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>&lt;Popup&gt;</code></t.Cell><t.Cell><code>&lt;map.Popup @lngLat=…&gt;</code></t.Cell><t.Cell
+        >The block is the content.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>&lt;NavigationControl&gt;</code> and the other controls</t.Cell><t.Cell
+        ><code>&lt;map.NavigationControl&gt;</code>,
           <code>GeolocateControl</code>,
           <code>FullscreenControl</code>,
           <code>ScaleControl</code>,
           <code>AttributionControl</code>,
           <code>TerrainControl</code>,
           <code>LogoControl</code>,
-          <code>GlobeControl</code></td><td>Each option is an argument.</td></tr>
-      <tr><td><code>useControl</code></td><td><code>&lt;map.Control @create=…&gt;</code>, or
+          <code>GlobeControl</code></t.Cell><t.Cell>Each option is an argument.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>useControl</code></t.Cell><t.Cell><code>&lt;map.Control @create=…&gt;</code>,
+          or
           <code>&lt;map.Control&gt;</code>
-          with a block</td><td>The block is a custom control.</td></tr>
-      <tr><td><code>useMap</code>, <code>MapProvider</code>, <code>ref</code></td><td><code
-          >map.instance</code>,
-          <code>@onLoad</code></td><td>No service. Pass the instance where you need it.</td></tr>
-      <tr><td><code>initialViewState</code></td><td><code>@initialViewState</code></td><td><code
-          >lng</code>
+          with a block</t.Cell><t.Cell>The block is a custom control.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>useMap</code>, <code>MapProvider</code>, <code>ref</code></t.Cell><t.Cell
+        ><code>map.instance</code>,
+          <code>@onLoad</code></t.Cell><t.Cell>No service. Pass the instance where you need it.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>initialViewState</code></t.Cell><t.Cell><code
+          >@initialViewState</code></t.Cell><t.Cell><code>lng</code>
           and
           <code>lat</code>, or
           <code>longitude</code>
           and
-          <code>latitude</code>.</td></tr>
-      <tr><td><code>viewState</code> and <code>onMove</code></td><td><code>@viewState</code>
+          <code>latitude</code>.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>viewState</code> and <code>onMove</code></t.Cell><t.Cell><code
+          >@viewState</code>
           and
-          <code>@onMove</code></td><td>The event has <code>viewState</code>.</td></tr>
-      <tr><td><code>mapLib</code></td><td><code>@mapLib</code></td><td>Default: a dynamic import of
-          <code>maplibre-gl</code>.</td></tr>
-      <tr><td><code>terrain</code>,
+          <code>@onMove</code></t.Cell><t.Cell>The event has
+          <code>viewState</code>.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>mapLib</code></t.Cell><t.Cell><code>@mapLib</code></t.Cell><t.Cell
+        >Default: a dynamic import of
+          <code>maplibre-gl</code>.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>terrain</code>,
           <code>sky</code>,
           <code>projection</code>,
-          <code>light</code></td><td>The same arguments</td><td></td></tr>
-      <tr><td>Other map options</td><td><code>@options</code></td><td>They apply one time.</td></tr>
-    </tbody>
-  </table>
+          <code>light</code></t.Cell><t.Cell>The same arguments</t.Cell><t.Cell /></t.Row>
+      <t.Row><t.Cell>Other map options</t.Cell><t.Cell><code>@options</code></t.Cell><t.Cell>They
+          apply one time.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 
   <h2>Differences</h2>
   <ul>

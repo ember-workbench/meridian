@@ -2,6 +2,7 @@ import Example from 'docs-app/components/example'
 import Code from 'docs-app/components/code'
 import OpenFreeMap from './examples/openfreemap.gts'
 import openFreeMapSource from './examples/openfreemap.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const USAGE = `<MeridianMap
   @mapStyle="https://tiles.openfreemap.org/styles/liberty"
@@ -24,28 +25,28 @@ const USAGE = `<MeridianMap
   <Code @code={{USAGE}} @lang="handlebars" />
 
   <h2>The styles</h2>
-  <table>
-    <thead><tr><th scope="col">Style</th><th scope="col">URL</th><th
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Style</t.Head><t.Head scope="col">URL</t.Head><t.Head
           scope="col"
-        >Use</th></tr></thead>
-    <tbody>
-      <tr>
-        <td>Liberty</td>
-        <td><code>https://tiles.openfreemap.org/styles/liberty</code></td>
-        <td>A general map with colour. It has 3D buildings.</td>
-      </tr>
-      <tr>
-        <td>Bright</td>
-        <td><code>https://tiles.openfreemap.org/styles/bright</code></td>
-        <td>A general map with strong colours.</td>
-      </tr>
-      <tr>
-        <td>Positron</td>
-        <td><code>https://tiles.openfreemap.org/styles/positron</code></td>
-        <td>A light grey map. Use it below your data.</td>
-      </tr>
-    </tbody>
-  </table>
+        >Use</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row>
+        <t.Cell>Liberty</t.Cell>
+        <t.Cell><code>https://tiles.openfreemap.org/styles/liberty</code></t.Cell>
+        <t.Cell>A general map with colour. It has 3D buildings.</t.Cell>
+      </t.Row>
+      <t.Row>
+        <t.Cell>Bright</t.Cell>
+        <t.Cell><code>https://tiles.openfreemap.org/styles/bright</code></t.Cell>
+        <t.Cell>A general map with strong colours.</t.Cell>
+      </t.Row>
+      <t.Row>
+        <t.Cell>Positron</t.Cell>
+        <t.Cell><code>https://tiles.openfreemap.org/styles/positron</code></t.Cell>
+        <t.Cell>A light grey map. Use it below your data.</t.Cell>
+      </t.Row>
+    </t.Body>
+  </Table>
   <p>
     The
     <a href="https://openfreemap.org/quick_start/">OpenFreeMap quick start guide</a>

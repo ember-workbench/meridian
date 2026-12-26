@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn, hash } from '@ember/helper'
 import { htmlSafe } from '@ember/template'
+import { Button } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { Draw, type DrawFeature } from '@meridian-ts/draw'
 import { demoStyle } from 'docs-app/lib/demo'
@@ -77,15 +78,33 @@ export default class DrawPolygon extends Component {
       >
         <map.Control @position="top-left">
           <div class="maplibregl-ctrl-group">
-            <button type="button" style={{BUTTON}} {{on "click" (fn this.setMode "polygon")}}>
+            <Button
+              @variant="ghost"
+              @size="sm"
+              type="button"
+              style={{BUTTON}}
+              {{on "click" (fn this.setMode "polygon")}}
+            >
               Polygon
-            </button>
-            <button type="button" style={{BUTTON}} {{on "click" (fn this.setMode "select")}}>
+            </Button>
+            <Button
+              @variant="ghost"
+              @size="sm"
+              type="button"
+              style={{BUTTON}}
+              {{on "click" (fn this.setMode "select")}}
+            >
               Select
-            </button>
-            <button type="button" style={{BUTTON}} {{on "click" (fn this.onDelete draw.remove)}}>
+            </Button>
+            <Button
+              @variant="ghost"
+              @size="sm"
+              type="button"
+              style={{BUTTON}}
+              {{on "click" (fn this.onDelete draw.remove)}}
+            >
               Delete
-            </button>
+            </Button>
           </div>
         </map.Control>
       </Draw>

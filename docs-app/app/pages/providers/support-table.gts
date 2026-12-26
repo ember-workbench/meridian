@@ -1,5 +1,6 @@
 import { LinkTo } from '@ember/routing'
 import { array } from '@ember/helper'
+import { LatticeGrid } from '@ember-lattice/ember'
 import {
   CAPABILITY_FUNCTIONS,
   supportsOf,
@@ -36,8 +37,9 @@ const ADAPTERS: { slug: string; title: string; provider: Provider }[] = [
 
 const ROWS = ADAPTERS.map(adapter => ({ ...adapter, functions: supportsOf(adapter.provider) }))
 
-const answer = (functions: CapabilityFunction[], name: CapabilityFunction) =>
-  functions.includes(name) ? 'yes' : 'no'
+// The value of a cell: does the adapter of the row have the function of the column?
+const answerOf = (name: CapabilityFunction) => (row: (typeof ROWS)[number]) =>
+  row.functions.includes(name) ? 'yes' : 'no'
 
 <template>
   <p>
@@ -45,29 +47,17 @@ const answer = (functions: CapabilityFunction[], name: CapabilityFunction) =>
     the adapter objects with
     <code>supportsOf(provider)</code>.
   </p>
-  <div role="region" aria-label="Support table" tabindex="0" style="overflow-x: auto">
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Adapter</th>
-          {{#each CAPABILITY_FUNCTIONS as |name|}}
-            <th scope="col"><code>{{name}}</code></th>
-          {{/each}}
-        </tr>
-      </thead>
-      <tbody>
-        {{#each ROWS as |row|}}
-          <tr>
-            <th scope="row">
-              <LinkTo @route="page" @models={{array "providers" row.slug}}>{{row.title}}</LinkTo>
-            </th>
-            {{#each CAPABILITY_FUNCTIONS as |name|}}
-              <td>{{answer row.functions name}}</td>
-            {{/each}}
-          </tr>
-        {{/each}}
-      </tbody>
-    </table>
+  <div class="lattice-frame" style="--rows: 11">
+    <LatticeGrid @data={{ROWS}} @label="Support table" as |g|>
+      <g.Column @id="adapter" @label="Adapter" @pinned="start">
+        <:cell as |c|>
+          <LinkTo @route="page" @models={{array "providers" c.data.slug}}>{{c.data.title}}</LinkTo>
+        </:cell>
+      </g.Column>
+      {{#each CAPABILITY_FUNCTIONS as |name|}}
+        <g.Column @id={{name}} @label={{name}} @value={{answerOf name}} />
+      {{/each}}
+    </LatticeGrid>
   </div>
 
   <h2>Use the table in your application</h2>

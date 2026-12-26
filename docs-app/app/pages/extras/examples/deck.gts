@@ -1,8 +1,8 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
 import { array, hash } from '@ember/helper'
 import { ArcLayer, ScatterplotLayer } from '@deck.gl/layers'
+import { Checkbox, Label, Slider } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { Deck } from '@meridian-ts/deck'
 import { MAP_STYLE } from 'docs-app/lib/demo'
@@ -30,22 +30,32 @@ const target = (flight: { to: [number, number] }) => flight.to
 const RED = [220, 38, 38]
 const BLUE = [37, 99, 235]
 
+// The accessible name of the thumb of a slider.
+const thumbLabel = (name: string) => () => name
+
 export default class DeckExample extends Component {
   @tracked radius = 12
   @tracked interleaved = false
 
-  setRadius = (event: Event) => (this.radius = Number((event.target as HTMLInputElement).value))
-  setInterleaved = (event: Event) => (this.interleaved = (event.target as HTMLInputElement).checked)
+  setRadius = ([radius]: number[]) => (this.radius = radius!)
+  setInterleaved = (checked: boolean | 'indeterminate') => (this.interleaved = checked === true)
 
   <template>
     <div class="panel">
-      <label>Radius
-        <input type="range" min="4" max="40" value={{this.radius}} {{on "input" this.setRadius}} />
-      </label>
-      <label>
-        <input type="checkbox" checked={{this.interleaved}} {{on "change" this.setInterleaved}} />
+      <Label>Radius
+        <Slider
+          @min={{4}}
+          @max={{40}}
+          @value={{array this.radius}}
+          @onValueChange={{this.setRadius}}
+          @getThumbLabel={{thumbLabel "Radius"}}
+          style="width: 10rem"
+        />
+      </Label>
+      <Label>
+        <Checkbox @checked={{this.interleaved}} @onCheckedChange={{this.setInterleaved}} />
         Interleaved
-      </label>
+      </Label>
     </div>
     <MeridianMap
       @mapStyle={{MAP_STYLE}}

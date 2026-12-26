@@ -1,7 +1,7 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
+import { Form } from '@ember-formwright/ember'
 import type { MapMouseEvent } from 'maplibre-gl'
 import { defineMeridian, type Place } from '@meridian-ts/core'
 import { MeridianMap } from '@meridian-ts/ember'
@@ -19,9 +19,10 @@ export default class GeocodingExample extends Component {
   @tracked clicked?: Place
   @tracked message = 'Search for a place, or click the map.'
 
-  search = async (event: SubmitEvent) => {
-    event.preventDefault()
-    const text = String(new FormData(event.target as HTMLFormElement).get('text') ?? '')
+  // The form writes the text to this model, and gives the model to `search`.
+  query = { text: 'Stanley Park' }
+
+  search = async ({ text }: { text: string }) => {
     try {
       this.places = await meridian.geocoding.forward(text, { limit: 5, proximity: VANCOUVER })
       this.message = `forward: ${this.places.length} places`
@@ -44,11 +45,11 @@ export default class GeocodingExample extends Component {
   closePopup = () => (this.clicked = undefined)
 
   <template>
-    <form class="panel" {{on "submit" this.search}}>
-      <label>Place <input type="text" name="text" value="Stanley Park" /></label>
-      <button type="submit">Search</button>
+    <Form class="panel" @model={{this.query}} @onSubmit={{this.search}} as |f|>
+      <f.Field @for="text" @label="Place" />
+      <f.Submit>Search</f.Submit>
       <span role="status">{{this.message}}</span>
-    </form>
+    </Form>
     <MeridianMap
       @mapStyle={{MAP_STYLE}}
       @initialViewState={{hash lng=VANCOUVER.lng lat=VANCOUVER.lat zoom=11}}

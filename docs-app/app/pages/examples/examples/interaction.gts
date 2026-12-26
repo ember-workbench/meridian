@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn, get, hash } from '@ember/helper'
+import { Checkbox, Input, Label } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { demoStyle } from 'docs-app/lib/demo'
 
@@ -29,6 +30,9 @@ const NAMES = Object.keys(SETTINGS) as Name[]
 const CHECKBOXES = NAMES.filter(name => typeof SETTINGS[name] === 'boolean')
 const NUMBERS = NAMES.filter(name => typeof SETTINGS[name] === 'number')
 
+// A checkbox shows a boolean setting.
+const isOn = (settings: typeof SETTINGS, name: Name) => settings[name] === true
+
 const camelPattern = /(^|[A-Z])[a-z]*/g
 function formatSettingName(name: string) {
   return name.match(camelPattern)?.join(' ')
@@ -39,34 +43,34 @@ export default class Interaction extends Component {
 
   updateSettings = (name: Name, evt: Event) => {
     const input = evt.target as HTMLInputElement
-    this.settings = {
-      ...this.settings,
-      [name]: input.type === 'checkbox' ? input.checked : Number(input.value),
-    }
+    this.settings = { ...this.settings, [name]: Number(input.value) }
+  }
+
+  updateCheckbox = (name: Name, checked: boolean | 'indeterminate') => {
+    this.settings = { ...this.settings, [name]: checked === true }
   }
 
   <template>
     <div class="panel">
       {{#each CHECKBOXES as |name|}}
-        <label>
-          <input
-            type="checkbox"
-            checked={{get this.settings name}}
-            {{on "change" (fn this.updateSettings name)}}
+        <Label>
+          <Checkbox
+            @checked={{isOn this.settings name}}
+            @onCheckedChange={{fn this.updateCheckbox name}}
           />
           {{formatSettingName name}}
-        </label>
+        </Label>
       {{/each}}
       {{#each NUMBERS as |name|}}
-        <label>
+        <Label>
           {{formatSettingName name}}
-          <input
+          <Input
             type="number"
             value={{get this.settings name}}
             style="width: 4rem"
             {{on "change" (fn this.updateSettings name)}}
           />
-        </label>
+        </Label>
       {{/each}}
     </div>
     {{! A template has no spread of an object, so each setting is an argument. }}

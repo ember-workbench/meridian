@@ -1,3 +1,4 @@
+import { LatticeGrid } from '@ember-lattice/ember'
 import { toLatLng, toLngLat, type LngLatLike } from '@meridian-ts/core'
 
 // The shape of a Millwork `geohash` value. Meridian reads its `lat` and `lng`.
@@ -14,26 +15,16 @@ const FORMS: { code: string; value: LngLatLike }[] = [
   { code: 'a Millwork geohash value', value: geohash },
 ]
 
-const lngLat = (value: LngLatLike) => JSON.stringify(toLngLat(value))
-const latLng = (value: LngLatLike) => JSON.stringify(toLatLng(value))
+// The value of a cell: the result of the function of the column for the argument of the row.
+const lngLat = ({ value }: { value: LngLatLike }) => JSON.stringify(toLngLat(value))
+const latLng = ({ value }: { value: LngLatLike }) => JSON.stringify(toLatLng(value))
 
 <template>
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Argument</th>
-        <th scope="col"><code>toLngLat</code></th>
-        <th scope="col"><code>toLatLng</code></th>
-      </tr>
-    </thead>
-    <tbody>
-      {{#each FORMS as |form|}}
-        <tr>
-          <th scope="row"><code>{{form.code}}</code></th>
-          <td><code>{{lngLat form.value}}</code></td>
-          <td><code>{{latLng form.value}}</code></td>
-        </tr>
-      {{/each}}
-    </tbody>
-  </table>
+  <div class="lattice-frame" style="--rows: 5">
+    <LatticeGrid @data={{FORMS}} @label="Coordinate forms" as |g|>
+      <g.Column @id="code" @label="Argument" />
+      <g.Column @id="toLngLat" @label="toLngLat" @value={{lngLat}} />
+      <g.Column @id="toLatLng" @label="toLatLng" @value={{latLng}} />
+    </LatticeGrid>
+  </div>
 </template>

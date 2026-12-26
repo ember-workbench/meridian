@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import type { Map as MapLibreMap, PaddingOptions } from 'maplibre-gl'
+import { Label, NativeSelect } from '@ember-joinery/ember'
 import { MeridianMap, type MoveEvent, type ViewStateInput } from '@meridian-ts/ember'
 import { demoStyle } from 'docs-app/lib/demo'
 
@@ -50,13 +51,13 @@ export default class SideBySide extends Component {
 
   <template>
     <div class="panel">
-      <label>
+      <Label>
         Mode:
-        <select {{on "change" this.onModeChange}}>
-          <option value="side-by-side">Side by side</option>
-          <option value="split-screen">Split screen</option>
-        </select>
-      </label>
+        <NativeSelect @size="sm" {{on "change" this.onModeChange}} as |s|>
+          <s.Option @value="side-by-side">Side by side</s.Option>
+          <s.Option @value="split-screen">Split screen</s.Option>
+        </NativeSelect>
+      </Label>
     </div>
     <div style="display: grid; grid-template-columns: 1fr 1fr">
       <MeridianMap

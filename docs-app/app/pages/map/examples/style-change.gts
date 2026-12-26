@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
+import { Label, NativeSelect } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { demoStyle, STYLES } from 'docs-app/lib/demo'
 
@@ -33,14 +34,14 @@ export default class StyleChange extends Component {
 
   <template>
     <div class="panel">
-      <label>
+      <Label>
         Style
-        <select {{on "change" this.setName}}>
-          <option value="liberty">Liberty</option>
-          <option value="bright">Bright</option>
-          <option value="positron">Positron</option>
-        </select>
-      </label>
+        <NativeSelect @size="sm" {{on "change" this.setName}} as |s|>
+          <s.Option @value="liberty">Liberty</s.Option>
+          <s.Option @value="bright">Bright</s.Option>
+          <s.Option @value="positron">Positron</s.Option>
+        </NativeSelect>
+      </Label>
     </div>
     <MeridianMap
       @mapStyle={{this.style}}

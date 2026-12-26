@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn, hash } from '@ember/helper'
 import type { TOC } from '@ember/component/template-only'
+import { Button } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 
@@ -24,7 +25,9 @@ const PlaceCard: TOC<{
 }> = <template>
   <strong>{{@place.name}}</strong>
   <p style="margin: 4px 0">{{if @saved "This place is in your list." "Not in your list."}}</p>
-  <button type="button" {{on "click" (fn @onToggle @place)}}>{{if @saved "Remove" "Save"}}</button>
+  <Button @variant="outline" @size="xs" type="button" {{on "click" (fn @onToggle @place)}}>
+    {{if @saved "Remove" "Save"}}
+  </Button>
 </template>
 
 export default class PopupComponent extends Component {

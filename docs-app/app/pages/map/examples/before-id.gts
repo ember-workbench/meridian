@@ -1,7 +1,7 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
+import { Checkbox, Label } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 
@@ -29,10 +29,10 @@ export default class BeforeId extends Component {
 
   <template>
     <div class="panel">
-      <label>
-        <input type="checkbox" checked={{this.below}} {{on "change" this.toggle}} />
+      <Label>
+        <Checkbox @checked={{this.below}} @onCheckedChange={{this.toggle}} />
         Below the buildings
-      </label>
+      </Label>
     </div>
     <MeridianMap
       @mapStyle={{MAP_STYLE}}

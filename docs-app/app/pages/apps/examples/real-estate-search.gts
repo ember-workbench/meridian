@@ -1,10 +1,11 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
-import { fn, hash } from '@ember/helper'
+import { array, fn, hash } from '@ember/helper'
 import type * as GeoJSON from 'geojson'
 import type { FilterSpecification, Map as MapLibreMap, MapLayerMouseEvent } from 'maplibre-gl'
 import { toLngLat } from '@meridian-ts/core'
+import { Button, Label, Slider } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { htmlSafe } from '@ember/template'
 import { MAP_STYLE } from 'docs-app/lib/demo'
@@ -95,6 +96,9 @@ const MONEY = new Intl.NumberFormat('en-CA', {
 })
 const money = (value: number) => MONEY.format(value)
 
+// The accessible name of the thumb of a slider.
+const thumbLabel = (name: string) => () => name
+
 export default class RealEstateSearch extends Component {
   @tracked maxPrice = 1_500_000
   @tracked hovered?: string
@@ -115,7 +119,7 @@ export default class RealEstateSearch extends Component {
     return ['==', ['get', 'id'], this.hovered ?? '']
   }
 
-  setMaxPrice = (event: Event) => (this.maxPrice = Number((event.target as HTMLInputElement).value))
+  setMaxPrice = ([price]: number[]) => (this.maxPrice = price!)
   hover = (id: string) => (this.hovered = id)
   leave = () => (this.hovered = undefined)
 
@@ -129,28 +133,33 @@ export default class RealEstateSearch extends Component {
 
   itemStyle = (listing: Listing) => {
     const color = listing.id === this.hovered ? '#b42318' : 'transparent'
-    return htmlSafe(`width: 100%; padding: 0.5rem; text-align: left; border: 2px solid ${color}`)
+    return htmlSafe(
+      'display: block; width: 100%; height: auto; padding: 0.5rem; text-align: left; ' +
+        `white-space: normal; border: 2px solid ${color}`,
+    )
   }
 
   <template>
     <div class="panel">
-      <label>Maximum price
-        <input
-          type="range"
-          min="500000"
-          max="3200000"
-          step="50000"
-          value={{this.maxPrice}}
-          {{on "input" this.setMaxPrice}}
+      <Label>Maximum price
+        <Slider
+          @min={{500000}}
+          @max={{3200000}}
+          @step={{50000}}
+          @value={{array this.maxPrice}}
+          @onValueChange={{this.setMaxPrice}}
+          @getThumbLabel={{thumbLabel "Maximum price"}}
+          style="width: 10rem"
         />
-      </label>
+      </Label>
       <span role="status">{{money this.maxPrice}}: {{this.listings.length}} listings</span>
     </div>
     <div class="split" style="--split: 17rem minmax(0, 1fr)">
       <ul style="max-height: 26rem; overflow: auto; margin: 0; padding: 0.5rem; list-style: none">
         {{#each this.listings key="id" as |listing|}}
           <li style="margin-bottom: 0.4rem">
-            <button
+            <Button
+              @variant="ghost"
               type="button"
               style={{this.itemStyle listing}}
               {{on "mouseenter" (fn this.hover listing.id)}}
@@ -163,7 +172,7 @@ export default class RealEstateSearch extends Component {
               {{money listing.price}},
               {{listing.beds}}
               bedrooms
-            </button>
+            </Button>
           </li>
         {{/each}}
       </ul>

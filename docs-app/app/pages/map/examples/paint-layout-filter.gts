@@ -1,8 +1,9 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
-import { hash } from '@ember/helper'
+import { array, hash } from '@ember/helper'
 import type { FilterSpecification } from 'maplibre-gl'
+import { Checkbox, Input, Label, Slider } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 
@@ -21,6 +22,9 @@ const PARKS = {
   })),
 }
 
+// The accessible name of the thumb of a slider.
+const thumbLabel = (name: string) => () => name
+
 export default class PaintLayoutFilter extends Component {
   @tracked color = '#15803d'
   @tracked visible = true
@@ -28,7 +32,7 @@ export default class PaintLayoutFilter extends Component {
 
   setColor = (event: Event) => (this.color = (event.target as HTMLInputElement).value)
   toggle = () => (this.visible = !this.visible)
-  setMinimum = (event: Event) => (this.minimum = Number((event.target as HTMLInputElement).value))
+  setMinimum = ([value = 0]: number[]) => (this.minimum = value)
 
   get filter(): FilterSpecification {
     return ['>=', ['get', 'hectares'], this.minimum]
@@ -36,24 +40,25 @@ export default class PaintLayoutFilter extends Component {
 
   <template>
     <div class="panel">
-      <label>Color <input type="color" value={{this.color}} {{on "input" this.setColor}} /></label>
-      <label>
-        <input type="checkbox" checked={{this.visible}} {{on "change" this.toggle}} />
+      <Label>Color <Input type="color" value={{this.color}} {{on "input" this.setColor}} /></Label>
+      <Label>
+        <Checkbox @checked={{this.visible}} @onCheckedChange={{this.toggle}} />
         Visible
-      </label>
-      <label>
+      </Label>
+      <Label>
         Minimum area:
         {{this.minimum}}
         ha
-        <input
-          type="range"
-          min="0"
-          max="500"
-          step="10"
-          value={{this.minimum}}
-          {{on "input" this.setMinimum}}
+        <Slider
+          @min={{0}}
+          @max={{500}}
+          @step={{10}}
+          @value={{array this.minimum}}
+          @onValueChange={{this.setMinimum}}
+          @getThumbLabel={{thumbLabel "Minimum area"}}
+          style="width: 10rem"
         />
-      </label>
+      </Label>
     </div>
     <MeridianMap
       @mapStyle={{MAP_STYLE}}

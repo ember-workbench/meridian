@@ -17,5 +17,11 @@
       "docs/one-pagers/_assets/joinery.css",
       "packages/ember/src/theme.css"
     ]
+  },
+  "quality": {
+    "gate": {
+      "min": 95,
+      "margin": 1
+    }
   }
 }

@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
 import { htmlSafe } from '@ember/template'
+import { Button } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 
@@ -32,8 +33,12 @@ export default class MarkerEach extends Component {
 
   <template>
     <div class="panel">
-      <button type="button" {{on "click" this.removeLast}}>Remove the last stop</button>
-      <button type="button" {{on "click" this.reset}}>Show all stops</button>
+      <Button @variant="outline" @size="sm" type="button" {{on "click" this.removeLast}}>
+        Remove the last stop
+      </Button>
+      <Button @variant="outline" @size="sm" type="button" {{on "click" this.reset}}>
+        Show all stops
+      </Button>
     </div>
     <MeridianMap
       @mapStyle={{MAP_STYLE}}

@@ -1,6 +1,7 @@
 import { on } from '@ember/modifier'
 import { fn, hash } from '@ember/helper'
 import { htmlSafe } from '@ember/template'
+import { Button } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 
@@ -36,12 +37,12 @@ const POINT = htmlSafe(
     <map.Cluster @data={{STOPS}} @radius={{60}} as |cluster|>
       {{#each cluster.clusters key="id" as |item|}}
         <map.Marker @lngLat={{item.location}}>
-          <button
+          <Button
             type="button"
             style={{CLUSTER}}
             aria-label="Open the cluster of {{item.count}} stops"
             {{on "click" (fn cluster.expand item)}}
-          >{{item.count}}</button>
+          >{{item.count}}</Button>
         </map.Marker>
       {{/each}}
       {{#each cluster.points as |point|}}

@@ -4,6 +4,7 @@ import Example from 'docs-app/components/example'
 import Code from 'docs-app/components/code'
 import DrawExample from './examples/draw.gts'
 import drawSource from './examples/draw.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const INSTALL = `pnpm add @meridian-ts/draw terra-draw terra-draw-maplibre-gl-adapter`
 
@@ -60,24 +61,26 @@ const INSTANCE = `<Draw @map={{map}} @onReady={{this.keepDraw}} as |draw|>
   <Example @title="Draw, select and edit" @source={{drawSource}}><DrawExample /></Example>
 
   <h2>Modes</h2>
-  <table>
-    <thead><tr><th scope="col"><code>@mode</code></th><th scope="col">What the user does</th></tr></thead>
-    <tbody>
-      <tr><td><code>static</code></td><td>Nothing: the features show, and the map moves as usual.
-          This is the default.</td></tr>
-      <tr><td><code>select</code></td><td>Selects a feature, moves it, and moves, adds or removes
-          its points.</td></tr>
-      <tr><td><code>point</code></td><td>Clicks to add a point.</td></tr>
-      <tr><td><code>linestring</code></td><td>Clicks for each point of a line, and clicks the last
-          point again to complete it.</td></tr>
-      <tr><td><code>polygon</code></td><td>Clicks for each corner, and clicks the first corner again
-          to complete it.</td></tr>
-      <tr><td><code>rectangle</code></td><td>Clicks two opposite corners.</td></tr>
-      <tr><td><code>circle</code></td><td>Clicks the centre, and then clicks a point on the edge.</td></tr>
-      <tr><td><code>freehand</code></td><td>Clicks to start, moves the pointer, and clicks to
-          complete the shape.</td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col"><code>@mode</code></t.Head><t.Head scope="col">What the
+          user does</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>static</code></t.Cell><t.Cell>Nothing: the features show, and the map
+          moves as usual. This is the default.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>select</code></t.Cell><t.Cell>Selects a feature, moves it, and moves,
+          adds or removes its points.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>point</code></t.Cell><t.Cell>Clicks to add a point.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>linestring</code></t.Cell><t.Cell>Clicks for each point of a line, and
+          clicks the last point again to complete it.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>polygon</code></t.Cell><t.Cell>Clicks for each corner, and clicks the
+          first corner again to complete it.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>rectangle</code></t.Cell><t.Cell>Clicks two opposite corners.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>circle</code></t.Cell><t.Cell>Clicks the centre, and then clicks a point
+          on the edge.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>freehand</code></t.Cell><t.Cell>Clicks to start, moves the pointer, and
+          clicks to complete the shape.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 
   <h2>Features in, features out</h2>
   <p>
@@ -102,20 +105,24 @@ const INSTANCE = `<Draw @map={{map}} @onReady={{this.keepDraw}} as |draw|>
   </p>
 
   <h2>Events</h2>
-  <table>
-    <thead><tr><th scope="col">Argument</th><th scope="col">When</th></tr></thead>
-    <tbody>
-      <tr><td><code>@onChange</code></td><td>The features changed. It gets all the features.</td></tr>
-      <tr><td><code>@onFinish</code></td><td>The user completed one feature. It gets that feature.</td></tr>
-      <tr><td><code>@onSelect</code></td><td>The user selected a feature in the
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Argument</t.Head><t.Head
+          scope="col"
+        >When</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>@onChange</code></t.Cell><t.Cell>The features changed. It gets all the
+          features.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>@onFinish</code></t.Cell><t.Cell>The user completed one feature. It gets
+          that feature.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>@onSelect</code></t.Cell><t.Cell>The user selected a feature in the
           <code>select</code>
-          mode.</td></tr>
-      <tr><td><code>@onDeselect</code></td><td>No feature is selected now.</td></tr>
-      <tr><td><code>@onReady</code></td><td>Terra Draw started. It gets the
+          mode.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>@onDeselect</code></t.Cell><t.Cell>No feature is selected now.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>@onReady</code></t.Cell><t.Cell>Terra Draw started. It gets the
           <code>TerraDraw</code>
-          instance.</td></tr>
-    </tbody>
-  </table>
+          instance.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 
   <h2>The block</h2>
   <p>

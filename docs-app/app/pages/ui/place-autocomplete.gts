@@ -4,6 +4,7 @@ import Basic from './examples/autocomplete-basic.gts'
 import basicSource from './examples/autocomplete-basic.gts?raw'
 import Blocks from './examples/autocomplete-blocks.gts'
 import blocksSource from './examples/autocomplete-blocks.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const LABEL = `{{! 1. A name with no visible label. }}
 <PlaceAutocomplete aria-label="Search a store" @provider={{meridian.geocoding}} @onSelect={{this.select}} />
@@ -37,37 +38,38 @@ const ProviderForm = <template>
 
 const Arguments = <template>
   <h2>Arguments</h2>
-  <table>
-    <thead>
-      <tr><th scope="col">Argument</th><th scope="col">Function</th><th
+  <Table as |t|>
+    <t.Header>
+      <t.Row><t.Head scope="col">Argument</t.Head><t.Head scope="col">Function</t.Head><t.Head
           scope="col"
-        >Default</th></tr>
-    </thead>
-    <tbody>
-      <tr><th scope="row"><code>@provider</code></th><td>An object with
-          <code>autocomplete(text, options)</code>.</td><td></td></tr>
-      <tr><th scope="row"><code>@search</code></th><td>A function
+        >Default</t.Head></t.Row>
+    </t.Header>
+    <t.Body>
+      <t.Row><t.Head scope="row"><code>@provider</code></t.Head><t.Cell>An object with
+          <code>autocomplete(text, options)</code>.</t.Cell><t.Cell /></t.Row>
+      <t.Row><t.Head scope="row"><code>@search</code></t.Head><t.Cell>A function
           <code>(text, signal) =&gt; Promise&lt;Place[]&gt;</code>
           that replaces
-          <code>@provider</code>.</td><td></td></tr>
-      <tr><th scope="row"><code>@options</code></th><td>Options for
+          <code>@provider</code>.</t.Cell><t.Cell /></t.Row>
+      <t.Row><t.Head scope="row"><code>@options</code></t.Head><t.Cell>Options for
           <code>provider.autocomplete</code>:
           <code>limit</code>,
           <code>language</code>,
           <code>proximity</code>,
           <code>bbox</code>,
-          <code>countries</code>.</td><td></td></tr>
-      <tr><th scope="row"><code>@onSelect</code></th><td>Gets the selected
-          <code>Place</code>. It is mandatory.</td><td></td></tr>
-      <tr><th scope="row"><code>@value</code></th><td>The text at the start.</td><td>Empty</td></tr>
-      <tr><th scope="row"><code>@debounce</code></th><td>Milliseconds to wait after the last key
-          before the request starts.</td><td>250</td></tr>
-      <tr><th scope="row"><code>@minLength</code></th><td>The smallest number of characters for a
-          request.</td><td>2</td></tr>
-      <tr><th scope="row"><code>@listLabel</code></th><td>The accessible name of the list.</td><td
-        >"Places"</td></tr>
-    </tbody>
-  </table>
+          <code>countries</code>.</t.Cell><t.Cell /></t.Row>
+      <t.Row><t.Head scope="row"><code>@onSelect</code></t.Head><t.Cell>Gets the selected
+          <code>Place</code>. It is mandatory.</t.Cell><t.Cell /></t.Row>
+      <t.Row><t.Head scope="row"><code>@value</code></t.Head><t.Cell>The text at the start.</t.Cell><t.Cell
+        >Empty</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>@debounce</code></t.Head><t.Cell>Milliseconds to wait after
+          the last key before the request starts.</t.Cell><t.Cell>250</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>@minLength</code></t.Head><t.Cell>The smallest number of
+          characters for a request.</t.Cell><t.Cell>2</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>@listLabel</code></t.Head><t.Cell>The accessible name of the
+          list.</t.Cell><t.Cell>"Places"</t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <p>
     Attributes go to the
     <code>&lt;input&gt;</code>
@@ -109,19 +111,21 @@ const SearchForm = <template>
 
 const Keyboard = <template>
   <h2>Keyboard</h2>
-  <table>
-    <thead><tr><th scope="col">Key</th><th scope="col">Effect</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Text</th><td>Opens the list after the debounce time, when the text has the
-          minimum length.</td></tr>
-      <tr><th scope="row">Arrow down</th><td>Opens a closed list. In an open list, it makes the next
-          option active. After the last option, it goes to the first one.</td></tr>
-      <tr><th scope="row">Arrow up</th><td>Opens a closed list. In an open list, it makes the option
-          before active. From no option, it goes to the last one.</td></tr>
-      <tr><th scope="row">Enter</th><td>Selects the active option.</td></tr>
-      <tr><th scope="row">Escape</th><td>Closes the list.</td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Key</t.Head><t.Head
+          scope="col"
+        >Effect</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Head scope="row">Text</t.Head><t.Cell>Opens the list after the debounce time, when
+          the text has the minimum length.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row">Arrow down</t.Head><t.Cell>Opens a closed list. In an open list, it
+          makes the next option active. After the last option, it goes to the first one.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row">Arrow up</t.Head><t.Cell>Opens a closed list. In an open list, it
+          makes the option before active. From no option, it goes to the last one.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row">Enter</t.Head><t.Cell>Selects the active option.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row">Escape</t.Head><t.Cell>Closes the list.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <p>
     The focus stays in the input. A click on an option selects it. The list closes when the input
     loses the focus.

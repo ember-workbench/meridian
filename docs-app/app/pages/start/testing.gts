@@ -1,4 +1,5 @@
 import Code from 'docs-app/components/code'
+import { Table } from '@ember-joinery/ember'
 
 const INSTALL = `pnpm add -D @meridian-ts/test-support @harnessed-ts/ember @harnessed-ts/should`
 
@@ -77,13 +78,13 @@ const geocoding = {
   <Code @code={{TEST}} @lang="glimmer-ts" />
 
   <h2>The harnesses</h2>
-  <table>
-    <thead><tr><th scope="col">Harness</th><th scope="col">Component</th><th
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Harness</t.Head><t.Head
           scope="col"
-        >Methods</th></tr></thead>
-    <tbody>
-      <tr><td><code>MapHarness</code></td><td><code>&lt;MeridianMap&gt;</code></td><td><code
-          >isShown</code>,
+        >Component</t.Head><t.Head scope="col">Methods</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>MapHarness</code></t.Cell><t.Cell><code
+          >&lt;MeridianMap&gt;</code></t.Cell><t.Cell><code>isShown</code>,
           <code>markers</code>,
           <code>popups</code>,
           <code>navigation</code>,
@@ -92,31 +93,31 @@ const geocoding = {
           <code>layerType</code>
           and
           <code>zoom</code>
-          through the map instance</td></tr>
-      <tr><td><code>MarkerHarness</code></td><td><code>&lt;map.Marker&gt;</code></td><td><code
-          >click</code>,
+          through the map instance</t.Cell></t.Row>
+      <t.Row><t.Cell><code>MarkerHarness</code></t.Cell><t.Cell><code
+          >&lt;map.Marker&gt;</code></t.Cell><t.Cell><code>click</code>,
           <code>text</code>,
           <code>count</code>,
-          <code>nth</code></td></tr>
-      <tr><td><code>PopupHarness</code></td><td><code>&lt;map.Popup&gt;</code></td><td><code
-          >text</code>,
+          <code>nth</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>PopupHarness</code></t.Cell><t.Cell><code
+          >&lt;map.Popup&gt;</code></t.Cell><t.Cell><code>text</code>,
           <code>close</code>,
-          <code>hasCloseButton</code></td></tr>
-      <tr><td><code>NavigationControlHarness</code></td><td><code
-          >&lt;map.NavigationControl&gt;</code></td><td><code>zoomIn</code>,
+          <code>hasCloseButton</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>NavigationControlHarness</code></t.Cell><t.Cell><code
+          >&lt;map.NavigationControl&gt;</code></t.Cell><t.Cell><code>zoomIn</code>,
           <code>zoomOut</code>,
           <code>resetNorth</code>,
-          <code>hasCompass</code></td></tr>
-      <tr><td><code>GeolocateControlHarness</code>,
+          <code>hasCompass</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>GeolocateControlHarness</code>,
           <code>FullscreenControlHarness</code>,
           <code>GlobeControlHarness</code>,
           <code>TerrainControlHarness</code>,
-          <code>LogoControlHarness</code></td><td>the other controls</td><td><code>toggle</code>,
-          the state of the control, and
+          <code>LogoControlHarness</code></t.Cell><t.Cell>the other controls</t.Cell><t.Cell><code
+          >toggle</code>, the state of the control, and
           <code>isAvailable</code>
-          for geolocation</td></tr>
-      <tr><td><code>PlaceAutocompleteHarness</code></td><td><code
-          >&lt;PlaceAutocomplete&gt;</code></td><td><code>type</code>,
+          for geolocation</t.Cell></t.Row>
+      <t.Row><t.Cell><code>PlaceAutocompleteHarness</code></t.Cell><t.Cell><code
+          >&lt;PlaceAutocomplete&gt;</code></t.Cell><t.Cell><code>type</code>,
           <code>options</code>,
           <code>press</code>,
           <code>activeOption</code>,
@@ -124,15 +125,15 @@ const geocoding = {
           <code>value</code>,
           <code>isExpanded</code>,
           <code>emptyText</code>,
-          <code>error</code></td></tr>
-      <tr><td><code>GeocoderControlHarness</code></td><td><code
-          >&lt;map.GeocoderControl&gt;</code></td><td>the same as
-          <code>PlaceAutocompleteHarness</code></td></tr>
-      <tr><td><code>DirectionsStepsHarness</code></td><td><code
-          >&lt;DirectionsSteps&gt;</code></td><td><code>steps</code>,
-          <code>stepCount</code></td></tr>
-    </tbody>
-  </table>
+          <code>error</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>GeocoderControlHarness</code></t.Cell><t.Cell><code
+          >&lt;map.GeocoderControl&gt;</code></t.Cell><t.Cell>the same as
+          <code>PlaceAutocompleteHarness</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>DirectionsStepsHarness</code></t.Cell><t.Cell><code
+          >&lt;DirectionsSteps&gt;</code></t.Cell><t.Cell><code>steps</code>,
+          <code>stepCount</code></t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <p>
     Each harness finds its component by its role and its accessible name. A map with another
     <code>locale</code>
