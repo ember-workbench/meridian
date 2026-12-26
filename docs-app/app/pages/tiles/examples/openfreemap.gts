@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
+import { Label, NativeSelect } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { demoStyle } from 'docs-app/lib/demo'
 
@@ -23,13 +24,13 @@ export default class OpenFreeMap extends Component {
 
   <template>
     <div class="panel">
-      <label>Style
-        <select {{on "change" this.choose}}>
+      <Label>Style
+        <NativeSelect @size="sm" {{on "change" this.choose}} as |s|>
           {{#each STYLES as |item|}}
-            <option value={{item.url}}>{{item.name}}</option>
+            <s.Option @value={{item.url}}>{{item.name}}</s.Option>
           {{/each}}
-        </select>
-      </label>
+        </NativeSelect>
+      </Label>
       <code>{{this.url}}</code>
     </div>
     <MeridianMap

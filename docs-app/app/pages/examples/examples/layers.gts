@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn, get, hash } from '@ember/helper'
 import type { Map as MapLibreMap } from 'maplibre-gl'
+import { Checkbox, Input, Label } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { demoStyle } from 'docs-app/lib/demo'
 
@@ -82,8 +83,8 @@ export default class Layers extends Component {
     this.applyMapStyle()
   }
 
-  onVisibilityChange = (name: Category, evt: Event) => {
-    this.visibility = { ...this.visibility, [name]: (evt.target as HTMLInputElement).checked }
+  onVisibilityChange = (name: Category, checked: boolean | 'indeterminate') => {
+    this.visibility = { ...this.visibility, [name]: checked === true }
     this.applyMapStyle()
   }
 
@@ -91,16 +92,16 @@ export default class Layers extends Component {
     <div class="panel">
       {{#each categories as |name|}}
         <span>
-          <label>
-            <input
-              type="checkbox"
-              checked={{get this.visibility name}}
-              {{on "change" (fn this.onVisibilityChange name)}}
+          <Label>
+            <Checkbox
+              @checked={{get this.visibility name}}
+              @onCheckedChange={{fn this.onVisibilityChange name}}
             />
             {{name}}
-          </label>
-          <input
+          </Label>
+          <Input
             type="color"
+            style="width: 3rem"
             aria-label="The color of {{name}}"
             value={{get this.color name}}
             disabled={{not (get this.visibility name)}}

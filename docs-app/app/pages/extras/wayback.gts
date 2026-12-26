@@ -1,5 +1,6 @@
 import { LinkTo } from '@ember/routing'
 import { array } from '@ember/helper'
+import { Table } from '@ember-joinery/ember'
 import Example from 'docs-app/components/example'
 import Code from 'docs-app/components/code'
 import WaybackExample from './examples/wayback.gts'
@@ -100,18 +101,19 @@ const PARTS = `<Wayback @map={{map}} @timeline={{timeline}} as |wb|>
     /></Example>
 
   <h2>The timeline</h2>
-  <table>
-    <thead><tr><th scope="col">Part</th><th scope="col">What it does</th></tr></thead>
-    <tbody>
-      <tr><td>Slider</td><td>One position for each release. The arrow keys step, and Home and End go
-          to the first and the last step. Marked ticks are the changes at the map centre.</td></tr>
-      <tr><td>Play</td><td>Steps to the next newer release each time the tiles in view load. It
-          stops at the newest release.</td></tr>
-      <tr><td>Speed</td><td>1×, 2× or 4×. Only the bar has it.</td></tr>
-      <tr><td>Changes here only</td><td>The steps and the playback use only the releases with a
-          change at the map centre.</td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Part</t.Head><t.Head scope="col">What it does</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell>Slider</t.Cell><t.Cell>One position for each release. The arrow keys step, and
+          Home and End go to the first and the last step. Marked ticks are the changes at the map
+          centre.</t.Cell></t.Row>
+      <t.Row><t.Cell>Play</t.Cell><t.Cell>Steps to the next newer release each time the tiles in
+          view load. It stops at the newest release.</t.Cell></t.Row>
+      <t.Row><t.Cell>Speed</t.Cell><t.Cell>1×, 2× or 4×. Only the bar has it.</t.Cell></t.Row>
+      <t.Row><t.Cell>Changes here only</t.Cell><t.Cell>The steps and the playback use only the
+          releases with a change at the map centre.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <p>
     <code>@variant="bar"</code>
     (the default) is a bar at the bottom of the map.

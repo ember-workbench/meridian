@@ -4,6 +4,7 @@ import { on } from '@ember/modifier'
 import { fn, hash } from '@ember/helper'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { defineMeridian, type LatLng, type Place } from '@meridian-ts/core'
+import { Button, Label } from '@ember-joinery/ember'
 import { formatDistance, MeridianMap, PlaceAutocomplete } from '@meridian-ts/ember'
 import { photon } from '@meridian-ts/photon'
 import { MAP_STYLE } from 'docs-app/lib/demo'
@@ -118,7 +119,7 @@ export default class StoreLocator extends Component {
 
   <template>
     <div class="panel">
-      <label for="store-search">Find stores near</label>
+      <Label for="store-search">Find stores near</Label>
       <PlaceAutocomplete
         id="store-search"
         placeholder="An address or a place"
@@ -132,16 +133,17 @@ export default class StoreLocator extends Component {
       <ul style="max-height: 26rem; overflow: auto; margin: 0; padding: 0.5rem; list-style: none">
         {{#each this.rows key="store" as |row|}}
           <li id="store-{{row.store.id}}" style="margin-bottom: 0.4rem">
-            <button
+            <Button
+              @variant="outline"
               type="button"
-              style="width: 100%; padding: 0.5rem; text-align: left"
+              style="display: block; width: 100%; height: auto; padding: 0.5rem; text-align: left; white-space: normal"
               aria-pressed={{this.isSelected row.store}}
               {{on "click" (fn this.select row.store)}}
             >
               <strong>{{row.store.name}}</strong><br />
               {{row.store.address}}
               {{#if row.distance}}<br />{{formatDistance row.distance}}{{/if}}
-            </button>
+            </Button>
           </li>
         {{/each}}
       </ul>

@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
 import type { Map as MapLibreMap } from 'maplibre-gl'
+import { Button } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 
@@ -24,7 +25,9 @@ export default class OnLoad extends Component {
 
   <template>
     <div class="panel">
-      <button type="button" {{on "click" this.fit}}>Show all of Vancouver</button>
+      <Button @variant="outline" @size="sm" type="button" {{on "click" this.fit}}>
+        Show all of Vancouver
+      </Button>
     </div>
     <MeridianMap
       @mapStyle={{MAP_STYLE}}

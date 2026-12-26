@@ -3,6 +3,7 @@ import ClusterLayers from './examples/cluster-layers.gts'
 import clusterLayersSource from './examples/cluster-layers.gts?raw'
 import ClusterMarkers from './examples/cluster-markers.gts'
 import clusterMarkersSource from './examples/cluster-markers.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 <template>
   <p>
@@ -12,17 +13,21 @@ import clusterMarkersSource from './examples/cluster-markers.gts?raw'
     <code>@data</code>
     is the points, or the URL of them.
   </p>
-  <table>
-    <thead><tr><th scope="col">Argument</th><th scope="col">Meaning</th></tr></thead>
-    <tbody>
-      <tr><td><code>@radius</code></td><td>The cluster radius in pixels. Default 50.</td></tr>
-      <tr><td><code>@maxZoom</code></td><td>Above this zoom, the map shows no clusters.</td></tr>
-      <tr><td><code>@minPoints</code></td><td>The minimum number of points in a cluster.</td></tr>
-      <tr><td><code>@properties</code></td><td>Aggregate values for each cluster: the
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Argument</t.Head><t.Head
+          scope="col"
+        >Meaning</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>@radius</code></t.Cell><t.Cell>The cluster radius in pixels. Default 50.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>@maxZoom</code></t.Cell><t.Cell>Above this zoom, the map shows no
+          clusters.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>@minPoints</code></t.Cell><t.Cell>The minimum number of points in a
+          cluster.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>@properties</code></t.Cell><t.Cell>Aggregate values for each cluster: the
           <code>clusterProperties</code>
-          of the MapLibre style specification.</td></tr>
-    </tbody>
-  </table>
+          of the MapLibre style specification.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 
   <h2>Clusters as layers</h2>
   <p>

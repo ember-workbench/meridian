@@ -3,6 +3,7 @@ import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
 import type { ControlPosition } from 'maplibre-gl'
+import { Label, NativeSelect } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 
@@ -14,15 +15,15 @@ export default class ControlsPosition extends Component {
 
   <template>
     <div class="panel">
-      <label>
+      <Label>
         Position
-        <select {{on "change" this.setPosition}}>
-          <option value="top-right">top-right</option>
-          <option value="top-left">top-left</option>
-          <option value="bottom-left">bottom-left</option>
-          <option value="bottom-right">bottom-right</option>
-        </select>
-      </label>
+        <NativeSelect @size="sm" {{on "change" this.setPosition}} as |s|>
+          <s.Option @value="top-right">top-right</s.Option>
+          <s.Option @value="top-left">top-left</s.Option>
+          <s.Option @value="bottom-left">bottom-left</s.Option>
+          <s.Option @value="bottom-right">bottom-right</s.Option>
+        </NativeSelect>
+      </Label>
     </div>
     <MeridianMap
       @mapStyle={{MAP_STYLE}}

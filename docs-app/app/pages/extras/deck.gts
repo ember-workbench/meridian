@@ -4,6 +4,7 @@ import Example from 'docs-app/components/example'
 import Code from 'docs-app/components/code'
 import DeckExample from './examples/deck.gts'
 import deckSource from './examples/deck.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const INSTALL = `pnpm add @meridian-ts/deck @deck.gl/core @deck.gl/mapbox @deck.gl/layers`
 
@@ -56,18 +57,21 @@ const PICK = `<deck.Layer
     in its block is one layer of the overlay, in template sequence. A layer is on the overlay while
     its component is in the template.
   </p>
-  <table>
-    <thead><tr><th scope="col">Argument</th><th scope="col">Value</th></tr></thead>
-    <tbody>
-      <tr><td><code>@type</code></td><td>A deck.gl layer class, for example
-          <code>ScatterplotLayer</code>.</td></tr>
-      <tr><td><code>@data</code></td><td>The data of the layer.</td></tr>
-      <tr><td><code>@props</code></td><td>All other props of the layer: accessors, colours,
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Argument</t.Head><t.Head
+          scope="col"
+        >Value</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>@type</code></t.Cell><t.Cell>A deck.gl layer class, for example
+          <code>ScatterplotLayer</code>.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>@data</code></t.Cell><t.Cell>The data of the layer.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>@props</code></t.Cell><t.Cell>All other props of the layer: accessors,
+          colours,
           <code>pickable</code>,
-          <code>onClick</code>.</td></tr>
-      <tr><td><code>@id</code></td><td>The layer id. The default is a unique id.</td></tr>
-    </tbody>
-  </table>
+          <code>onClick</code>.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>@id</code></t.Cell><t.Cell>The layer id. The default is a unique id.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <Example @title="A ScatterplotLayer and an ArcLayer" @source={{deckSource}}>
     <DeckExample />
   </Example>

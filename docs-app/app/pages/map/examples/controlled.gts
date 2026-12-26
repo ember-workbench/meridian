@@ -2,6 +2,7 @@ import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { fn } from '@ember/helper'
+import { Button } from '@ember-joinery/ember'
 import { MeridianMap, type MoveEvent, type ViewStateInput } from '@meridian-ts/ember'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 
@@ -18,8 +19,18 @@ export default class Controlled extends Component {
 
   <template>
     <div class="panel">
-      <button type="button" {{on "click" (fn this.goTo -123.12 49.28)}}>Vancouver</button>
-      <button type="button" {{on "click" (fn this.goTo -123.3656 48.4284)}}>Victoria</button>
+      <Button
+        @variant="outline"
+        @size="sm"
+        type="button"
+        {{on "click" (fn this.goTo -123.12 49.28)}}
+      >Vancouver</Button>
+      <Button
+        @variant="outline"
+        @size="sm"
+        type="button"
+        {{on "click" (fn this.goTo -123.3656 48.4284)}}
+      >Victoria</Button>
       <span>{{fixed this.view.lng}}, {{fixed this.view.lat}}, zoom {{fixed this.view.zoom}}</span>
     </div>
     <MeridianMap @mapStyle={{MAP_STYLE}} @viewState={{this.view}} @onMove={{this.onMove}} />

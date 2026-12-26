@@ -6,6 +6,7 @@ import Example from 'docs-app/components/example'
 import Functions from './functions.gts'
 import AwsExample from './examples/aws.gts'
 import source from './examples/aws.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const INSTALL = `pnpm add @meridian-ts/core @meridian-ts/aws`
 
@@ -41,47 +42,60 @@ const PROVIDER = aws({ apiKey: '', region: 'us-east-1' })
   <Code @code={{CONFIG}} @lang="typescript" />
 
   <h2>Options</h2>
-  <table>
-    <thead><tr><th scope="col">Option</th><th scope="col">Function</th></tr></thead>
-    <tbody>
-      <tr><th scope="row"><code>apiKey</code></th><td>An Amazon Location API key. It is mandatory.
-          The adapter sends it as the
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Option</t.Head><t.Head
+          scope="col"
+        >Function</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Head scope="row"><code>apiKey</code></t.Head><t.Cell>An Amazon Location API key. It
+          is mandatory. The adapter sends it as the
           <code>key</code>
-          query parameter.</td></tr>
-      <tr><th scope="row"><code>region</code></th><td>The AWS Region of the key, for example
-          <code>eu-central-1</code>. It is mandatory.</td></tr>
-      <tr><th scope="row"><code>baseUrl</code></th><td>Your proxy. The adapter then sends no key,
-          and each service keeps a path prefix.</td></tr>
-      <tr><th scope="row"><code>fetch</code></th><td>A replacement for the global
-          <code>fetch</code>, for a test.</td></tr>
-    </tbody>
-  </table>
+          query parameter.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>region</code></t.Head><t.Cell>The AWS Region of the key, for
+          example
+          <code>eu-central-1</code>. It is mandatory.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>baseUrl</code></t.Head><t.Cell>Your proxy. The adapter then
+          sends no key, and each service keeps a path prefix.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>fetch</code></t.Head><t.Cell>A replacement for the global
+          <code>fetch</code>, for a test.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 
   <h2>Functions</h2>
   <Functions @provider={{PROVIDER}} />
-  <table>
-    <thead><tr><th scope="col">Function</th><th scope="col">API</th></tr></thead>
-    <tbody>
-      <tr><td><code>geocoding.forward</code></td><td><code>Geocode</code>. It has no bounding box
-          filter:
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Function</t.Head><t.Head
+          scope="col"
+        >API</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>geocoding.forward</code></t.Cell><t.Cell><code>Geocode</code>. It has no
+          bounding box filter:
           <code>bbox</code>
-          has no effect.</td></tr>
-      <tr><td><code>geocoding.reverse</code></td><td><code>ReverseGeocode</code></td></tr>
-      <tr><td><code>geocoding.autocomplete</code></td><td><code>Suggest</code></td></tr>
-      <tr><td><code>places.search</code></td><td><code>SearchText</code>. It has no category filter.</td></tr>
-      <tr><td><code>places.nearby</code></td><td><code>SearchNearby</code></td></tr>
-      <tr><td><code>places.details</code></td><td><code>GetPlace</code></td></tr>
-      <tr><td><code>routing.directions</code></td><td><code>CalculateRoutes</code></td></tr>
-      <tr><td><code>routing.isochrone</code></td><td><code>CalculateIsolines</code></td></tr>
-      <tr><td><code>routing.matrix</code></td><td><code>CalculateRouteMatrix</code></td></tr>
-      <tr><td><code>staticMap.url</code></td><td><code>GetStaticMap</code>.
+          has no effect.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>geocoding.reverse</code></t.Cell><t.Cell><code
+          >ReverseGeocode</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>geocoding.autocomplete</code></t.Cell><t.Cell><code
+          >Suggest</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>places.search</code></t.Cell><t.Cell><code>SearchText</code>. It has no
+          category filter.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>places.nearby</code></t.Cell><t.Cell><code
+          >SearchNearby</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>places.details</code></t.Cell><t.Cell><code
+          >GetPlace</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>routing.directions</code></t.Cell><t.Cell><code
+          >CalculateRoutes</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>routing.isochrone</code></t.Cell><t.Cell><code
+          >CalculateIsolines</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>routing.matrix</code></t.Cell><t.Cell><code
+          >CalculateRouteMatrix</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>staticMap.url</code></t.Cell><t.Cell><code>GetStaticMap</code>.
           <code>style</code>
           is
           <code>Standard</code>
           or
-          <code>Satellite</code>.</td></tr>
-    </tbody>
-  </table>
+          <code>Satellite</code>.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 
   <h2>Limits and decisions</h2>
   <ul>

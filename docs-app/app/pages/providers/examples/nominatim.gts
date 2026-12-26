@@ -1,7 +1,7 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
+import { Form } from '@ember-formwright/ember'
 import type { Map as MapLibreMap } from 'maplibre-gl'
 import { defineMeridian, type Place } from '@meridian-ts/core'
 import { MeridianMap } from '@meridian-ts/ember'
@@ -21,9 +21,10 @@ export default class NominatimExample extends Component {
 
   // The usage policy does not permit a request for each key that the user presses. The request
   // starts when the user submits the form.
-  search = async (event: SubmitEvent) => {
-    event.preventDefault()
-    const text = String(new FormData(event.target as HTMLFormElement).get('text') ?? '')
+  // The form writes the text to this model, and gives the model to `search`.
+  query = { text: 'Stanley Park, Vancouver' }
+
+  search = async ({ text }: { text: string }) => {
     try {
       this.places = await meridian.geocoding.forward(text, { limit: 3 })
       this.message = this.places[0]?.label ?? 'No place'
@@ -35,11 +36,11 @@ export default class NominatimExample extends Component {
   }
 
   <template>
-    <form class="panel" {{on "submit" this.search}}>
-      <label>Place <input type="text" name="text" value="Stanley Park, Vancouver" /></label>
-      <button type="submit">Search</button>
+    <Form class="panel" @model={{this.query}} @onSubmit={{this.search}} as |f|>
+      <f.Field @for="text" @label="Place" />
+      <f.Submit>Search</f.Submit>
       <span role="status">{{this.message}}</span>
-    </form>
+    </Form>
     <MeridianMap
       @mapStyle={{MAP_STYLE}}
       @initialViewState={{hash lng=-123.12 lat=49.28 zoom=11}}

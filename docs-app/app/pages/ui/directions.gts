@@ -4,6 +4,7 @@ import WithAutocomplete from './examples/directions-autocomplete.gts'
 import autocompleteSource from './examples/directions-autocomplete.gts?raw'
 import WithClicks from './examples/directions-clicks.gts'
 import clicksSource from './examples/directions-clicks.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const BASIC = `<MeridianMap @mapStyle={{this.style}} as |map|>
   <map.Directions @provider={{meridian.routing}} @waypoints={{this.waypoints}} @mode="walk" as |d|>
@@ -42,50 +43,56 @@ formatDuration(5400) // "1 h 30 min"`
   </p>
 
   <h2>Arguments</h2>
-  <table>
-    <thead>
-      <tr><th scope="col">Argument</th><th scope="col">Function</th><th
+  <Table as |t|>
+    <t.Header>
+      <t.Row><t.Head scope="col">Argument</t.Head><t.Head scope="col">Function</t.Head><t.Head
           scope="col"
-        >Default</th></tr>
-    </thead>
-    <tbody>
-      <tr><th scope="row"><code>@provider</code></th><td>An object with
+        >Default</t.Head></t.Row>
+    </t.Header>
+    <t.Body>
+      <t.Row><t.Head scope="row"><code>@provider</code></t.Head><t.Cell>An object with
           <code>directions</code>, for example
-          <code>meridian.routing</code>.</td><td></td></tr>
-      <tr><th scope="row"><code>@waypoints</code></th><td>Two or more coordinates in a
+          <code>meridian.routing</code>.</t.Cell><t.Cell /></t.Row>
+      <t.Row><t.Head scope="row"><code>@waypoints</code></t.Head><t.Cell>Two or more coordinates in
+          a
           <code>LngLatLike</code>
-          form.</td><td></td></tr>
-      <tr><th scope="row"><code>@mode</code></th><td><code>drive</code>,
+          form.</t.Cell><t.Cell /></t.Row>
+      <t.Row><t.Head scope="row"><code>@mode</code></t.Head><t.Cell><code>drive</code>,
           <code>walk</code>
           or
-          <code>bike</code>.</td><td>The default of the provider</td></tr>
-      <tr><th scope="row"><code>@alternatives</code></th><td>Ask the provider for more than one
-          route.</td><td></td></tr>
-      <tr><th scope="row"><code>@language</code></th><td>The language of the instructions.</td><td
-        ></td></tr>
-      <tr><th scope="row"><code>@paint</code></th><td>The paint of the route line.</td><td>A blue
-          line</td></tr>
-      <tr><th scope="row"><code>@id</code></th><td>The id of the route source.</td><td>A unique id</td></tr>
-      <tr><th scope="row"><code>@beforeId</code></th><td>The id of the layer that the route goes
-          below.</td><td></td></tr>
-      <tr><th scope="row"><code>@debounce</code></th><td>Milliseconds to wait for more waypoint
-          changes.</td><td>0</td></tr>
-    </tbody>
-  </table>
+          <code>bike</code>.</t.Cell><t.Cell>The default of the provider</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>@alternatives</code></t.Head><t.Cell>Ask the provider for
+          more than one route.</t.Cell><t.Cell /></t.Row>
+      <t.Row><t.Head scope="row"><code>@language</code></t.Head><t.Cell>The language of the
+          instructions.</t.Cell><t.Cell /></t.Row>
+      <t.Row><t.Head scope="row"><code>@paint</code></t.Head><t.Cell>The paint of the route line.</t.Cell><t.Cell
+        >A blue line</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>@id</code></t.Head><t.Cell>The id of the route source.</t.Cell><t.Cell
+        >A unique id</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>@beforeId</code></t.Head><t.Cell>The id of the layer that the
+          route goes below.</t.Cell><t.Cell /></t.Row>
+      <t.Row><t.Head scope="row"><code>@debounce</code></t.Head><t.Cell>Milliseconds to wait for
+          more waypoint changes.</t.Cell><t.Cell>0</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 
   <h2>The yielded value</h2>
-  <table>
-    <thead><tr><th scope="col">Property</th><th scope="col">Value</th></tr></thead>
-    <tbody>
-      <tr><th scope="row"><code>routes</code></th><td>All routes of the provider.</td></tr>
-      <tr><th scope="row"><code>route</code></th><td>The selected route. The line shows this route.</td></tr>
-      <tr><th scope="row"><code>selectedIndex</code></th><td>The index of the selected route.</td></tr>
-      <tr><th scope="row"><code>select(index)</code></th><td>Selects a route. New routes select the
-          first one again.</td></tr>
-      <tr><th scope="row"><code>isLoading</code>, <code>error</code></th><td>The state of the
-          request.</td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">Property</t.Head><t.Head
+          scope="col"
+        >Value</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Head scope="row"><code>routes</code></t.Head><t.Cell>All routes of the provider.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>route</code></t.Head><t.Cell>The selected route. The line
+          shows this route.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>selectedIndex</code></t.Head><t.Cell>The index of the
+          selected route.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>select(index)</code></t.Head><t.Cell>Selects a route. New
+          routes select the first one again.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row"><code>isLoading</code>, <code>error</code></t.Head><t.Cell>The
+          state of the request.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 
   <h2>Waypoints from two search boxes</h2>
   <p>

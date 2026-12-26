@@ -4,6 +4,7 @@ import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
 import { modifier } from 'ember-modifier'
 import type { Map as MapLibreMap } from 'maplibre-gl'
+import { Button, Input, Label } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { demoStyle } from 'docs-app/lib/demo'
 
@@ -46,16 +47,16 @@ class Controls extends Component<{ Args: { mymap: MapLibreMap } }> {
 
   <template>
     <div class="panel" {{this.follow @mymap}}>
-      <label>
+      <Label>
         MAP CENTER:
-        <input
+        <Input
           type="text"
           value={{this.inputValue}}
           aria-invalid={{if this.hasError "true" "false"}}
           {{on "input" this.onChange}}
         />
-      </label>
-      <button type="button" {{on "click" this.onSubmit}}>GO</button>
+      </Label>
+      <Button @variant="outline" @size="sm" type="button" {{on "click" this.onSubmit}}>GO</Button>
       {{#if this.hasError}}<span role="alert">This is not a coordinate.</span>{{/if}}
     </div>
   </template>

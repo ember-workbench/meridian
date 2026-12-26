@@ -1,7 +1,7 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
 import { array, hash } from '@ember/helper'
+import { Checkbox, Label } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { MAP_STYLE, OFFLINE } from 'docs-app/lib/demo'
 
@@ -14,14 +14,14 @@ export default class TileSources extends Component {
 
   <template>
     <div class="panel">
-      <label>
-        <input type="checkbox" checked={{this.raster}} {{on "change" this.toggleRaster}} />
+      <Label>
+        <Checkbox @checked={{this.raster}} @onCheckedChange={{this.toggleRaster}} />
         Raster tiles
-      </label>
-      <label>
-        <input type="checkbox" checked={{this.parks}} {{on "change" this.toggleParks}} />
+      </Label>
+      <Label>
+        <Checkbox @checked={{this.parks}} @onCheckedChange={{this.toggleParks}} />
         Parks from vector tiles
-      </label>
+      </Label>
     </div>
     <MeridianMap
       @mapStyle={{MAP_STYLE}}

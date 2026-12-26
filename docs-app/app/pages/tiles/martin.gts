@@ -1,4 +1,5 @@
 import Code from 'docs-app/components/code'
+import { Table } from '@ember-joinery/ember'
 
 const TILEJSON = `<MeridianMap @mapStyle={{STYLE}} as |map|>
   {{! The TileJSON of the "points" source. It gives the tile URL and the zoom range. }}
@@ -42,16 +43,19 @@ const STYLE_SOURCE = 'style/{style}'
     <a href="https://maplibre.org/martin/using/">endpoint list</a>
     of Martin gives these URLs.
   </p>
-  <table>
-    <thead><tr><th scope="col">URL</th><th scope="col">Content</th></tr></thead>
-    <tbody>
-      <tr><td><code>/catalog</code></td><td>The list of all sources</td></tr>
-      <tr><td><code>/{{SOURCE}}</code></td><td>The TileJSON of one source</td></tr>
-      <tr><td><code>/{{SOURCE_TILES}}</code></td><td>The tiles of one source</td></tr>
-      <tr><td><code>/{{COMPOSITE_SOURCE}}</code></td><td>The TileJSON of a composite source</td></tr>
-      <tr><td><code>/{{STYLE_SOURCE}}</code></td><td>A style that Martin serves</td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">URL</t.Head><t.Head
+          scope="col"
+        >Content</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>/catalog</code></t.Cell><t.Cell>The list of all sources</t.Cell></t.Row>
+      <t.Row><t.Cell><code>/{{SOURCE}}</code></t.Cell><t.Cell>The TileJSON of one source</t.Cell></t.Row>
+      <t.Row><t.Cell><code>/{{SOURCE_TILES}}</code></t.Cell><t.Cell>The tiles of one source</t.Cell></t.Row>
+      <t.Row><t.Cell><code>/{{COMPOSITE_SOURCE}}</code></t.Cell><t.Cell>The TileJSON of a composite
+          source</t.Cell></t.Row>
+      <t.Row><t.Cell><code>/{{STYLE_SOURCE}}</code></t.Cell><t.Cell>A style that Martin serves</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 
   <h2>A source from its TileJSON</h2>
   <p>

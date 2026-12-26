@@ -1,7 +1,7 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
+import { Form } from '@ember-formwright/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { demoStyle, MAP_STYLE } from 'docs-app/lib/demo'
 
@@ -25,11 +25,12 @@ export default class MapTilerExample extends Component {
     return this.key ? demoStyle(styleUrl(this.key)) : MAP_STYLE
   }
 
-  submit = (event: SubmitEvent) => {
-    event.preventDefault()
-    const data = new FormData(event.target as HTMLFormElement)
+  // The form writes the key to this model, and gives the model to `submit`.
+  input = { key: '' }
+
+  submit = ({ key }: { key: string }) => {
     this.denied = false
-    this.key = String(data.get('key') ?? '').trim()
+    this.key = key.trim()
   }
 
   onError = (event: { error: unknown }) => {
@@ -42,10 +43,16 @@ export default class MapTilerExample extends Component {
   }
 
   <template>
-    <form class="panel" {{on "submit" this.submit}}>
-      <label>MapTiler key
-        <input name="key" type="text" autocomplete="off" spellcheck="false" /></label>
-      <button type="submit">Use the key</button>
+    <Form
+      class="panel"
+      autocomplete="off"
+      spellcheck="false"
+      @model={{this.input}}
+      @onSubmit={{this.submit}}
+      as |f|
+    >
+      <f.Field @for="key" @label="MapTiler key" />
+      <f.Submit>Use the key</f.Submit>
       <span role="status">
         {{#if this.denied}}
           MapTiler did not accept the key. The map shows OpenFreeMap.
@@ -55,7 +62,7 @@ export default class MapTilerExample extends Component {
           No key. The map shows OpenFreeMap.
         {{/if}}
       </span>
-    </form>
+    </Form>
     <MeridianMap
       @mapStyle={{this.mapStyle}}
       @initialViewState={{hash lng=-123.12 lat=49.28 zoom=12}}

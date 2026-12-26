@@ -1,4 +1,5 @@
 import Code from 'docs-app/components/code'
+import { Table } from '@ember-joinery/ember'
 
 const STYLE = `<MeridianMap
   @mapStyle="http://localhost:8080/styles/basic/style.json"
@@ -56,16 +57,19 @@ const WMTS_URL = '/styles/{id}/wmts.xml'
     and the data source
     <code>openmaptiles</code>.
   </p>
-  <table>
-    <thead><tr><th scope="col">URL</th><th scope="col">Content</th></tr></thead>
-    <tbody>
-      <tr><td><code>{{STYLE_URL}}</code></td><td>A style</td></tr>
-      <tr><td><code>{{DATA_JSON_URL}}</code></td><td>The TileJSON of a data source</td></tr>
-      <tr><td><code>{{DATA_URL}}</code></td><td>The tiles of a data source</td></tr>
-      <tr><td><code>{{RENDERED_URL}}</code></td><td>Raster tiles that the server renders</td></tr>
-      <tr><td><code>{{WMTS_URL}}</code></td><td>The WMTS capabilities of a style</td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head scope="col">URL</t.Head><t.Head
+          scope="col"
+        >Content</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>{{STYLE_URL}}</code></t.Cell><t.Cell>A style</t.Cell></t.Row>
+      <t.Row><t.Cell><code>{{DATA_JSON_URL}}</code></t.Cell><t.Cell>The TileJSON of a data source</t.Cell></t.Row>
+      <t.Row><t.Cell><code>{{DATA_URL}}</code></t.Cell><t.Cell>The tiles of a data source</t.Cell></t.Row>
+      <t.Row><t.Cell><code>{{RENDERED_URL}}</code></t.Cell><t.Cell>Raster tiles that the server
+          renders</t.Cell></t.Row>
+      <t.Row><t.Cell><code>{{WMTS_URL}}</code></t.Cell><t.Cell>The WMTS capabilities of a style</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 
   <h2>A style</h2>
   <p>

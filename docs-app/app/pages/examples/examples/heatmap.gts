@@ -1,8 +1,8 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
-import { on } from '@ember/modifier'
-import { get, hash } from '@ember/helper'
+import { array, get, hash } from '@ember/helper'
 import type { FeatureCollection, Geometry } from 'geojson'
+import { Checkbox, Label, Slider } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { demoStyle, OFFLINE } from 'docs-app/lib/demo'
 
@@ -69,6 +69,9 @@ function formatTime(time: number) {
 
 const DAY = 24 * 60 * 60 * 1000
 
+// The accessible name of the thumb of a slider.
+const thumbLabel = (name: string) => () => name
+
 export default class Heatmap extends Component {
   @tracked allDays = true
   @tracked timeRange: [number, number] = [0, 0]
@@ -113,12 +116,11 @@ export default class Heatmap extends Component {
     return Math.round((this.selectedTime - this.timeRange[0]) / DAY)
   }
 
-  onChangeAllDays = (evt: Event) => (this.allDays = (evt.target as HTMLInputElement).checked)
+  onChangeAllDays = (checked: boolean | 'indeterminate') => (this.allDays = checked === true)
 
-  onSelectDay = (evt: Event) => {
-    const daysToAdd = Number((evt.target as HTMLInputElement).value)
+  onSelectDay = ([daysToAdd]: number[]) => {
     // add selected days to start time to calculate new time
-    this.selectedTime = this.timeRange[0] + daysToAdd * DAY
+    this.selectedTime = this.timeRange[0] + daysToAdd! * DAY
   }
 
   <template>
@@ -129,28 +131,28 @@ export default class Heatmap extends Component {
         to
         <b>{{formatTime (get this.timeRange 1)}}</b>.
       </span>
-      <label>
-        <input
-          type="checkbox"
+      <Label>
+        <Checkbox
           name="allday"
-          checked={{this.allDays}}
-          {{on "change" this.onChangeAllDays}}
+          @checked={{this.allDays}}
+          @onCheckedChange={{this.onChangeAllDays}}
         />
         All Days
-      </label>
-      <label>
+      </Label>
+      <Label>
         Each Day:
         {{formatTime this.selectedTime}}
-        <input
-          type="range"
-          disabled={{this.allDays}}
-          min="1"
-          max={{this.days}}
-          value={{this.selectedDay}}
-          step="1"
-          {{on "input" this.onSelectDay}}
+        <Slider
+          @disabled={{this.allDays}}
+          @min={{1}}
+          @max={{this.days}}
+          @value={{array this.selectedDay}}
+          @step={{1}}
+          @onValueChange={{this.onSelectDay}}
+          @getThumbLabel={{thumbLabel "Day"}}
+          style="width: 10rem"
         />
-      </label>
+      </Label>
       <span>Data source: <a href={{DATA}}>earthquakes.geojson</a></span>
     </div>
     <MeridianMap

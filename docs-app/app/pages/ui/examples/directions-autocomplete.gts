@@ -15,6 +15,7 @@ import { valhalla } from '@meridian-ts/valhalla'
 import { htmlSafe } from '@ember/template'
 import { MAP_STYLE } from 'docs-app/lib/demo'
 import { KEYLESS } from 'docs-app/pages/providers/recorded'
+import { Label, NativeSelect } from '@ember-joinery/ember'
 
 // `KEYLESS` has `{}` in the browser, so the example calls the public Photon server and the
 // public Valhalla demo server.
@@ -48,7 +49,7 @@ export default class DirectionsAutocomplete extends Component {
 
   <template>
     <div class="panel" style="--meridian-width: 14rem">
-      <label for="directions-from">From</label>
+      <Label for="directions-from">From</Label>
       <PlaceAutocomplete
         id="directions-from"
         @value="Robson Square"
@@ -56,7 +57,7 @@ export default class DirectionsAutocomplete extends Component {
         @options={{NEAR}}
         @onSelect={{this.setFrom}}
       />
-      <label for="directions-to">To</label>
+      <Label for="directions-to">To</Label>
       <PlaceAutocomplete
         id="directions-to"
         @value="Science World"
@@ -64,13 +65,13 @@ export default class DirectionsAutocomplete extends Component {
         @options={{NEAR}}
         @onSelect={{this.setTo}}
       />
-      <label>Mode
-        <select {{on "change" this.setMode}}>
+      <Label>Mode
+        <NativeSelect @size="sm" {{on "change" this.setMode}} as |s|>
           {{#each MODES as |mode|}}
-            <option value={{mode}} selected={{this.isMode mode}}>{{mode}}</option>
+            <s.Option @value={{mode}} selected={{this.isMode mode}}>{{mode}}</s.Option>
           {{/each}}
-        </select>
-      </label>
+        </NativeSelect>
+      </Label>
     </div>
     <MeridianMap
       @mapStyle={{MAP_STYLE}}

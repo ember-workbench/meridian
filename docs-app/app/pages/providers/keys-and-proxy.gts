@@ -2,6 +2,7 @@ import Code from 'docs-app/components/code'
 import Example from 'docs-app/components/example'
 import Proxy from './examples/proxy.gts'
 import proxySource from './examples/proxy.gts?raw'
+import { Table } from '@ember-joinery/ember'
 
 const PUBLIC = `import { maptiler } from '@meridian-ts/maptiler'
 
@@ -11,19 +12,32 @@ const provider = maptiler({ apiKey: config.maptilerKey })`
 const PROXIED = `// The adapter sends each request to your server, and sends no key.
 const provider = maptiler({ baseUrl: '/api/geo/maptiler' })`
 
-const HANDLER = `// A Node fetch handler for /api/geo/maptiler/*
+const HANDLER = `// A Node fetch handler for /api/geo/maptiler/*. Till gives the key: till.yml declares
+// MAPTILER_KEY as a secret, and \`till gen\` writes src/till.gen.ts.
+import { load } from '@till-ts/node'
+import { manifest } from './till.gen.ts'
+
+const env = await load(manifest)
+
 export async function maptilerProxy(request: Request): Promise<Response> {
   const { pathname, search } = new URL(request.url)
   const path = pathname.replace('/api/geo/maptiler', '')
   const target = new URL(path + search, 'https://api.maptiler.com')
   // The key is on the server only.
-  target.searchParams.set('key', process.env.MAPTILER_KEY ?? '')
+  target.searchParams.set('key', env.MAPTILER_KEY)
   return fetch(target, {
     method: request.method,
     headers: { 'Content-Type': 'application/json' },
     body: request.method === 'GET' ? undefined : await request.text(),
   })
 }`
+
+const TILL_YML = `# till.yml: a reference to the store, never the key itself
+keys:
+  MAPTILER_KEY:
+    kind: secret
+    development: op://Dev/MapTiler/key
+    production: aws-sm://geo/production/maptiler#key`
 
 const PublicKey = <template>
   <h2>A public key</h2>
@@ -33,38 +47,47 @@ const PublicKey = <template>
     to do that.
   </p>
   <Code @code={{PUBLIC}} @lang="typescript" />
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Adapter</th>
-        <th scope="col">Option</th>
-        <th scope="col">How the adapter sends the key</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><th scope="row">Nominatim, Photon, Valhalla</th><td>None</td><td>These need no key.</td></tr>
-      <tr><th scope="row">Pelias</th><td><code>apiKey</code></td><td><code>api_key</code>
-          query parameter</td></tr>
-      <tr><th scope="row">Stadia Maps</th><td><code>apiKey</code></td><td><code>api_key</code>
-          query parameter</td></tr>
-      <tr><th scope="row">MapTiler</th><td><code>apiKey</code></td><td><code>key</code>
-          query parameter</td></tr>
-      <tr><th scope="row">Mapbox</th><td><code>accessToken</code></td><td><code>access_token</code>
-          query parameter</td></tr>
-      <tr><th scope="row">Google</th><td><code>apiKey</code></td><td><code>key</code>
+  <Table as |t|>
+    <t.Header>
+      <t.Row>
+        <t.Head scope="col">Adapter</t.Head>
+        <t.Head scope="col">Option</t.Head>
+        <t.Head scope="col">How the adapter sends the key</t.Head>
+      </t.Row>
+    </t.Header>
+    <t.Body>
+      <t.Row><t.Head scope="row">Nominatim, Photon, Valhalla</t.Head><t.Cell>None</t.Cell><t.Cell
+        >These need no key.</t.Cell></t.Row>
+      <t.Row><t.Head scope="row">Pelias</t.Head><t.Cell><code>apiKey</code></t.Cell><t.Cell><code
+          >api_key</code>
+          query parameter</t.Cell></t.Row>
+      <t.Row><t.Head scope="row">Stadia Maps</t.Head><t.Cell><code>apiKey</code></t.Cell><t.Cell
+        ><code>api_key</code>
+          query parameter</t.Cell></t.Row>
+      <t.Row><t.Head scope="row">MapTiler</t.Head><t.Cell><code>apiKey</code></t.Cell><t.Cell><code
+          >key</code>
+          query parameter</t.Cell></t.Row>
+      <t.Row><t.Head scope="row">Mapbox</t.Head><t.Cell><code>accessToken</code></t.Cell><t.Cell
+        ><code>access_token</code>
+          query parameter</t.Cell></t.Row>
+      <t.Row><t.Head scope="row">Google</t.Head><t.Cell><code>apiKey</code></t.Cell><t.Cell><code
+          >key</code>
           query parameter, or the
           <code>X-Goog-Api-Key</code>
-          header for Places and Routes</td></tr>
-      <tr><th scope="row">HERE</th><td><code>apiKey</code></td><td><code>apiKey</code>
-          query parameter</td></tr>
-      <tr><th scope="row">Esri</th><td><code>apiKey</code></td><td><code>token</code>
+          header for Places and Routes</t.Cell></t.Row>
+      <t.Row><t.Head scope="row">HERE</t.Head><t.Cell><code>apiKey</code></t.Cell><t.Cell><code
+          >apiKey</code>
+          query parameter</t.Cell></t.Row>
+      <t.Row><t.Head scope="row">Esri</t.Head><t.Cell><code>apiKey</code></t.Cell><t.Cell><code
+          >token</code>
           query parameter, or the
           <code>X-Esri-Authorization</code>
-          header for elevation</td></tr>
-      <tr><th scope="row">AWS</th><td><code>apiKey</code></td><td><code>key</code>
-          query parameter</td></tr>
-    </tbody>
-  </table>
+          header for elevation</t.Cell></t.Row>
+      <t.Row><t.Head scope="row">AWS</t.Head><t.Cell><code>apiKey</code></t.Cell><t.Cell><code
+          >key</code>
+          query parameter</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 </template>
 
 const OwnProxy = <template>
@@ -83,6 +106,13 @@ const OwnProxy = <template>
     query or the body.
   </p>
   <Code @code={{HANDLER}} @lang="typescript" />
+  <p>
+    The sample reads the key with
+    <a href="https://joegaudet.com/till/">Till</a>. The manifest
+    <code>till.yml</code>
+    has a reference to the store of the key. The key is not in the code or in a file.
+  </p>
+  <Code @code={{TILL_YML}} @lang="yaml" />
   <p>
     A proxy must send the path without change. It must not decode
     <code>%2F</code>
@@ -106,60 +136,77 @@ const StaticMapKey = <template>
 
 const GoogleHosts = <template>
   <h3>Google</h3>
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Path after <code>baseUrl</code></th>
-        <th scope="col">Host</th>
-        <th scope="col">How the proxy adds the key</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr><td><code>/maps/api/geocode/json</code></td><td><code>maps.googleapis.com</code></td><td
-        ><code>key</code> query parameter</td></tr>
-      <tr><td><code>/maps/api/elevation/json</code></td><td><code>maps.googleapis.com</code></td><td
-        ><code>key</code> query parameter</td></tr>
-      <tr><td><code>/maps/api/timezone/json</code></td><td><code>maps.googleapis.com</code></td><td
-        ><code>key</code> query parameter</td></tr>
-      <tr><td><code>/maps/api/staticmap</code></td><td><code>maps.googleapis.com</code></td><td
-        ><code>key</code> query parameter</td></tr>
-      <tr><td><code>/v1/places:searchText</code>,
+  <Table as |t|>
+    <t.Header>
+      <t.Row>
+        <t.Head scope="col">Path after <code>baseUrl</code></t.Head>
+        <t.Head scope="col">Host</t.Head>
+        <t.Head scope="col">How the proxy adds the key</t.Head>
+      </t.Row>
+    </t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>/maps/api/geocode/json</code></t.Cell><t.Cell><code
+          >maps.googleapis.com</code></t.Cell><t.Cell><code>key</code>
+          query parameter</t.Cell></t.Row>
+      <t.Row><t.Cell><code>/maps/api/elevation/json</code></t.Cell><t.Cell><code
+          >maps.googleapis.com</code></t.Cell><t.Cell><code>key</code>
+          query parameter</t.Cell></t.Row>
+      <t.Row><t.Cell><code>/maps/api/timezone/json</code></t.Cell><t.Cell><code
+          >maps.googleapis.com</code></t.Cell><t.Cell><code>key</code>
+          query parameter</t.Cell></t.Row>
+      <t.Row><t.Cell><code>/maps/api/staticmap</code></t.Cell><t.Cell><code
+          >maps.googleapis.com</code></t.Cell><t.Cell><code>key</code>
+          query parameter</t.Cell></t.Row>
+      <t.Row><t.Cell><code>/v1/places:searchText</code>,
           <code>/v1/places:searchNearby</code>,
-          <code>/v1/places/{id}</code></td><td><code>places.googleapis.com</code></td><td><code
-          >X-Goog-Api-Key</code>
-          header</td></tr>
-      <tr><td><code>/directions/v2:computeRoutes</code></td><td><code
-          >routes.googleapis.com</code></td><td><code>X-Goog-Api-Key</code> header</td></tr>
-      <tr><td><code>/distanceMatrix/v2:computeRouteMatrix</code></td><td><code
-          >routes.googleapis.com</code></td><td><code>X-Goog-Api-Key</code> header</td></tr>
-      <tr><td><code>/geolocation/v1/geolocate</code></td><td><code>www.googleapis.com</code></td><td
-        ><code>key</code> query parameter</td></tr>
-    </tbody>
-  </table>
+          <code>/v1/places/{id}</code></t.Cell><t.Cell><code
+          >places.googleapis.com</code></t.Cell><t.Cell><code>X-Goog-Api-Key</code>
+          header</t.Cell></t.Row>
+      <t.Row><t.Cell><code>/directions/v2:computeRoutes</code></t.Cell><t.Cell><code
+          >routes.googleapis.com</code></t.Cell><t.Cell><code>X-Goog-Api-Key</code>
+          header</t.Cell></t.Row>
+      <t.Row><t.Cell><code>/distanceMatrix/v2:computeRouteMatrix</code></t.Cell><t.Cell><code
+          >routes.googleapis.com</code></t.Cell><t.Cell><code>X-Goog-Api-Key</code>
+          header</t.Cell></t.Row>
+      <t.Row><t.Cell><code>/geolocation/v1/geolocate</code></t.Cell><t.Cell><code
+          >www.googleapis.com</code></t.Cell><t.Cell><code>key</code>
+          query parameter</t.Cell></t.Row>
+    </t.Body>
+  </Table>
 </template>
 
 const HereHosts = <template>
   <h3>HERE</h3>
   <p>The proxy adds the <code>apiKey</code> query parameter.</p>
-  <table>
-    <thead>
-      <tr><th scope="col">Path after <code>baseUrl</code></th><th scope="col">Host</th></tr>
-    </thead>
-    <tbody>
-      <tr><td><code>/v1/geocode</code></td><td><code>geocode.search.hereapi.com</code></td></tr>
-      <tr><td><code>/v1/revgeocode</code></td><td><code
-          >revgeocode.search.hereapi.com</code></td></tr>
-      <tr><td><code>/v1/autosuggest</code></td><td><code
-          >autosuggest.search.hereapi.com</code></td></tr>
-      <tr><td><code>/v1/discover</code></td><td><code>discover.search.hereapi.com</code></td></tr>
-      <tr><td><code>/v1/browse</code></td><td><code>browse.search.hereapi.com</code></td></tr>
-      <tr><td><code>/v1/lookup</code></td><td><code>lookup.search.hereapi.com</code></td></tr>
-      <tr><td><code>/v8/routes</code></td><td><code>router.hereapi.com</code></td></tr>
-      <tr><td><code>/v8/isolines</code></td><td><code>isoline.router.hereapi.com</code></td></tr>
-      <tr><td><code>/v8/matrix</code></td><td><code>matrix.router.hereapi.com</code></td></tr>
-      <tr><td><code>/mia/v3/…</code></td><td><code>image.maps.hereapi.com</code></td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header>
+      <t.Row><t.Head scope="col">Path after <code>baseUrl</code></t.Head><t.Head
+          scope="col"
+        >Host</t.Head></t.Row>
+    </t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>/v1/geocode</code></t.Cell><t.Cell><code
+          >geocode.search.hereapi.com</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>/v1/revgeocode</code></t.Cell><t.Cell><code
+          >revgeocode.search.hereapi.com</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>/v1/autosuggest</code></t.Cell><t.Cell><code
+          >autosuggest.search.hereapi.com</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>/v1/discover</code></t.Cell><t.Cell><code
+          >discover.search.hereapi.com</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>/v1/browse</code></t.Cell><t.Cell><code
+          >browse.search.hereapi.com</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>/v1/lookup</code></t.Cell><t.Cell><code
+          >lookup.search.hereapi.com</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>/v8/routes</code></t.Cell><t.Cell><code
+          >router.hereapi.com</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>/v8/isolines</code></t.Cell><t.Cell><code
+          >isoline.router.hereapi.com</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>/v8/matrix</code></t.Cell><t.Cell><code
+          >matrix.router.hereapi.com</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>/mia/v3/…</code></t.Cell><t.Cell><code
+          >image.maps.hereapi.com</code></t.Cell></t.Row>
+    </t.Body>
+  </Table>
 </template>
 
 const EsriHosts = <template>
@@ -169,21 +216,21 @@ const EsriHosts = <template>
     <code>baseUrl</code>, each service keeps a path prefix. The proxy adds the key and sends the
     request to the host of the service.
   </p>
-  <table>
-    <thead>
-      <tr><th scope="col">Proxy path</th><th scope="col">Provider URL</th></tr>
-    </thead>
-    <tbody>
-      <tr><td><code>{baseUrl}/geocode/…</code></td><td><code
-          >https://geocode-api.arcgis.com/arcgis/rest/services/World/GeocodeServer/…</code></td></tr>
-      <tr><td><code>{baseUrl}/places/…</code></td><td><code
-          >https://places-api.arcgis.com/arcgis/rest/services/places-service/v1/…</code></td></tr>
-      <tr><td><code>{baseUrl}/route/…</code></td><td><code
-          >https://route-api.arcgis.com/arcgis/rest/services/World/…</code></td></tr>
-      <tr><td><code>{baseUrl}/elevation/…</code></td><td><code
-          >https://elevation-api.arcgis.com/arcgis/rest/services/elevation-service/v1/…</code></td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header>
+      <t.Row><t.Head scope="col">Proxy path</t.Head><t.Head scope="col">Provider URL</t.Head></t.Row>
+    </t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>{baseUrl}/geocode/…</code></t.Cell><t.Cell><code
+          >https://geocode-api.arcgis.com/arcgis/rest/services/World/GeocodeServer/…</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>{baseUrl}/places/…</code></t.Cell><t.Cell><code
+          >https://places-api.arcgis.com/arcgis/rest/services/places-service/v1/…</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>{baseUrl}/route/…</code></t.Cell><t.Cell><code
+          >https://route-api.arcgis.com/arcgis/rest/services/World/…</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>{baseUrl}/elevation/…</code></t.Cell><t.Cell><code
+          >https://elevation-api.arcgis.com/arcgis/rest/services/elevation-service/v1/…</code></t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <p>
     The paths below
     <code>/route</code>
@@ -204,38 +251,42 @@ const AwsHosts = <template>
     <code>key</code>
     parameter and sends the request to the host of the service.
   </p>
-  <table>
-    <thead>
-      <tr><th scope="col">Proxy path</th><th scope="col">Provider URL</th></tr>
-    </thead>
-    <tbody>
-      <tr><td><code>{baseUrl}/places/v2/…</code></td><td><code
-          >https://places.geo.{region}.amazonaws.com/v2/…</code></td></tr>
-      <tr><td><code>{baseUrl}/routes/v2/…</code></td><td><code
-          >https://routes.geo.{region}.amazonaws.com/v2/…</code></td></tr>
-      <tr><td><code>{baseUrl}/maps/v2/static/…</code></td><td><code
-          >https://maps.geo.{region}.amazonaws.com/v2/static/…</code></td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header>
+      <t.Row><t.Head scope="col">Proxy path</t.Head><t.Head scope="col">Provider URL</t.Head></t.Row>
+    </t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>{baseUrl}/places/v2/…</code></t.Cell><t.Cell><code
+          >https://places.geo.{region}.amazonaws.com/v2/…</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>{baseUrl}/routes/v2/…</code></t.Cell><t.Cell><code
+          >https://routes.geo.{region}.amazonaws.com/v2/…</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>{baseUrl}/maps/v2/static/…</code></t.Cell><t.Cell><code
+          >https://maps.geo.{region}.amazonaws.com/v2/static/…</code></t.Cell></t.Row>
+    </t.Body>
+  </Table>
 </template>
 
 const StadiaHosts = <template>
   <h3>Stadia Maps</h3>
   <p>The proxy adds the <code>api_key</code> query parameter.</p>
-  <table>
-    <thead>
-      <tr><th scope="col">Path after <code>baseUrl</code></th><th scope="col">Host</th></tr>
-    </thead>
-    <tbody>
-      <tr><td><code>/geocoding/v1/…</code>,
+  <Table as |t|>
+    <t.Header>
+      <t.Row><t.Head scope="col">Path after <code>baseUrl</code></t.Head><t.Head
+          scope="col"
+        >Host</t.Head></t.Row>
+    </t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>/geocoding/v1/…</code>,
           <code>/route/v1</code>,
           <code>/isochrone/v1</code>,
           <code>/matrix/v1</code>,
           <code>/elevation/v1</code>,
-          <code>/tz/lookup/v1</code></td><td><code>api.stadiamaps.com</code></td></tr>
-      <tr><td><code>/static/…</code></td><td><code>tiles.stadiamaps.com</code></td></tr>
-    </tbody>
-  </table>
+          <code>/tz/lookup/v1</code></t.Cell><t.Cell><code
+          >api.stadiamaps.com</code></t.Cell></t.Row>
+      <t.Row><t.Cell><code>/static/…</code></t.Cell><t.Cell><code
+          >tiles.stadiamaps.com</code></t.Cell></t.Row>
+    </t.Body>
+  </Table>
 </template>
 
 <template>
