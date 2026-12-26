@@ -1,6 +1,6 @@
 # @meridian-ts/draw
 
-Draw and edit points, lines and polygons on a [Meridian](https://joegaudet.com/meridian/) map,
+Draw and edit points, lines and polygons on a [Meridian](https://ember-workbench.dev/meridian/) map,
 with [terra-draw](https://github.com/JamesLMilner/terra-draw).
 
 ```sh
@@ -20,4 +20,4 @@ import { Draw } from '@meridian-ts/draw'
 
 `@mode` is `static`, `select`, `point`, `linestring`, `polygon`, `rectangle`, `circle` or
 `freehand`. The features are GeoJSON. See the
-[guide](https://joegaudet.com/meridian/guide/#/extras/draw).
+[guide](https://ember-workbench.dev/meridian/guide/#/extras/draw).

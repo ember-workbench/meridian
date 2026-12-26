@@ -23,12 +23,10 @@ export default class SideBySide extends Component {
   // The width of one map. The two maps have the same width.
   @tracked width = 0
   leftMap?: MapLibreMap
-  rightMap?: MapLibreMap
 
   onMove = (evt: MoveEvent) => (this.viewState = evt.viewState)
 
   onLeftLoad = (map: MapLibreMap) => (this.leftMap = map)
-  onRightLoad = (map: MapLibreMap) => (this.rightMap = map)
 
   get leftMapPadding(): PaddingOptions {
     return { left: this.mode === 'split-screen' ? this.width : 0, top: 0, right: 0, bottom: 0 }
@@ -49,10 +47,6 @@ export default class SideBySide extends Component {
   onModeChange = (evt: Event) => {
     this.mode = (evt.target as HTMLSelectElement).value as Mode
     this.width = this.leftMap?.getContainer().clientWidth ?? 0
-    // Meridian does not move the camera when only the padding of `@viewState` changes. So set
-    // the padding on the two map instances.
-    this.leftMap?.setPadding(this.leftMapPadding)
-    this.rightMap?.setPadding(this.rightMapPadding)
   }
 
   <template>
@@ -75,7 +69,6 @@ export default class SideBySide extends Component {
       <MeridianMap
         @viewState={{this.rightViewState}}
         @onMove={{this.onMove}}
-        @onLoad={{this.onRightLoad}}
         @mapStyle={{RIGHT_STYLE}}
       />
     </div>

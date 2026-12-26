@@ -34,11 +34,8 @@ export default class PopupComponent extends Component {
   @tracked selected?: Place
   @tracked saved: string[] = []
 
-  select = (place: Place, event: MouseEvent) => {
-    // Without this, the click goes to the map, and the map closes the open popup.
-    event.stopPropagation()
-    this.selected = place
-  }
+  // A click on a marker with `@onClick` is not a click on the map, so the new popup stays open.
+  select = (place: Place) => (this.selected = place)
 
   close = () => (this.selected = undefined)
 

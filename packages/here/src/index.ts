@@ -26,6 +26,7 @@ import {
   type Query,
   type Route,
   type RouteLeg,
+  type RouteStep,
   type TravelMode,
 } from '@meridian-ts/core'
 import { toAlpha2, toAlpha3 } from './countries'
@@ -79,11 +80,13 @@ interface HereSection {
   actions?: HereAction[]
 }
 
-interface HereIsolines {
-  isolines: {
-    range: { type: string; value: number }
-    polygons: { outer: string; inner?: string[] }[]
-  }[]
+interface HereRoute {
+  sections: HereSection[]
+}
+
+interface HereIsoline {
+  range: { type: string; value: number }
+  polygons: { outer: string; inner?: string[] }[]
 }
 
 interface HereMatrix {
@@ -143,14 +146,20 @@ const toPlaces = (body: { items: HereItem[] }) =>
 
 const inCountries = (places: Place[], countries?: string[]) => {
   const codes = countries?.map(code => code.toUpperCase())
-  return codes ? places.filter(place => codes.includes(place.address?.countryCode ?? '')) : places
+  return codes?.length
+    ? places.filter(place => codes.includes(place.address?.countryCode ?? ''))
+    : places
 }
+
+/** `west` is larger than `east` when the bounds cross the 180th meridian. */
+const inLngs = (lng: number, west: number, east: number) =>
+  west <= east ? lng >= west && lng <= east : lng >= west || lng <= east
 
 const inBBox = (places: Place[], bbox?: BBox) =>
   bbox
     ? places.filter(
         ({ location: { lat, lng } }) =>
-          lng >= bbox[0] && lat >= bbox[1] && lng <= bbox[2] && lat <= bbox[3],
+          inLngs(lng, bbox[0], bbox[2]) && lat >= bbox[1] && lat <= bbox[3],
       )
     : places
 
@@ -168,6 +177,61 @@ function searchArea(fn: string, o: GeocodeOptions): Query {
   if (o.bbox) return { in: `bbox:${o.bbox.join(',')}` }
   if (o.proximity) return { at: latLng(o.proximity), in: countryFilter(o.countries) }
   throw new MeridianError(`here: ${fn} needs the \`proximity\` or the \`bbox\` option`)
+}
+
+/** The coordinates of an encoded ring. A GeoJSON ring is closed. */
+function toRing(encoded: string): [number, number][] {
+  const ring = lngLats(encoded)
+  const [first, last] = [ring[0]!, ring.at(-1)!]
+  return first[0] === last[0] && first[1] === last[1] ? ring : [...ring, first]
+}
+
+function toIsochrone({ range, polygons }: HereIsoline): Isochrone {
+  const rings = polygons.map(polygon => [polygon.outer, ...(polygon.inner ?? [])].map(toRing))
+  return {
+    type: 'Feature',
+    geometry:
+      rings.length === 1
+        ? { type: 'Polygon', coordinates: rings[0]! }
+        : { type: 'MultiPolygon', coordinates: rings },
+    properties:
+      range.type === 'time'
+        ? { value: range.value / 60, metric: 'time' }
+        : { value: range.value, metric: 'distance' },
+  }
+}
+
+function toStep(action: HereAction, line: [number, number][]): RouteStep {
+  const at = action.offset === undefined ? undefined : line[action.offset]
+  return {
+    instruction: action.instruction ?? '',
+    distance: action.length ?? 0,
+    duration: action.duration,
+    maneuver: action.action,
+    ...(at && { location: { lat: at[1], lng: at[0] } }),
+  }
+}
+
+function toRoute(raw: HereRoute): Route {
+  const coordinates: [number, number][] = []
+  const legs = raw.sections.map((section): RouteLeg => {
+    const line = lngLats(section.polyline)
+    // The first point of a section is the last point of the section before it.
+    // Not `push(...line)`: a very long line has more points than a call can have arguments.
+    for (const point of coordinates.length ? line.slice(1) : line) coordinates.push(point)
+    return {
+      distance: section.summary.length,
+      duration: section.summary.duration,
+      steps: (section.actions ?? []).map(action => toStep(action, line)),
+    }
+  })
+  return {
+    geometry: { type: 'LineString', coordinates },
+    distance: legs.reduce((sum, leg) => sum + leg.distance, 0),
+    duration: legs.reduce((sum, leg) => sum + leg.duration, 0),
+    legs,
+    raw,
+  }
 }
 
 /**
@@ -206,43 +270,22 @@ export function here(options: HereOptions = {}): Provider {
     )
 
   const isolines = async (
-    lngLat: LngLatLike,
-    mode: TravelMode,
+    from: { lngLat: LngLatLike; mode: TravelMode },
     type: 'time' | 'distance',
     values: number[],
     call: CallOptions,
   ): Promise<Isochrone[]> => {
-    const body = await isoline.get<HereIsolines>(
+    const body = await isoline.get<{ isolines: HereIsoline[] }>(
       '/v8/isolines',
       {
-        origin: latLng(lngLat),
-        transportMode: MODES[mode],
+        origin: latLng(from.lngLat),
+        transportMode: MODES[from.mode],
         'range[type]': type,
         'range[values]': values.join(','),
       },
       call,
     )
-    return body.isolines.map(({ range, polygons }) => {
-      const rings = polygons.map(polygon =>
-        [polygon.outer, ...(polygon.inner ?? [])].map(encoded => {
-          const ring = lngLats(encoded)
-          const [first, last] = [ring[0]!, ring.at(-1)!]
-          // A GeoJSON ring is closed.
-          return first[0] === last[0] && first[1] === last[1] ? ring : [...ring, first]
-        }),
-      )
-      return {
-        type: 'Feature',
-        geometry:
-          rings.length === 1
-            ? { type: 'Polygon', coordinates: rings[0]! }
-            : { type: 'MultiPolygon', coordinates: rings },
-        properties:
-          range.type === 'time'
-            ? { value: range.value / 60, metric: 'time' }
-            : { value: range.value, metric: 'distance' },
-      }
-    })
+    return body.isolines.map(toIsochrone)
   }
 
   return {
@@ -289,7 +332,7 @@ export function here(options: HereOptions = {}): Provider {
         )
         const places = inCountries(toPlaces(body), o.countries)
         // `/discover` has no category filter, so filter the results.
-        return o.categories
+        return o.categories?.length
           ? places.filter(place => place.categories?.some(id => o.categories!.includes(id)))
           : places
       },
@@ -325,51 +368,22 @@ export function here(options: HereOptions = {}): Provider {
           lang: o.language,
         })
         const via = points.slice(1, -1).map(point => `&via=${encodeURIComponent(point)}`)
-        const body = await getUrl<{ routes: { sections: HereSection[] }[] }>(url + via.join(''), o)
-        return body.routes.map((raw): Route => {
-          const coordinates: [number, number][] = []
-          const legs = raw.sections.map((section): RouteLeg => {
-            const line = lngLats(section.polyline)
-            // The first point of a section is the last point of the section before it.
-            coordinates.push(...(coordinates.length ? line.slice(1) : line))
-            return {
-              distance: section.summary.length,
-              duration: section.summary.duration,
-              steps: (section.actions ?? []).map(action => {
-                const at = action.offset === undefined ? undefined : line[action.offset]
-                return {
-                  instruction: action.instruction ?? '',
-                  distance: action.length ?? 0,
-                  duration: action.duration,
-                  maneuver: action.action,
-                  ...(at && { location: { lat: at[1], lng: at[0] } }),
-                }
-              }),
-            }
-          })
-          return {
-            geometry: { type: 'LineString', coordinates },
-            distance: legs.reduce((sum, leg) => sum + leg.distance, 0),
-            duration: legs.reduce((sum, leg) => sum + leg.duration, 0),
-            legs,
-            raw,
-          }
-        })
+        const body = await getUrl<{ routes: HereRoute[] }>(url + via.join(''), o)
+        return body.routes.map(toRoute)
       },
       isochrone: async (lngLat, o = {}) => {
-        const mode = o.mode ?? 'drive'
+        const from = { lngLat, mode: o.mode ?? 'drive' }
         // One request has one range type.
         const groups = await Promise.all([
           o.minutes?.length
             ? isolines(
-                lngLat,
-                mode,
+                from,
                 'time',
                 o.minutes.map(minutes => minutes * 60),
                 o,
               )
             : [],
-          o.meters?.length ? isolines(lngLat, mode, 'distance', o.meters, o) : [],
+          o.meters?.length ? isolines(from, 'distance', o.meters, o) : [],
         ])
         return groups.flat()
       },

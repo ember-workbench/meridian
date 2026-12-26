@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { render } from '@ember/test-helpers'
+import { fillIn, render, waitFor } from '@ember/test-helpers'
 import { ember } from '@harnessed-ts/ember'
 import { PlaceAutocompleteHarness } from '@meridian-ts/test-support'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
@@ -151,5 +151,27 @@ module('Integration | PlaceAutocomplete', function (hooks) {
     const box = new PlaceAutocompleteHarness(ember())
     await box.type('abc')
     assert.deepEqual(await box.options(), ['Result for abc, Testland'])
+  })
+
+  test('the box has data attributes for its state', async function (assert) {
+    let answer!: (places: Place[]) => void
+    const search = () => new Promise<Place[]>(resolve => (answer = resolve))
+    const onSelect = () => {}
+    await render(
+      <template>
+        <PlaceAutocomplete @search={{search}} @onSelect={{onSelect}} @debounce={{0}} />
+      </template>,
+    )
+    const box = '.meridian-autocomplete'
+    assert.dom(box).doesNotHaveAttribute('data-open')
+    assert.dom(box).doesNotHaveAttribute('data-loading')
+    const typed = fillIn('input', 'stan')
+    await waitFor(`${box}[data-loading="true"]`)
+    assert.dom(box).doesNotHaveAttribute('data-open')
+    answer(PLACES)
+    await typed
+    assert.dom(box).doesNotHaveAttribute('data-loading')
+    assert.dom(box).hasAttribute('data-open', 'true')
+    assert.dom('[role="option"]').hasAttribute('aria-selected', 'false')
   })
 })

@@ -10,13 +10,18 @@ Install `@meridian-ts/ember` and `maplibre-gl`. For the provider layer, add `@me
 and one adapter package for each provider. The adapter packages are `@meridian-ts/nominatim`,
 `@meridian-ts/photon`, `@meridian-ts/pelias`, `@meridian-ts/valhalla`, `@meridian-ts/stadia`,
 `@meridian-ts/maptiler`, `@meridian-ts/mapbox`, `@meridian-ts/google`, `@meridian-ts/here`,
-`@meridian-ts/esri` and `@meridian-ts/aws`. Optional packages: `@meridian-ts/draw` (terra-draw)
-and `@meridian-ts/deck` (deck.gl and H3).
+`@meridian-ts/esri` and `@meridian-ts/aws`. Optional packages: `@meridian-ts/draw` (terra-draw),
+`@meridian-ts/deck` (deck.gl and H3) and `@meridian-ts/wayback` (satellite imagery of past
+dates, with `esriWayback()` of `@meridian-ts/esri`).
+
+To own and change the source, copy it into the app: `npx @meridian-ts/cli add <part>` writes a
+component, a theme or an adapter into `app/meridian/`, and `npx @meridian-ts/cli list` shows the
+parts. Do not use `npx meridian`: that is a different npm package.
 
 Requirements: Ember 5.12 or later, Vite with Embroider, `maplibre-gl` 5 or later.
 
-Guide: https://joegaudet.com/meridian/guide/
-Source: https://github.com/joegaudet/meridian
+Guide: https://ember-workbench.dev/meridian/guide/
+Source: https://github.com/ember-workbench/meridian
 
 ## Rules for writing code with Meridian
 

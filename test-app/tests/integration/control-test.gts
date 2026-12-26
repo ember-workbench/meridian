@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { click, render, settled } from '@ember/test-helpers'
+import { click, render, settled, waitFor } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
@@ -40,6 +40,8 @@ module('Integration | Controls', function (hooks) {
       await new NavigationControlHarness(ember()).hasCompass(),
       '@showCompass is an option',
     )
+    // MapLibre asks the browser for the geolocation permission, and then names the button.
+    await waitFor('.maplibregl-ctrl-geolocate[aria-label]')
     assert.false(await new GeolocateControlHarness(ember()).isAbsent())
     assert.false(await new FullscreenControlHarness(ember()).isAbsent())
     assert.false(await new GlobeControlHarness(ember()).isAbsent())

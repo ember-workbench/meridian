@@ -1,6 +1,6 @@
 {
   "name": "@meridian-ts/stadia",
-  "version": "1.2.0",
+  "version": "1.4.0",
   "description": "Meridian adapter for Stadia Maps: geocoding, routing, elevation, time zone and static maps.",
   "keywords": [
     "meridian",
@@ -12,11 +12,11 @@
   "author": "Joe Gaudet joe@joegaudet.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/joegaudet/meridian.git",
+    "url": "git+https://github.com/ember-workbench/meridian.git",
     "directory": "packages/stadia"
   },
-  "homepage": "https://joegaudet.com/meridian/",
-  "bugs": "https://github.com/joegaudet/meridian/issues",
+  "homepage": "https://ember-workbench.dev/meridian/",
+  "bugs": "https://github.com/ember-workbench/meridian/issues",
   "type": "module",
   "types": "./dist/index.d.ts",
   "exports": {

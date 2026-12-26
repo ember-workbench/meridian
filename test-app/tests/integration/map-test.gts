@@ -1,7 +1,7 @@
 import { module, test } from 'qunit'
 import { render, settled } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
-import { hash } from '@ember/helper'
+import { array, hash } from '@ember/helper'
 import { MeridianMap, type MapLib, type MoveEvent, type ViewState } from '@meridian-ts/ember'
 import { capture, EMPTY_STYLE, setupRenderingTest } from 'test-app/tests/helpers'
 
@@ -101,6 +101,34 @@ module('Integration | MeridianMap', function (hooks) {
     assert.strictEqual(c.map.getZoom(), 7, 'the camera keeps the new zoom')
     assert.strictEqual(state.view.zoom, 7)
     assert.strictEqual(state.events.at(-1)?.viewState.zoom, 7)
+  })
+
+  test('controlled: a bearing of 270 does not stop a camera animation', async function (assert) {
+    const c = capture()
+    class State {
+      @tracked zoom = 1
+      onMove = (event: MoveEvent) => {
+        this.zoom = event.viewState.zoom
+      }
+    }
+    const state = new State()
+    await render(
+      <template>
+        <MeridianMap
+          @mapStyle={{EMPTY_STYLE}}
+          @viewState={{hash lng=190 lat=0 zoom=state.zoom bearing=270}}
+          @onMove={{state.onMove}}
+          @onLoad={{c.onLoad}}
+          style="width: 400px; height: 300px"
+        />
+      </template>,
+    )
+    // MapLibre gives this camera back with the bearing -90 and the longitude -170.
+    const moved = new Promise(resolve => void c.map.once('moveend', resolve))
+    c.map.zoomTo(3, { duration: 100, essential: true })
+    await moved
+    await settled()
+    assert.strictEqual(c.map.getZoom(), 3)
   })
 
   test('controlled: the camera goes back when the state does not change', async function (assert) {
@@ -241,5 +269,40 @@ module('Integration | MeridianMap', function (hooks) {
     await done
     assert.dom('[data-test-loading]').doesNotExist()
     assert.dom('[data-test-ready]').exists()
+  })
+
+  test('it applies the options, the handlers and the bounds at the start', async function (assert) {
+    const c = capture()
+    class State {
+      @tracked scrollZoom: boolean | undefined = false
+    }
+    const state = new State()
+    await render(
+      <template>
+        <MeridianMap
+          @mapStyle={{EMPTY_STYLE}}
+          @initialViewState={{hash bounds=(array 10 20 30 40) fitBoundsOptions=(hash padding=20)}}
+          @options={{hash maxTileCacheSize=7 boxZoom=false}}
+          @scrollZoom={{state.scrollZoom}}
+          @onLoad={{c.onLoad}}
+          style="width: 400px; height: 300px"
+        />
+      </template>,
+    )
+    assert.false(c.map.scrollZoom.isEnabled())
+    assert.false(c.map.boxZoom.isEnabled(), 'an option')
+    assert.true(c.map.dragPan.isEnabled())
+    assert.strictEqual(Math.round(c.map.getCenter().lng), 20)
+    assert.true(c.map.getBounds().contains([10, 20]))
+    assert.true(c.map.getBounds().contains([30, 40]))
+    assert.true(c.map.getZoom() > 2)
+
+    state.scrollZoom = undefined
+    await settled()
+    assert.true(c.map.scrollZoom.isEnabled())
+    c.map.scrollZoom.disable()
+    state.scrollZoom = true
+    await settled()
+    assert.true(c.map.scrollZoom.isEnabled())
   })
 })

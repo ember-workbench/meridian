@@ -13,6 +13,7 @@ import {
   ProviderError,
   toLngLat,
   type AdapterOptions,
+  type Address,
   type BBox,
   type GeocodeOptions,
   type Isochrone,
@@ -37,6 +38,8 @@ interface MapboxContextItem {
   street_name?: string
 }
 
+type MapboxContext = Record<string, MapboxContextItem | undefined>
+
 /** A feature of the Geocoding API and of the Search Box API. The two have the same fields. */
 interface MapboxFeature {
   geometry: { coordinates: [number, number] }
@@ -47,7 +50,7 @@ interface MapboxFeature {
     place_formatted?: string
     full_address?: string
     bbox?: BBox
-    context?: Record<string, MapboxContextItem | undefined>
+    context?: MapboxContext
     poi_category_ids?: string[]
     /** Metres from the `proximity` point. */
     distance?: number
@@ -91,32 +94,40 @@ const PROFILES: Record<TravelMode, string> = {
 
 const pair = (lngLat: LngLatLike) => toLngLat(lngLat).join(',')
 
+function placeAddress(c: MapboxContext): Address {
+  return {
+    houseNumber: c.address?.address_number,
+    street: c.address?.street_name ?? c.street?.name,
+    district: c.neighborhood?.name ?? c.locality?.name,
+    city: c.place?.name,
+    // A Mapbox `district` is larger than a city, for example "Salt Lake County".
+    county: c.district?.name,
+    region: c.region?.name,
+    regionCode: c.region?.region_code_full,
+    postcode: c.postcode?.name,
+    country: c.country?.name,
+    countryCode: c.country?.country_code?.toUpperCase(),
+  }
+}
+
+/** The categories of a place of interest, else the type of the feature. */
+function placeCategories(p: MapboxFeature['properties']): string[] | undefined {
+  return p.poi_category_ids ?? (p.feature_type ? [p.feature_type] : undefined)
+}
+
 function toPlace(feature: MapboxFeature): Place {
   const p = feature.properties
-  const c = p.context ?? {}
   const [lng, lat] = feature.geometry.coordinates
   const place: Place = {
     id: p.mapbox_id,
     name: p.name,
     label: p.full_address ?? [p.name, p.place_formatted].filter(Boolean).join(', '),
     location: { lat, lng },
-    address: {
-      houseNumber: c.address?.address_number,
-      street: c.address?.street_name ?? c.street?.name,
-      district: c.neighborhood?.name ?? c.locality?.name,
-      city: c.place?.name,
-      // A Mapbox `district` is larger than a city, for example "Salt Lake County".
-      county: c.district?.name,
-      region: c.region?.name,
-      regionCode: c.region?.region_code_full,
-      postcode: c.postcode?.name,
-      country: c.country?.name,
-      countryCode: c.country?.country_code?.toUpperCase(),
-    },
+    address: placeAddress(p.context ?? {}),
     raw: feature,
   }
   if (p.bbox) place.bbox = p.bbox
-  const categories = p.poi_category_ids ?? (p.feature_type ? [p.feature_type] : undefined)
+  const categories = placeCategories(p)
   if (categories) place.categories = categories
   if (p.distance !== undefined) place.distance = p.distance
   return place
@@ -247,8 +258,8 @@ export function mapbox(options: MapboxOptions = {}): Provider {
         const increasing = (values: number[]) => [...values].sort((a, b) => a - b).join(',')
         // Mapbox accepts minutes or metres in one request, not the two.
         const queries: Query[] = []
-        if (o.minutes) queries.push({ contours_minutes: increasing(o.minutes) })
-        if (o.meters) queries.push({ contours_meters: increasing(o.meters) })
+        if (o.minutes?.length) queries.push({ contours_minutes: increasing(o.minutes) })
+        if (o.meters?.length) queries.push({ contours_meters: increasing(o.meters) })
         if (queries.length === 0) {
           throw new MeridianError('mapbox: routing.isochrone needs `minutes` or `meters`')
         }

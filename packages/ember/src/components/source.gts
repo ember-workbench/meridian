@@ -108,37 +108,8 @@ export default class Source extends Component<SourceSignature> {
     }
     const before = this.applied ?? {}
     this.applied = spec
-    if (spec.type === 'geojson') {
-      const geojson = source as GeoJSONSource
-      // Identity first: a large FeatureCollection is costly to serialize.
-      if (spec.data !== before.data) geojson.setData(spec.data as GeoJSON.GeoJSON)
-      if (
-        spec.cluster !== before.cluster ||
-        spec.clusterRadius !== before.clusterRadius ||
-        spec.clusterMaxZoom !== before.clusterMaxZoom
-      ) {
-        geojson.setClusterOptions({
-          cluster: spec.cluster as boolean,
-          clusterRadius: spec.clusterRadius as number,
-          clusterMaxZoom: spec.clusterMaxZoom as number,
-        })
-      }
-      return
-    }
-    const target = source as unknown as {
-      setTiles?: (tiles: string[]) => void
-      setUrl?: (url: string) => void
-      setCoordinates?: (coordinates: unknown) => void
-      updateImage?: (options: { url: string; coordinates?: unknown }) => void
-    }
-    if (!sameJson(spec.tiles, before.tiles) && spec.tiles) target.setTiles?.(spec.tiles as string[])
-    if (spec.url !== before.url && typeof spec.url === 'string') {
-      if (spec.type === 'image')
-        target.updateImage?.({ url: spec.url, coordinates: spec.coordinates })
-      else target.setUrl?.(spec.url)
-    } else if (!sameJson(spec.coordinates, before.coordinates) && spec.coordinates) {
-      target.setCoordinates?.(spec.coordinates)
-    }
+    if (spec.type === 'geojson') updateGeojson(source as GeoJSONSource, spec, before)
+    else updateOther(source, spec, before)
     return
   }
 
@@ -158,4 +129,39 @@ export default class Source extends Component<SourceSignature> {
     {{(this.sync)}}
     {{yield (hash id=this.id Layer=(component Layer ctx=@ctx source=this.id))}}
   </template>
+}
+
+function updateGeojson(source: GeoJSONSource, spec: Spec, before: Spec) {
+  // Identity first: a large FeatureCollection is costly to serialize.
+  if (spec.data !== before.data) source.setData(spec.data as GeoJSON.GeoJSON)
+  if (
+    spec.cluster !== before.cluster ||
+    spec.clusterRadius !== before.clusterRadius ||
+    spec.clusterMaxZoom !== before.clusterMaxZoom
+  ) {
+    source.setClusterOptions({
+      cluster: spec.cluster as boolean,
+      clusterRadius: spec.clusterRadius as number,
+      clusterMaxZoom: spec.clusterMaxZoom as number,
+    })
+  }
+}
+
+interface UpdatableSource {
+  setTiles?: (tiles: string[]) => void
+  setUrl?: (url: string) => void
+  setCoordinates?: (coordinates: unknown) => void
+  updateImage?: (options: { url: string; coordinates?: unknown }) => void
+}
+
+function updateOther(source: unknown, spec: Spec, before: Spec) {
+  const target = source as UpdatableSource
+  if (!sameJson(spec.tiles, before.tiles) && spec.tiles) target.setTiles?.(spec.tiles as string[])
+  if (spec.url !== before.url && typeof spec.url === 'string') {
+    if (spec.type === 'image')
+      target.updateImage?.({ url: spec.url, coordinates: spec.coordinates })
+    else target.setUrl?.(spec.url)
+  } else if (!sameJson(spec.coordinates, before.coordinates) && spec.coordinates) {
+    target.setCoordinates?.(spec.coordinates)
+  }
 }

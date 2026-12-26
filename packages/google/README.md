@@ -2,7 +2,7 @@
 
 # @meridian-ts/google
 
-The Meridian adapter for Google Maps Platform. See the [guide](https://joegaudet.com/meridian/).
+The Meridian adapter for Google Maps Platform. See the [guide](https://ember-workbench.dev/meridian/).
 
 The same terms permit the use of this content in an application that shows no map. The terms
 page had the date November 24, 2026 when this adapter was written. The terms also limit how

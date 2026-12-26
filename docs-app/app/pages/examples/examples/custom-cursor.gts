@@ -1,7 +1,7 @@
 import Component from '@glimmer/component'
 import { tracked } from '@glimmer/tracking'
 import { fn, get, hash } from '@ember/helper'
-import type { Map as MapLibreMap, MapMouseEvent } from 'maplibre-gl'
+import type { Map as MapLibreMap, MapGeoJSONFeature, MapMouseEvent } from 'maplibre-gl'
 import { Checkbox, Label } from '@ember-joinery/ember'
 import { MeridianMap } from '@meridian-ts/ember'
 import { demoStyle } from 'docs-app/lib/demo'
@@ -22,6 +22,9 @@ const layerSelector = {
 
 type Category = keyof typeof layerSelector
 
+/** With `@interactiveLayerIds`, a pointer event of the map has the features of these layers. */
+type InteractiveEvent = MapMouseEvent & { features?: MapGeoJSONFeature[] }
+
 const NAMES = Object.keys(layerSelector) as Category[]
 
 export default class CustomCursor extends Component {
@@ -33,7 +36,7 @@ export default class CustomCursor extends Component {
     labels: true,
   }
   @tracked clicked = ''
-  map?: MapLibreMap
+  @tracked map?: MapLibreMap
 
   onLoad = (map: MapLibreMap) => (this.map = map)
 
@@ -48,24 +51,16 @@ export default class CustomCursor extends Component {
       .filter(id => NAMES.some(name => this.categories[name] && layerSelector[name].test(id)))
   }
 
-  // Meridian has no `interactiveLayerIds`: its layer events are for `<map.Layer>` components,
-  // and these layers are in the style. So ask the map for the feature below the pointer.
-  featureAt(event: MapMouseEvent) {
-    const layers = this.interactiveLayerIds
-    if (!layers.length) return undefined
-    return this.map?.queryRenderedFeatures(event.point, { layers })[0]
-  }
-
-  onClick = (event: MapMouseEvent) => {
-    const feature = this.featureAt(event)
+  onClick = (event: InteractiveEvent) => {
+    const feature = event.features?.[0]
 
     if (feature) {
       this.clicked = `Clicked layer ${feature.layer.id}`
     }
   }
 
-  onMouseMove = (event: MapMouseEvent) => {
-    const cursor = this.featureAt(event) ? 'pointer' : 'auto'
+  onMouseMove = (event: InteractiveEvent) => {
+    const cursor = event.features?.length ? 'pointer' : 'auto'
     if (cursor !== this.cursor) this.cursor = cursor
   }
 
@@ -87,6 +82,7 @@ export default class CustomCursor extends Component {
       @initialViewState={{hash longitude=-122.48 latitude=37.78 zoom=15.5 bearing=0 pitch=0}}
       @mapStyle={{MAP_STYLE}}
       @onLoad={{this.onLoad}}
+      @interactiveLayerIds={{this.interactiveLayerIds}}
       @onClick={{this.onClick}}
       @onMouseMove={{this.onMouseMove}}
       @cursor={{this.cursor}}

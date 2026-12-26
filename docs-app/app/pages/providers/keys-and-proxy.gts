@@ -39,7 +39,7 @@ keys:
     development: op://Dev/MapTiler/key
     production: aws-sm://geo/production/maptiler#key`
 
-<template>
+const PublicKey = <template>
   <h2>A public key</h2>
   <p>
     With a key option, the adapter sends the key from the browser. Each user can read that key. Thus
@@ -88,7 +88,9 @@ keys:
           query parameter</t.Cell></t.Row>
     </t.Body>
   </Table>
+</template>
 
+const OwnProxy = <template>
   <h2>A proxy</h2>
   <p>
     To keep the key on your server, give the adapter the URL of your proxy as
@@ -119,7 +121,9 @@ keys:
   <p>
     A proxy is a public endpoint of your server. Protect it as you protect your other endpoints.
   </p>
+</template>
 
+const StaticMapKey = <template>
   <h2>The key in a static map URL</h2>
   <p role="note">
     <strong>Warning:</strong>
@@ -128,14 +132,9 @@ keys:
     <code>staticMap.url</code>
     gives contains the key. Use a key that you restricted at the provider, or a proxy.
   </p>
+</template>
 
-  <h2>Providers with more than one host</h2>
-  <p>
-    Some providers use one host for each service. For these, your proxy selects the host from the
-    path that comes after
-    <code>baseUrl</code>.
-  </p>
-
+const GoogleHosts = <template>
   <h3>Google</h3>
   <Table as |t|>
     <t.Header>
@@ -174,7 +173,9 @@ keys:
           query parameter</t.Cell></t.Row>
     </t.Body>
   </Table>
+</template>
 
+const HereHosts = <template>
   <h3>HERE</h3>
   <p>The proxy adds the <code>apiKey</code> query parameter.</p>
   <Table as |t|>
@@ -206,7 +207,9 @@ keys:
           >image.maps.hereapi.com</code></t.Cell></t.Row>
     </t.Body>
   </Table>
+</template>
 
+const EsriHosts = <template>
   <h3>Esri</h3>
   <p>
     With
@@ -238,7 +241,9 @@ keys:
     <code
     >OriginDestinationCostMatrix/NAServer/OriginDestinationCostMatrix_World/solveODCostMatrix</code>.
   </p>
+</template>
 
+const AwsHosts = <template>
   <h3>AWS</h3>
   <p>
     With
@@ -259,7 +264,9 @@ keys:
           >https://maps.geo.{region}.amazonaws.com/v2/static/…</code></t.Cell></t.Row>
     </t.Body>
   </Table>
+</template>
 
+const StadiaHosts = <template>
   <h3>Stadia Maps</h3>
   <p>The proxy adds the <code>api_key</code> query parameter.</p>
   <Table as |t|>
@@ -280,4 +287,29 @@ keys:
           >tiles.stadiamaps.com</code></t.Cell></t.Row>
     </t.Body>
   </Table>
+</template>
+
+<template>
+  <PublicKey />
+
+  <OwnProxy />
+
+  <StaticMapKey />
+
+  <h2>Providers with more than one host</h2>
+  <p>
+    Some providers use one host for each service. For these, your proxy selects the host from the
+    path that comes after
+    <code>baseUrl</code>.
+  </p>
+
+  <GoogleHosts />
+
+  <HereHosts />
+
+  <EsriHosts />
+
+  <AwsHosts />
+
+  <StadiaHosts />
 </template>

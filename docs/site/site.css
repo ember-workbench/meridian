@@ -249,6 +249,11 @@
   white-space: nowrap;
 }
 
+/* The two ways in of the hero: install the packages, or copy the source in. */
+.install + .install {
+  margin-top: 0.5rem;
+}
+
 .install .prompt {
   color: #94a3b8;
   user-select: none;
@@ -714,6 +719,27 @@ pre .token.comment {
   padding: 0;
   font-size: 0.85rem;
   color: var(--pico-muted-color);
+}
+
+/* The "#" link of a section heading, to share it. It shows on hover or focus. */
+.section-link {
+  margin-inline-start: 0.4rem;
+  color: var(--pico-muted-color);
+  font-weight: 400;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+h2:hover > .section-link,
+.section-link:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .section-link {
+    opacity: 0.6;
+  }
 }
 
 /* The bar is dark in both themes, so it is one piece with the hero. It is the bar of the

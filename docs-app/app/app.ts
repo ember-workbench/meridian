@@ -9,6 +9,7 @@ import '@ember-joinery/ember/joinery.css'
 import '@ember-lattice/theme/lattice.css'
 import '@ember-formwright/ember/theme.css'
 import '@meridian-ts/ember/theme.css'
+import '@meridian-ts/wayback/theme.css'
 import './styles/guide.css'
 import './styles/workbench-footer.css'
 
