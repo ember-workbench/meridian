@@ -12,6 +12,7 @@ import '@meridian-ts/ember/theme.css'
 import '@meridian-ts/wayback/theme.css'
 import './styles/guide.css'
 import './styles/workbench-footer.css'
+import './styles/workbench-guide.css'
 
 export default class App extends Application {
   modulePrefix = config.modulePrefix
@@ -20,9 +21,3 @@ export default class App extends Application {
 }
 
 loadInitializers(App, config.modulePrefix, compatModules)
-
-// The Joinery theme reads the `dark` class. The guide follows the colour scheme of the system.
-const darkScheme = window.matchMedia('(prefers-color-scheme: dark)')
-const followScheme = () => document.documentElement.classList.toggle('dark', darkScheme.matches)
-followScheme()
-darkScheme.addEventListener('change', followScheme)

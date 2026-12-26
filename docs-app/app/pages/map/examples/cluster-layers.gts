@@ -49,7 +49,7 @@ export default class ClusterLayers extends Component {
           @cursor="pointer"
           @onClick={{fn this.expand cluster}}
         />
-        {{! The style must have the font of a symbol layer. This one is in the Liberty style. }}
+        {{! The style must have the font of a symbol layer. This one is in the OpenFreeMap styles. }}
         <cluster.Layer
           @type="symbol"
           @filter={{array "has" "point_count"}}

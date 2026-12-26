@@ -13,9 +13,9 @@ import { KEYLESS } from 'docs-app/pages/providers/recorded'
 const meridian = defineMeridian({ routing: valhalla(KEYLESS.valhalla) })
 
 const MINUTES = [5, 10, 15]
-// The areas lie one on the other, so the nearest area is the darkest.
-const FILL = { 'fill-color': '#2563eb', 'fill-opacity': 0.18 }
-const EDGE = { 'line-color': '#1d4ed8', 'line-width': 1.5 }
+// The areas lie one on the other, so the nearest area has the strongest colour.
+const FILL = { 'fill-color': '#5b9bff', 'fill-opacity': 0.18 }
+const EDGE = { 'line-color': '#8ab4f8', 'line-width': 1.5 }
 
 export default class IsochroneEmbed extends Component {
   // Robson Square, in Vancouver.

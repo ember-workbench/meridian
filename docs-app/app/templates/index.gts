@@ -3,7 +3,7 @@ import { LinkTo } from '@ember/routing'
 import { SECTIONS } from '../pages.ts'
 
 <template>
-  <article class="page" data-page="index">
+  <article class="page guide-prose" data-page="index">
     <h1>Meridian guide</h1>
     <p class="page__summary">
       Maps and locations for Ember. Each page has live examples with their source code.

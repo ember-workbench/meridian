@@ -20,12 +20,10 @@ const LANGS = {
 export type Lang = keyof typeof LANGS
 
 /**
- * The code blocks of the guide are dark in the two colour schemes: `#1f2933` in the light
- * scheme and `#0b0f14` in the dark scheme. Because of this, the two themes are dark themes.
- * Each token colour has a contrast of 4.5:1 or more on its background (WCAG AA): 4.8:1 or more
- * in the light scheme, and 9:1 or more in the dark scheme.
+ * The guide is dark, so one dark theme. Each token colour has a contrast of 4.5:1 or more on
+ * `#232427`, the background of a code block (WCAG AA).
  */
-const THEMES = { light: 'github-dark-default', dark: 'github-dark-high-contrast' }
+const THEME = 'github-dark-default'
 
 let instance: Promise<HighlighterCore> | undefined
 const loading = new Map<Lang, Promise<void>>()
@@ -33,10 +31,7 @@ const loading = new Map<Lang, Promise<void>>()
 /** One Shiki instance for all the code blocks of the guide. */
 export function highlighter(): Promise<HighlighterCore> {
   return (instance ??= createHighlighterCore({
-    themes: [
-      import('shiki/themes/github-dark-default.mjs'),
-      import('shiki/themes/github-dark-high-contrast.mjs'),
-    ],
+    themes: [import('shiki/themes/github-dark-default.mjs')],
     langs: [],
     engine: createOnigurumaEngine(() => import('shiki/wasm')),
   }))
@@ -70,8 +65,7 @@ export async function highlight(code: string, lang: Lang = 'typescript'): Promis
   await load(shiki, lang)
   return shiki.codeToHtml(code.trimEnd(), {
     lang,
-    themes: THEMES,
-    defaultColor: 'light-dark()',
+    theme: THEME,
     transformers: [linesOnly],
   })
 }

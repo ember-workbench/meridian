@@ -40,7 +40,7 @@ export default class BeforeId extends Component {
       as |map|
     >
       <map.Source @type="geojson" @data={{ZONE}} as |source|>
-        {{! "building" is the id of a layer in the Liberty style. }}
+        {{! "building" is the id of a layer in the OpenFreeMap Dark style. }}
         <source.Layer
           @type="fill"
           @paint={{hash fill-color="#be123c" fill-opacity=0.7}}

@@ -21,7 +21,7 @@ export interface ExampleSignature {
 /** A live example with its source code. */
 const Example: TOC<ExampleSignature> = <template>
   <figure class="example" data-example ...attributes>
-    <figcaption class="example__title">{{@title}}</figcaption>
+    <figcaption class="example-title">{{@title}}</figcaption>
     <div class="example__live {{unless (isFalse @map) 'example__live--map'}}">{{yield}}</div>
     {{#if (has-block "note")}}
       <p class="example__note">{{yield to="note"}}</p>
