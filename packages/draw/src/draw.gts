@@ -74,9 +74,14 @@ const same = (shown: DrawFeature, next: DrawFeature) =>
 export default class Draw extends Component<DrawSignature> {
   @tracked private draw?: TerraDraw
   private shown?: DrawFeature[]
+  /** The last `@features` that terra-draw got. The consumer can store `shown` later, or never. */
+  private seen?: DrawFeature[]
   private epoch = this.args.map.context.styleEpoch
   private pending = false
+  /** The features of a terra-draw that is stopped until the new style loads. */
   private paused?: DrawFeature[]
+  /** `true` when terra-draw loaded before the style, so that `onReady` must wait. */
+  private late = false
 
   // A new style drops the sources and layers of terra-draw, and terra-draw fails when they
   // are gone. So stop it while they exist, and keep its features for the start after the load.
@@ -104,7 +109,9 @@ export default class Draw extends Component<DrawSignature> {
       adapter: new adapter.TerraDrawMapLibreGLAdapter({ map: map.instance }),
       modes: this.args.modes?.(lib) ?? defaultModes(lib),
     })
-    draw.start()
+    // A style that loads now refuses the sources of terra-draw. `sync` starts it after the load.
+    if (map.context.ready) draw.start()
+    else this.paused = []
     draw.on('finish', id => {
       const feature = draw.getSnapshotFeature(id)
       if (feature) this.args.onFinish?.(feature)
@@ -129,7 +136,8 @@ export default class Draw extends Component<DrawSignature> {
     map.context.beforeStyleChange.add(this.pause)
     map.context.beforeRemove.add(this.stop)
     this.draw = draw
-    this.args.onReady?.(draw)
+    if (draw.enabled) this.args.onReady?.(draw)
+    else this.late = true
   }
 
   private emit(draw: TerraDraw) {
@@ -139,6 +147,35 @@ export default class Draw extends Component<DrawSignature> {
     this.args.onChange?.(features)
   }
 
+  // Not in the render that calls `sync`: the consumer can set state in `onReady`.
+  private announce(draw: TerraDraw) {
+    this.late = false
+    void Promise.resolve().then(() => {
+      if (!this.isDestroying) this.args.onReady?.(draw)
+    })
+  }
+
+  // terra-draw refuses each change while it is stopped, so change the features that it gets back.
+  // `@features` is now older than they are, also when the consumer does not store the new list.
+  private keep(paused: DrawFeature[]) {
+    const { features } = this.args
+    this.paused = paused
+    this.shown = this.seen = features
+    this.args.onChange?.(paused)
+    if (this.args.features !== features) this.shown = this.seen = paused
+  }
+
+  // The features that terra-draw gets after the load. A new `@features` that came during the load
+  // replaces the paused ones, but not the shape that the user draws. `update` has the same rules.
+  private get coming(): DrawFeature[] {
+    const { features } = this.args
+    const paused = this.paused ?? []
+    if (!features || features === this.shown || features === this.seen) return paused
+    const drawn = paused.filter(f => f.properties.currentlyDrawing)
+    const ids = new Set(drawn.map(f => f.id))
+    return [...drawn, ...features.filter(f => !ids.has(f.id)).map(clean)]
+  }
+
   private sync = (): undefined => {
     const draw = this.draw
     const mode = this.args.mode ?? 'static'
@@ -146,20 +183,27 @@ export default class Draw extends Component<DrawSignature> {
     const { context } = this.args.map
     const epoch = context.styleEpoch
     if (!draw || !context.ready) return
-    if (epoch !== this.epoch) {
-      // The new style has loaded. `pause` stopped terra-draw before the old style went away.
-      this.epoch = epoch
-      if (!draw.enabled) draw.start()
-      if (this.paused) draw.addFeatures(this.paused)
-      this.paused = undefined
-    }
-    if (!draw.enabled) return
+    if (epoch !== this.epoch) this.resume(draw, epoch)
+    if (draw.enabled) this.follow(draw, mode, features)
+    return
+  }
+
+  // The new style has loaded. `pause` stopped terra-draw before the old style went away.
+  private resume(draw: TerraDraw, epoch: number) {
+    this.epoch = epoch
+    if (!draw.enabled) draw.start()
+    if (this.paused) draw.addFeatures(this.paused)
+    this.paused = undefined
+    if (this.late) this.announce(draw)
+  }
+
+  private follow(draw: TerraDraw, mode: string, features: DrawFeature[] | undefined) {
+    this.seen = features
     if (features && features !== this.shown) {
       this.shown = features
       update(draw, features)
     }
     if (draw.getMode() !== mode) draw.setMode(mode)
-    return
   }
 
   // Also before `map.remove()`: terra-draw draws on a later frame, and fails on a removed map.
@@ -167,8 +211,15 @@ export default class Draw extends Component<DrawSignature> {
     if (this.draw?.enabled) this.draw.stop()
   }
 
-  private clear = () => this.draw?.clear()
-  private remove = (ids: (string | number)[]) => this.draw?.removeFeatures(ids)
+  private clear = () => {
+    if (this.paused) this.keep([])
+    else this.draw?.clear()
+  }
+
+  private remove = (ids: (string | number)[]) => {
+    if (this.paused) this.keep(this.coming.filter(feature => !ids.includes(feature.id!)))
+    else this.draw?.removeFeatures(ids)
+  }
 
   private get mode() {
     return this.args.mode ?? 'static'
@@ -188,6 +239,13 @@ export default class Draw extends Component<DrawSignature> {
   </template>
 }
 
+// A copy of a feature with no local state of another terra-draw.
+const clean = (feature: DrawFeature): DrawFeature =>
+  structuredClone({ ...feature, properties: Object.fromEntries(shared(feature)) })
+
+const findShown = (current: Map<DrawFeature['id'], DrawFeature>, { id }: DrawFeature) =>
+  id === undefined ? undefined : current.get(id)
+
 // Changes the features on the map by id. `clear()` would also stop the shape that the user draws.
 function update(draw: TerraDraw, features: DrawFeature[]) {
   const current = new Map(
@@ -199,13 +257,13 @@ function update(draw: TerraDraw, features: DrawFeature[]) {
   const kept = new Set<unknown>()
   const added: DrawFeature[] = []
   for (const feature of features) {
-    const shown = feature.id === undefined ? undefined : current.get(feature.id)
+    const shown = findShown(current, feature)
     if (shown) {
       kept.add(shown.id)
       if (shown.properties.currentlyDrawing || same(shown, feature)) continue
       draw.removeFeatures([shown.id!])
     }
-    added.push(structuredClone({ ...feature, properties: Object.fromEntries(shared(feature)) }))
+    added.push(clean(feature))
   }
   const removed = [...current.values()]
     .filter(f => !kept.has(f.id) && !f.properties.currentlyDrawing)
