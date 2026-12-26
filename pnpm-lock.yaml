@@ -640,6 +640,8 @@ importers:
         specifier: workspace:*
         version: link:../conformance
 
+  packages/skills: {}
+
   packages/stadia:
     dependencies:
       '@meridian-ts/core':

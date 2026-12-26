@@ -1,0 +1,53 @@
+{
+  "name": "@meridian-ts/skills",
+  "version": "1.4.0",
+  "description": "Installs the Meridian agent skill into the .claude/ directory of a repo.",
+  "keywords": [
+    "maps",
+    "geocoding",
+    "claude",
+    "claude-code",
+    "agent",
+    "skill"
+  ],
+  "license": "MIT",
+  "author": "Joe Gaudet joe@joegaudet.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ember-workbench/meridian.git",
+    "directory": "packages/skills"
+  },
+  "homepage": "https://ember-workbench.dev/meridian/",
+  "bugs": "https://github.com/ember-workbench/meridian/issues",
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "meridian-skills": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "assets",
+    "CHANGELOG.md",
+    "README.md",
+    "LICENSE.md",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "prepack": "node ../../scripts/legal-files.mjs ."
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
