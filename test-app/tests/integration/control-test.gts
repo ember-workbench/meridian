@@ -1,18 +1,21 @@
 import { module, test } from 'qunit'
-import { click, render, settled, waitFor } from '@ember/test-helpers'
+import { render, settled, waitFor } from '@ember/test-helpers'
 import { tracked } from '@glimmer/tracking'
 import { on } from '@ember/modifier'
 import { hash } from '@ember/helper'
 import type { ControlPosition, IControl } from 'maplibre-gl'
 import { ember } from '@harnessed-ts/ember'
+import { text } from '@harnessed-ts/core'
 import {
   FullscreenControlHarness,
   GeolocateControlHarness,
   GlobeControlHarness,
+  MapHarness,
   NavigationControlHarness,
 } from '@meridian-ts/test-support'
 import { MeridianMap, type MapLib } from '@meridian-ts/ember'
 import { capture, EMPTY_STYLE, setupRenderingTest } from 'test-app/tests/helpers'
+import { Probe } from 'test-app/tests/helpers/probe.harness'
 
 module('Integration | Controls', function (hooks) {
   setupRenderingTest(hooks)
@@ -35,7 +38,8 @@ module('Integration | Controls', function (hooks) {
         </MeridianMap>
       </template>,
     )
-    assert.dom('.maplibregl-ctrl-top-right .maplibregl-ctrl-zoom-in').exists()
+    const map = new MapHarness(ember())
+    await map.corner(map.navigation()).should.equal('top-right')
     assert.false(
       await new NavigationControlHarness(ember()).hasCompass(),
       '@showCompass is an option',
@@ -45,13 +49,11 @@ module('Integration | Controls', function (hooks) {
     assert.false(await new GeolocateControlHarness(ember()).isAbsent())
     assert.false(await new FullscreenControlHarness(ember()).isAbsent())
     assert.false(await new GlobeControlHarness(ember()).isAbsent())
-    assert.dom('.maplibregl-ctrl-top-left .maplibregl-ctrl-geolocate').exists()
-    assert.dom('.maplibregl-ctrl-top-left .maplibregl-ctrl-fullscreen').exists()
-    assert.dom('.maplibregl-ctrl-bottom-left .maplibregl-ctrl-scale').includesText('mi')
-    assert
-      .dom('.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib')
-      .includesText('Meridian test')
-    assert.dom('.maplibregl-ctrl-bottom-right .maplibregl-ctrl-globe').exists()
+    await map.corner(map.geolocate()).should.equal('top-left')
+    await map.corner(map.fullscreen()).should.equal('top-left')
+    await map.corner(Probe.at(ember(), text(/mi$/))).should.equal('bottom-left')
+    await map.corner(Probe.at(ember(), text(/Meridian test/))).should.equal('bottom-right')
+    await map.corner(map.globe()).should.equal('bottom-right')
   })
 
   test('a control moves when @position changes, and leaves with its component', async function (assert) {
@@ -71,14 +73,15 @@ module('Integration | Controls', function (hooks) {
     )
     state.position = 'bottom-left'
     await settled()
-    assert.dom('.maplibregl-ctrl-bottom-left .maplibregl-ctrl-zoom-in').exists()
-    assert.dom('.maplibregl-ctrl-top-right .maplibregl-ctrl-zoom-in').doesNotExist()
+    const map = new MapHarness(ember())
+    await map.navigation().count().should.equal(1)
+    await map.corner(map.navigation()).should.equal('bottom-left')
     state.show = false
     await settled()
     assert.true(await new NavigationControlHarness(ember()).isAbsent())
   })
 
-  test('the block of <map.Control> is a custom control', async function (assert) {
+  test('the block of <map.Control> is a custom control', async function () {
     const c = capture()
     class State {
       @tracked count = 0
@@ -94,14 +97,20 @@ module('Integration | Controls', function (hooks) {
           as |map|
         >
           <map.Control @position="top-left">
-            <button type="button" data-test-custom {{on "click" state.add}}>{{state.count}}</button>
+            <button
+              type="button"
+              data-testid="custom"
+              {{on "click" state.add}}
+            >{{state.count}}</button>
           </map.Control>
         </MeridianMap>
       </template>,
     )
-    assert.dom('.maplibregl-ctrl-top-left .maplibregl-ctrl [data-test-custom]').hasText('0')
-    await click('[data-test-custom]')
-    assert.dom('[data-test-custom]').hasText('1')
+    const custom = Probe.at(ember(), 'custom')
+    await new MapHarness(ember()).corner(custom).should.equal('top-left')
+    await custom.text().should.equal('0')
+    await custom.click()
+    await custom.text().should.equal('1')
   })
 
   test('@create adds a control from a plugin, and @onCreate gets it', async function (assert) {
@@ -111,7 +120,7 @@ module('Integration | Controls', function (hooks) {
     const create = (lib: MapLib): IControl => {
       assert.strictEqual(typeof lib.Map, 'function', '@create gets the maplibre-gl module')
       const element = document.createElement('div')
-      element.dataset.testPlugin = ''
+      element.dataset.testid = 'plugin'
       return {
         onAdd: () => (added++, element),
         onRemove: () => (removed++, element.remove()),
@@ -131,7 +140,7 @@ module('Integration | Controls', function (hooks) {
         </MeridianMap>
       </template>,
     )
-    assert.dom('.maplibregl-ctrl-top-left [data-test-plugin]').exists()
+    await new MapHarness(ember()).corner(Probe.at(ember(), 'plugin')).should.equal('top-left')
     assert.strictEqual(added, 1)
     assert.strictEqual(typeof got?.onAdd, 'function')
     state.show = false

@@ -1,11 +1,13 @@
 import { module, test } from 'qunit'
 import { fillIn, render, waitFor } from '@ember/test-helpers'
 import { ember } from '@harnessed-ts/ember'
+import { role } from '@harnessed-ts/core'
 import { PlaceAutocompleteHarness } from '@meridian-ts/test-support'
 import { a11yAudit } from 'ember-a11y-testing/test-support'
 import type { Place } from '@meridian-ts/core'
 import { PlaceAutocomplete } from '@meridian-ts/ember'
 import { setupRenderingTest } from 'test-app/tests/helpers'
+import { Probe } from 'test-app/tests/helpers/probe.harness'
 import { fakeGeocoding, place } from 'test-app/tests/helpers/providers'
 
 const PLACES = [place('Stanley Park', -123.14, 49.3), place('Stanley Cup Bar', -123.1, 49.28)]
@@ -27,21 +29,15 @@ module('Integration | PlaceAutocomplete', function (hooks) {
       </template>,
     )
     const search = new PlaceAutocompleteHarness(ember())
-    assert.dom('input[role="combobox"]').hasAttribute('aria-expanded', 'false')
-    assert.dom('input').hasAttribute('aria-autocomplete', 'list')
-    assert.dom('input').hasAttribute('placeholder', 'Find')
-    assert.dom('[role="listbox"]').doesNotExist()
+    await search.isExpanded().should.be.false()
+    await search.ariaAutocomplete().should.equal('list')
+    await search.placeholder().should.equal('Find')
+    await search.isListShown().should.be.false()
 
     await search.type('stan')
-    assert.dom('input').hasAttribute('aria-expanded', 'true')
-    assert.dom('[role="listbox"] [role="option"]').exists({ count: 2 })
-    assert.deepEqual(await search.options(), [
-      'Stanley Park, Testland',
-      'Stanley Cup Bar, Testland',
-    ])
-    assert.dom('[role="option"]:first-child').hasText('Stanley Park, Testland')
-    const listId = document.querySelector('[role="listbox"]')!.id
-    assert.dom('input').hasAttribute('aria-controls', listId)
+    await search.isExpanded().should.be.true()
+    await search.options().should.eql(['Stanley Park, Testland', 'Stanley Cup Bar, Testland'])
+    await search.controlsList().should.be.true()
     assert.deepEqual(
       calls.map(c => c.text),
       ['stan'],
@@ -65,7 +61,7 @@ module('Integration | PlaceAutocomplete', function (hooks) {
     const search = new PlaceAutocompleteHarness(ember())
     await search.type('st')
     assert.strictEqual(calls.length, 0)
-    assert.dom('[role="listbox"]').doesNotExist()
+    await search.isListShown().should.be.false()
   })
 
   test('the arrow keys move the active option, and Enter selects it', async function (assert) {
@@ -80,23 +76,23 @@ module('Integration | PlaceAutocomplete', function (hooks) {
     const search = new PlaceAutocompleteHarness(ember())
     await search.type('stan')
     await search.press('ArrowDown')
-    const first = document.querySelector('[role="option"]')!
-    assert.dom('input').hasAttribute('aria-activedescendant', first.id)
-    assert.dom(first).hasAttribute('aria-selected', 'true')
+    await search.activeDescendant().should.equal('Stanley Park, Testland')
+    await search.activeOption().should.equal('Stanley Park, Testland')
     await search.press('ArrowDown')
     await search.press('ArrowDown')
-    assert.dom('[role="option"]:first-child').hasAttribute('aria-selected', 'true', 'it wraps')
+    // It wraps.
+    await search.activeOption().should.equal('Stanley Park, Testland')
     await search.press('ArrowUp')
-    assert.dom('[role="option"]:last-child').hasAttribute('aria-selected', 'true')
+    await search.activeOption().should.equal('Stanley Cup Bar, Testland')
     await search.press('Enter')
 
     assert.deepEqual(
       selected.map(p => p.name),
       ['Stanley Cup Bar'],
     )
-    assert.strictEqual(await search.value(), 'Stanley Cup Bar, Testland')
-    assert.dom('[role="listbox"]').doesNotExist()
-    assert.dom('input').hasAttribute('aria-expanded', 'false')
+    await search.value().should.equal('Stanley Cup Bar, Testland')
+    await search.isListShown().should.be.false()
+    await search.isExpanded().should.be.false()
   })
 
   test('a click selects, and Escape closes the list', async function (assert) {
@@ -111,33 +107,38 @@ module('Integration | PlaceAutocomplete', function (hooks) {
     const search = new PlaceAutocompleteHarness(ember())
     await search.type('stan')
     await search.press('Escape')
-    assert.dom('[role="listbox"]').doesNotExist()
+    await search.isListShown().should.be.false()
     await search.type('stanl')
     await search.select(/Stanley Park/)
     assert.strictEqual(selected[0]?.name, 'Stanley Park')
   })
 
-  test('the blocks render an option, the empty state and the error', async function (assert) {
+  test('the blocks render an option, the empty state and the error', async function () {
     const { provider } = fakeGeocoding(PLACES)
     const onSelect = () => {}
     await render(
       <template>
         <PlaceAutocomplete @provider={{provider}} @onSelect={{onSelect}} @debounce={{0}}>
-          <:option as |p active|><i data-test-custom data-active={{active}}>{{p.name}}</i></:option>
-          <:empty><span data-test-empty>Nothing</span></:empty>
-          <:error as |e|><span data-test-error>{{e.message}}</span></:error>
+          <:option as |p active|><i
+              data-testid="custom"
+              data-active={{active}}
+            >{{p.name}}</i></:option>
+          <:empty><span data-testid="empty">Nothing</span></:empty>
+          <:error as |e|><span data-testid="error">{{e.message}}</span></:error>
         </PlaceAutocomplete>
       </template>,
     )
     const search = new PlaceAutocompleteHarness(ember())
     await search.type('stan')
-    assert.dom('[role="option"] [data-test-custom]').exists({ count: 2 })
+    await Probe.at(ember(), 'custom', [role('listbox')])
+      .count()
+      .should.equal(2)
     await search.type('zzz')
-    assert.dom('[data-test-empty]').hasText('Nothing')
-    assert.strictEqual(await search.emptyText(), 'Nothing')
+    await Probe.at(ember(), 'empty').text().should.equal('Nothing')
+    await search.emptyText().should.equal('Nothing')
     await search.type('fail')
-    assert.dom('[data-test-error]').hasText('provider failed')
-    assert.strictEqual(await search.error(), 'provider failed')
+    await Probe.at(ember(), 'error').text().should.equal('provider failed')
+    await search.error().should.equal('provider failed')
   })
 
   test('@search replaces the provider', async function (assert) {

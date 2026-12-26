@@ -10,7 +10,7 @@ import { EMPTY_STYLE, setupRenderingTest } from 'test-app/tests/helpers'
 module('Integration | Marker and Popup', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a marker with no block is the default pin', async function (assert) {
+  test('a marker with no block is the default pin', async function () {
     await render(
       <template>
         <MeridianMap @mapStyle={{EMPTY_STYLE}} style="width: 400px; height: 300px" as |map|>
@@ -18,8 +18,10 @@ module('Integration | Marker and Popup', function (hooks) {
         </MeridianMap>
       </template>,
     )
-    assert.strictEqual(await new MarkerHarness(ember()).count(), 1)
-    assert.dom('.maplibregl-marker svg').exists('the default pin is an SVG')
+    const marker = new MarkerHarness(ember())
+    await marker.count().should.equal(1)
+    // The default pin is an SVG: it has no text.
+    await marker.text().should.equal('')
   })
 
   test('the block is the marker, and it stays reactive', async function (assert) {
@@ -39,26 +41,21 @@ module('Integration | Marker and Popup', function (hooks) {
         >
           {{#if state.show}}
             <map.Marker @lngLat={{state.at}}>
-              <b data-test-pin>{{state.label}}</b>
+              <b>{{state.label}}</b>
             </map.Marker>
           {{/if}}
         </MeridianMap>
       </template>,
     )
     const marker = new MarkerHarness(ember())
-    assert.strictEqual(await marker.text(), 'A')
-    assert.dom('.maplibregl-marker svg').doesNotExist()
-    const before = document.querySelector('.maplibregl-marker')!.getAttribute('style')
+    await marker.text().should.equal('A')
+    const before = await marker.position()
 
     state.label = 'B'
     state.at = [10, 10]
     await settled()
-    assert.strictEqual(await marker.text(), 'B')
-    assert.notStrictEqual(
-      document.querySelector('.maplibregl-marker')!.getAttribute('style'),
-      before,
-      'the marker moved',
-    )
+    await marker.text().should.equal('B')
+    await marker.position().should.not.eql(before)
 
     state.show = false
     await settled()

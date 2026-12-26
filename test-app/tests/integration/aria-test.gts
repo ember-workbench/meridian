@@ -1,7 +1,9 @@
 import { module, test } from 'qunit'
 import { render } from '@ember/test-helpers'
 import { hash } from '@ember/helper'
+import { ember } from '@harnessed-ts/ember'
 import { DirectionsSteps, MeridianMap } from '@meridian-ts/ember'
+import { DirectionsStepsHarness, PopupHarness } from '@meridian-ts/test-support'
 import { EMPTY_STYLE, setupRenderingTest } from 'test-app/tests/helpers'
 import { route } from 'test-app/tests/helpers/providers'
 
@@ -9,7 +11,7 @@ import { route } from 'test-app/tests/helpers/providers'
 module('Integration | ARIA of the harness hosts', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('a popup is a dialog named "Map popup", and @label changes the name', async function (assert) {
+  test('a popup is a dialog named "Map popup", and @label changes the name', async function () {
     await render(
       <template>
         <MeridianMap @mapStyle={{EMPTY_STYLE}} style="width: 400px; height: 300px" as |map|>
@@ -18,22 +20,22 @@ module('Integration | ARIA of the harness hosts', function (hooks) {
         </MeridianMap>
       </template>,
     )
-    assert.dom('.maplibregl-popup[role="dialog"][aria-label="Map popup"]').includesText('one')
-    assert.dom('.maplibregl-popup[role="dialog"][aria-label="Store details"]').includesText('two')
+    await new PopupHarness(ember()).text().should.equal('one')
+    await PopupHarness.named(ember(), 'Store details').text().should.equal('two')
   })
 
-  test('the steps list is named "Route steps", and aria-label changes the name', async function (assert) {
+  test('the steps list is named "Route steps", and aria-label changes the name', async function () {
     const r = route([
       [0, 0],
       [1, 1],
     ])
     await render(
       <template>
-        <DirectionsSteps @route={{r}} data-test-a />
-        <DirectionsSteps @route={{r}} aria-label="Steps to the store" data-test-b />
+        <DirectionsSteps @route={{r}} />
+        <DirectionsSteps @route={{r}} aria-label="Steps to the store" />
       </template>,
     )
-    assert.dom('[data-test-a]').hasAttribute('aria-label', 'Route steps')
-    assert.dom('[data-test-b]').hasAttribute('aria-label', 'Steps to the store')
+    await new DirectionsStepsHarness(ember()).count().should.equal(1)
+    await DirectionsStepsHarness.named(ember(), 'Steps to the store').count().should.equal(1)
   })
 })

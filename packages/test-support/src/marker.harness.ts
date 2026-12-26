@@ -22,4 +22,10 @@ export class MarkerHarness extends ComponentHarness {
   async text(): Promise<string> {
     return (await this.self.text()).trim()
   }
+
+  /** The center of the marker on the screen, in pixels. It changes when the marker moves. */
+  async position(): Promise<{ x: number; y: number }> {
+    const box = await this.self.boundingBox()
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  }
 }

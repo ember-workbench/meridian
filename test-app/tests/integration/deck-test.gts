@@ -4,7 +4,10 @@ import { tracked } from '@glimmer/tracking'
 import { hash } from '@ember/helper'
 import { ScatterplotLayer } from '@deck.gl/layers'
 import type { MapboxOverlay } from '@deck.gl/mapbox'
+import { ember } from '@harnessed-ts/ember'
 import { MeridianMap } from '@meridian-ts/ember'
+import { MapHarness } from '@meridian-ts/test-support'
+import { Probe } from 'test-app/tests/helpers/probe.harness'
 import { binPoints, Deck, resolutionForZoom } from '@meridian-ts/deck'
 import { EMPTY_STYLE, setupRenderingTest } from 'test-app/tests/helpers'
 
@@ -40,22 +43,22 @@ module('Integration | Deck', function (hooks) {
             {{#if state.second}}
               <deck.Layer @type={{ScatterplotLayer}} @id="more" @data={{POINTS}} />
             {{/if}}
-            <span data-test-ids>{{join deck.layerIds}}</span>
+            <span data-testid="ids">{{join deck.layerIds}}</span>
           </Deck>
         </MeridianMap>
       </template>,
     )
     assert.strictEqual(typeof overlay.setProps, 'function')
-    assert.dom('[data-test-ids]').hasText('dots,more')
-    assert.dom('canvas').exists()
+    await Probe.at(ember(), 'ids').text().should.equal('dots,more')
+    await new MapHarness(ember()).isShown().should.be.true()
 
     state.radius = 20
     state.second = false
     await settled()
-    assert.dom('[data-test-ids]').hasText('dots')
+    await Probe.at(ember(), 'ids').text().should.equal('dots')
   })
 
-  test('HexCluster puts the points in H3 cells', async function (assert) {
+  test('HexCluster puts the points in H3 cells', async function () {
     await render(
       <template>
         <MeridianMap
@@ -72,17 +75,17 @@ module('Integration | Deck', function (hooks) {
               @resolution={{7}}
               as |hex|
             >
-              <span data-test-bins>{{hex.bins.length}}</span>
-              <span data-test-max>{{hex.max}}</span>
+              <span data-testid="bins">{{hex.bins.length}}</span>
+              <span data-testid="max">{{hex.max}}</span>
             </deck.HexCluster>
-            <span data-test-ids>{{join deck.layerIds}}</span>
+            <span data-testid="ids">{{join deck.layerIds}}</span>
           </Deck>
         </MeridianMap>
       </template>,
     )
-    assert.dom('[data-test-bins]').hasText('2')
-    assert.dom('[data-test-max]').hasText('2')
-    assert.dom('[data-test-ids]').hasText('hex')
+    await Probe.at(ember(), 'bins').text().should.equal('2')
+    await Probe.at(ember(), 'max').text().should.equal('2')
+    await Probe.at(ember(), 'ids').text().should.equal('hex')
   })
 
   test('binPoints counts the points of each cell', function (assert) {

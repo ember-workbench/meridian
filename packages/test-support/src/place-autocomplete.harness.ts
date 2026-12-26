@@ -32,6 +32,36 @@ export class PlaceAutocompleteHarness extends ComponentHarness {
     return this.self.inputValue()
   }
 
+  /** The `placeholder` of the input, or `null`. */
+  async placeholder(): Promise<string | null> {
+    return this.self.attribute('placeholder')
+  }
+
+  /** The `aria-autocomplete` of the input: `'list'` for this combobox. */
+  async ariaAutocomplete(): Promise<string | null> {
+    return this.self.attribute('aria-autocomplete')
+  }
+
+  /** `true` when the list of places (the `listbox`) is on the screen. */
+  async isListShown(): Promise<boolean> {
+    return (await this.#near(role('listbox')).count()) > 0
+  }
+
+  /** `true` when the `aria-controls` of the input is the id of the list on the screen. */
+  async controlsList(): Promise<boolean> {
+    const controls = await this.self.attribute('aria-controls')
+    if (!controls || !(await this.isListShown())) return false
+    return (await this.#near(role('listbox')).attribute('id')) === controls
+  }
+
+  /** The text of the option that the `aria-activedescendant` of the input names, or `null`. */
+  async activeDescendant(): Promise<string | null> {
+    const id = await this.self.attribute('aria-activedescendant')
+    if (!id || (await this.#options.count()) === 0) return null
+    const named = await this.#options.filter(async option => (await option.attribute('id')) === id)
+    return named[0] ? (await named[0].text()).trim() : null
+  }
+
   /** `true` while the popup shows places, the empty state or an error. */
   async isExpanded(): Promise<boolean> {
     return (await this.self.attribute('aria-expanded')) === 'true'
