@@ -52,4 +52,34 @@ module('Unit | guide palette', function () {
       ['/map/clusters', '/map/clusters#setup', '/map/clusters#setup-1', '/map/clusters#setup-2'],
     )
   })
+
+  test('a page of more than one template gives the text of each one, and no code', function (assert) {
+    const source = [
+      'const SAMPLE = `',
+      '<template><h2>Not a heading</h2></template>',
+      '`',
+      '',
+      'const Limits = <template>',
+      '  <h2>Limits</h2>',
+      '  <p>The limit is 100.</p>',
+      '</template>',
+      '',
+      'const Links = <template>',
+      '  <h2>Links</h2>',
+      '</template>',
+      '',
+      '<template>',
+      '  <p>The start.</p>',
+      '  <Limits />',
+      '</template>',
+    ].join('\n')
+    assert.deepEqual(
+      entriesOf(PAGE, source).map(({ title, text }) => [title, text]),
+      [
+        ['Clusters', 'Point clusters. The start.'],
+        ['Limits', 'The limit is 100.'],
+        ['Links', ''],
+      ],
+    )
+  })
 })

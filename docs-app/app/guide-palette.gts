@@ -39,12 +39,24 @@ const slug = (heading: string) =>
     .replace(/[^\p{L}\p{N} _-]/gu, '')
     .replace(/ /g, '-')
 
+/**
+ * The templates of a page, with no code between them. A page can have one template for each part.
+ * The code samples go first, because a sample can have a template too. The last template is the
+ * page: its text comes before the parts, so that it is the text of the page.
+ */
+function templatesOf(source: string): string {
+  const code = source.replace(/^(?:export )?const \w+ = `(?:\\[\s\S]|[^`\\])*`/gm, '')
+  const templates = [...code.matchAll(/^ *(?:const \w+ = )?<template>([\s\S]*?)<\/template>$/gm)]
+  const parts = templates.map(match => match[1]!)
+  return [...parts.splice(-1), ...parts].join('\n')
+}
+
 /** The entries of one page. `source` is the `.gts` file of the page; its h2 and h3 are sections. */
 export function entriesOf(
   page: { url: string; title: string; summary: string },
   source: string,
 ): GuideEntry[] {
-  const template = /<template>([\s\S]*)<\/template>/.exec(source)?.[1] ?? ''
+  const template = templatesOf(source)
   // [intro, level, heading, body, level, heading, body, …]
   const parts = template.split(/<h([23])>([\s\S]*?)<\/h\1>/)
   const short = (text: string) => plain(text).slice(0, 300)
