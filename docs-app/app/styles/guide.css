@@ -190,6 +190,16 @@ a {
   border-radius: 0;
 }
 
+/* The text of a table wraps, so a reader does not have to scroll the table to the side. */
+.guide-prose [data-slot='table'] :is(th, td) {
+  white-space: normal;
+}
+
+/* A URL or a name in a cell stays in one piece, and the other columns give the space. */
+.page [data-slot='table'] code {
+  overflow-wrap: break-word;
+}
+
 /* A Lattice grid needs a height: the header row and `--rows` rows, with no scroll bar. */
 .lattice-frame {
   --lt-row-height: 36px;
