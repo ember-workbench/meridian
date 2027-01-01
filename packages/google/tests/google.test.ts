@@ -19,6 +19,14 @@ import geolocate from './fixtures/geolocate.json'
 const KEY = 'TEST_KEY'
 const param = (request: { url: string }, name: string) =>
   new URL(request.url).searchParams.get(name)
+/** The recorded result, with a different country. */
+const inCountry = (code: string) => {
+  const [result] = geocode.results
+  const components = result!.address_components.map(component =>
+    component.types.includes('country') ? { ...component, short_name: code } : component,
+  )
+  return { ...result, address_components: components }
+}
 const PLACE_FIELDS = 'id,displayName,formattedAddress,location,viewport,types,addressComponents'
 const PLACES_FIELDS = PLACE_FIELDS.split(',')
   .map(field => `places.${field}`)
@@ -82,10 +90,11 @@ conformance({
       fn: 'geocoding.forward',
       name: 'two countries',
       args: ['Washington', { countries: ['CA', 'us'] }],
-      response: geocode,
+      response: { ...geocode, results: [inCountry('GB'), ...geocode.results, inCountry('CA')] },
       // Google applies repeated country filters as AND, so the adapter filters the results.
       request: request => expect(param(request, 'components')).toBeNull(),
-      result: (places: Place[]) => expect(places).toHaveLength(1),
+      result: (places: Place[]) =>
+        expect(places.map(place => place.address?.countryCode)).toEqual(['US', 'CA']),
     },
     {
       fn: 'geocoding.reverse',

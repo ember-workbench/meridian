@@ -513,6 +513,24 @@ describe('here: the filters of the adapter', () => {
     expect(await provider.places!.search!('a', options)).toHaveLength(1)
   })
 
+  it('filters the results by country, because the bounds replace the country filter', async () => {
+    const items = [
+      item(178),
+      { ...item(179), title: 'B', address: { countryCode: 'NZL' } },
+      { ...item(177), title: 'C', address: { countryCode: 'TON' } },
+    ]
+    const { fetch, requests } = recordingFetch({ items })
+    const provider = here({ apiKey: KEY, fetch })
+    const options = {
+      bbox: [170, -20, 180, -10] as [number, number, number, number],
+      countries: ['fj', 'TO'],
+    }
+    for (const search of [provider.geocoding!.autocomplete!, provider.places!.search!]) {
+      expect((await search('a', options)).map(place => place.name)).toEqual(['A', 'C'])
+      expect(param(requests.at(-1)!, 'in')).toBe('bbox:170,-20,180,-10')
+    }
+  })
+
   it('keeps the results in bounds that cross the 180th meridian', async () => {
     const found = await create(178, -179, 0, -160).geocoding!.forward!('a', {
       bbox: [170, -20, -170, -10],

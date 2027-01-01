@@ -1,5 +1,5 @@
 import { module, test } from 'qunit'
-import { render, settled } from '@ember/test-helpers'
+import { render, settled, triggerEvent } from '@ember/test-helpers'
 import { ember } from '@harnessed-ts/ember'
 import { MarkerHarness, PopupHarness } from '@meridian-ts/test-support'
 import { tracked } from '@glimmer/tracking'
@@ -66,7 +66,7 @@ module('Integration | Marker and Popup', function (hooks) {
     const seen: string[] = []
     const onClick = () => seen.push('click')
     const onDragEnd = (event: { lngLat: { lat: number; lng: number } }) =>
-      seen.push(`dragend ${typeof event.lngLat.lat}`)
+      seen.push(event.lngLat.lng > 0 ? 'dragend east' : 'dragend')
     class State {
       @tracked draggable = false
     }
@@ -83,11 +83,27 @@ module('Integration | Marker and Popup', function (hooks) {
         </MeridianMap>
       </template>,
     )
-    await new MarkerHarness(ember()).click()
+    const marker = new MarkerHarness(ember())
+    // MapLibre drags a marker on mouse events, not on the drag events of HTML.
+    const dragEast = async () => {
+      const { x, y } = await marker.position()
+      for (const [type, clientX] of [
+        ['mousedown', x],
+        ['mousemove', x + 40],
+        ['mouseup', x + 40],
+      ] as const) {
+        await triggerEvent('[data-test-pin]', type, { clientX, clientY: y, button: 0, buttons: 1 })
+      }
+    }
+    await marker.click()
     assert.deepEqual(seen, ['click'])
+    await dragEast()
+    assert.deepEqual(seen, ['click'], 'the marker is not draggable')
+
     state.draggable = true
     await settled()
-    assert.ok(true, 'draggable changes with no error')
+    await dragEast()
+    assert.deepEqual(seen, ['click', 'dragend east'])
   })
 
   test('the block is the popup content, and close tells the consumer', async function (assert) {
