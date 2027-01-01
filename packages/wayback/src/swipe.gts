@@ -14,6 +14,10 @@ import { formatDate, pick, releasesOf } from './releases.ts'
 const ROOT = htmlSafe('position: absolute; inset: 0; z-index: 1; pointer-events: none')
 const LEFT_CARD = htmlSafe('position: absolute; top: 10px; left: 10px; pointer-events: auto')
 const RIGHT_CARD = htmlSafe('position: absolute; top: 10px; right: 50px; pointer-events: auto')
+/** Words of a label that only a screen reader reads. */
+const HIDDEN = htmlSafe(
+  'position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap',
+)
 const FILL = htmlSafe('width: 100%; height: 100%')
 const KEYS: Record<string, (position: number) => number> = {
   ArrowLeft: position => position - 5,
@@ -202,12 +206,8 @@ export default class WaybackSwipe extends Component<WaybackSwipeSignature> {
         {{on "pointercancel" this.onPointerUp}}
       ><span class="meridian-wayback-swipe__handle" aria-hidden="true">⇔</span></div>
       <label class="meridian-wayback-swipe__card" style={{LEFT_CARD}}>
-        <span class="meridian-wayback__muted">Left</span>
-        <select
-          class="meridian-wayback__select"
-          aria-label="Left release"
-          {{on "change" this.onLeft}}
-        >
+        <span class="meridian-wayback__muted">Left <span style={{HIDDEN}}>release</span></span>
+        <select class="meridian-wayback__select" {{on "change" this.onLeft}}>
           {{#each this.releases as |release|}}
             <option value={{release.id}} selected={{eq release.id this.left.id}}>{{formatDate
                 release.date
@@ -216,12 +216,8 @@ export default class WaybackSwipe extends Component<WaybackSwipeSignature> {
         </select>
       </label>
       <label class="meridian-wayback-swipe__card" style={{RIGHT_CARD}}>
-        <span class="meridian-wayback__muted">Right</span>
-        <select
-          class="meridian-wayback__select"
-          aria-label="Right release"
-          {{on "change" this.onRight}}
-        >
+        <span class="meridian-wayback__muted">Right <span style={{HIDDEN}}>release</span></span>
+        <select class="meridian-wayback__select" {{on "change" this.onRight}}>
           {{#each this.releases as |release|}}
             <option value={{release.id}} selected={{eq release.id this.right.id}}>{{formatDate
                 release.date
