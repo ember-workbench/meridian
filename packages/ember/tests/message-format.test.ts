@@ -23,6 +23,13 @@ describe('format', () => {
     expect(format(steps, { count: Number.NaN })).toBe('NaN step')
   })
 
+  it('uses the singular without a count that is a number', () => {
+    for (const values of [undefined, {}, { count: '2' }]) {
+      expect(format(steps, values)).toBe(reference(steps, values))
+    }
+    expect(format(steps, { count: '2' })).toBe('2 step')
+  })
+
   it('keeps an unknown placeholder as written', () => {
     expect(format({ id: 'test.to', message: 'To {place}' })).toBe('To {place}')
   })
