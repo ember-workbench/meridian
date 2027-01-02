@@ -1,5 +1,12 @@
 # @meridian-ts/google
 
+## 1.5.0
+
+### Patch Changes
+
+- 30ab1e2: An empty `countries` list filters nothing. Before, `geocoding.forward` and `places.search` gave no results for an empty list.
+- @meridian-ts/core@1.5.0
+
 ## 1.4.0
 
 ### Patch Changes

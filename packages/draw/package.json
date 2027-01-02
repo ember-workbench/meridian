@@ -1,6 +1,6 @@
 {
   "name": "@meridian-ts/draw",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Draw and edit points, lines and polygons on a Meridian map, with terra-draw.",
   "keywords": [
     "ember-addon",

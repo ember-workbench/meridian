@@ -1,6 +1,6 @@
 {
   "name": "@meridian-ts/test-support",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Test harnesses for Meridian maps: markers, popups, controls, place search and route steps. Built on harnessed, for any test runner.",
   "keywords": [
     "meridian",

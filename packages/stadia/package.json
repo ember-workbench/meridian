@@ -1,6 +1,6 @@
 {
   "name": "@meridian-ts/stadia",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Meridian adapter for Stadia Maps: geocoding, routing, elevation, time zone and static maps.",
   "keywords": [
     "meridian",

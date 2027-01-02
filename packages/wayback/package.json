@@ -1,6 +1,6 @@
 {
   "name": "@meridian-ts/wayback",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Historical satellite imagery on a Meridian map: a timeline with playback, a swipe compare and a change finder.",
   "keywords": [
     "ember-addon",

@@ -1,5 +1,16 @@
 # @meridian-ts/deck
 
+## 1.5.0
+
+### Patch Changes
+
+- Updated dependencies [0d7087c]
+- Updated dependencies [0d7087c]
+- Updated dependencies [0d7087c]
+- Updated dependencies [4de54b6]
+  - @meridian-ts/ember@1.5.0
+  - @meridian-ts/core@1.5.0
+
 ## 1.4.0
 
 ### Patch Changes

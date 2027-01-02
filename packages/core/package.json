@@ -1,6 +1,6 @@
 {
   "name": "@meridian-ts/core",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Meridian core: coordinate types, the provider interfaces for geocoding, places and routing, and defineMeridian. No framework.",
   "keywords": [
     "geocoding",
