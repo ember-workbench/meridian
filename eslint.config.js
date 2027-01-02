@@ -30,7 +30,6 @@ export default tseslint.config(
       '**/*.cjs',
       // The copy of the Workbench footer kit and its written component. Do not change them.
       'scripts/workbench-footer/**',
-      'scripts/release-kit/**',
       'docs-app/app/components/workbench-footer.gts',
       'docs-app/app/components/workbench-header.gts',
       // The registry of the CLI: copies of the package sources, written by its build.

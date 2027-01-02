@@ -1,7 +1,0 @@
-{
-  "repo": "ember-workbench/meridian",
-  "npm": {
-    "packages": "packages/*",
-    "legalFiles": ["LICENSE.md", "NOTICE"]
-  }
-}
