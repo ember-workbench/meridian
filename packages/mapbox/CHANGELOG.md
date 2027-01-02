@@ -1,5 +1,12 @@
 # @meridian-ts/mapbox
 
+## 1.5.0
+
+### Patch Changes
+
+- 136beb8: `routing.isochrone` ignores an empty `minutes` or `meters` list. Before, it sent a request with no contours for the empty list.
+- @meridian-ts/core@1.5.0
+
 ## 1.4.0
 
 ### Patch Changes

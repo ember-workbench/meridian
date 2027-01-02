@@ -1,5 +1,13 @@
 # @meridian-ts/aws
 
+## 1.5.0
+
+### Patch Changes
+
+- b86fdb6: `routing.directions` accepts a route with a very long line. Before, more than about 120 000 points in one leg gave a `RangeError`.
+- b86fdb6: A result with no position does not break the list that contains it: the adapter leaves it out. `places.details` gives a `ProviderError` for a place with no position. Before, each of these gave a `TypeError`.
+- @meridian-ts/core@1.5.0
+
 ## 1.4.0
 
 ### Patch Changes

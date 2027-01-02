@@ -1,5 +1,17 @@
 # @meridian-ts/test-support
 
+## 1.5.0
+
+### Minor Changes
+
+- 4de54b6: The built-in strings of `@meridian-ts/ember` go through msgid. The names "Route steps", "Search places", "Places" and "Map popup" are messages in `@meridian-ts/ember/messages` (`{ id, message }`). Register a `translator:main` in the app to translate them: `owner.register('translator:main', translator, { instantiate: false })`. Without a translator, the strings stay in English. An argument (`@label`, `@listLabel`, `aria-label`) still wins over the translator.
+
+  `PlaceAutocompleteHarness.listLabel()` reads the name of the list of places.
+
+### Patch Changes
+
+- 78835ee: `MapHarness.corner()` gives the corner of the map that a control is in. `MarkerHarness.position()` gives the center of a marker on the screen. `PlaceAutocompleteHarness` reads the ARIA state of the combobox: `placeholder()`, `ariaAutocomplete()`, `isListShown()`, `controlsList()` and `activeDescendant()`.
+
 ## 1.4.0
 
 No changes in this release.

@@ -1,5 +1,13 @@
 # @meridian-ts/esri
 
+## 1.5.0
+
+### Patch Changes
+
+- a165724: `esriWayback`: a caller that aborts does not stop the config request for the other callers. Before, each caller that waited for the first request got the `AbortError` of the first caller. A call with a signal that is already aborted always rejects.
+- a165724: The street of an address keeps its digits when the house number is last. Before, `Straße des 17. Juni 1` became `Straße des 7. Juni 1`.
+- @meridian-ts/core@1.5.0
+
 ## 1.4.0
 
 ### Patch Changes

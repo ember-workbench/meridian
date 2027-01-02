@@ -1,5 +1,18 @@
 # @meridian-ts/wayback
 
+## 1.5.0
+
+### Patch Changes
+
+- b8c5d3e: In `<WaybackSwipe>`, the label of each release list has the full name of the list, "Left release" and
+  "Right release". Before, the label and `aria-label` gave two different names.
+- Updated dependencies [0d7087c]
+- Updated dependencies [0d7087c]
+- Updated dependencies [0d7087c]
+- Updated dependencies [4de54b6]
+  - @meridian-ts/ember@1.5.0
+  - @meridian-ts/core@1.5.0
+
 ## 1.4.0
 
 ### Patch Changes

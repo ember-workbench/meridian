@@ -1,5 +1,14 @@
 # @meridian-ts/here
 
+## 1.5.0
+
+### Patch Changes
+
+- e471a47: `geocoding.forward` accepts a `bbox` that crosses the 180th meridian. Before, it gave no results for such a `bbox`.
+- e471a47: An empty `countries` or `categories` list filters nothing. Before, `geocoding.autocomplete` and `places.search` gave no results for an empty list.
+- e471a47: `routing.directions` accepts a route with a very long line. Before, more than about 120 000 points in one section gave a `RangeError`.
+- @meridian-ts/core@1.5.0
+
 ## 1.4.0
 
 ### Patch Changes
