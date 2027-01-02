@@ -8,6 +8,7 @@
   },
   "license": "MIT",
   "scripts": {
+    "build:pages": "pnpm build && pnpm guide:build && pnpm stories:build && pnpm site:docs",
     "build": "tsc --build --force && pnpm -r --filter './packages/*' run build",
     "typecheck": "tsc --build && tsc -p tsconfig.tools.json && pnpm -r --filter './packages/*' --filter test-app --filter docs-app --if-present run typecheck",
     "lint": "eslint .",
