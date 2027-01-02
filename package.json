@@ -24,7 +24,6 @@
     "site:docs": "npx -y @skillsaw/cli@0.6 publish tree --assets files --out docs/site/docs",
     "guide:start": "pnpm --filter docs-app start",
     "clean": "rm -rf packages/*/dist packages/*/declarations packages/*/*.tsbuildinfo test-app/dist test-app/tmp docs-app/dist docs-app/tmp",
-    "release": "pnpm build && node scripts/release-kit/publish.mjs",
     "changeset": "changeset"
   },
   "devDependencies": {
